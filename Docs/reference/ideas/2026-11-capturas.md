@@ -36,3 +36,10 @@
   - **Público que reconoce standards:** un público de club de jazz que premia lo familiar (rhythm changes, ii–V) frente a otro que premia la sorpresa. Enlaza con Cheung 2019 y Daikoku y Tanaka, más arriba.
   - **Grooves** para gigs de club: bossa, 6/8, swing rápido.
 - **Estado:** semilla. Después de la demo; no cambia el foco (S11).
+
+## 2026-11-28 · La acción como conversación (*Fury Road*)
+- **Tipo y origen:** video, *Just Write*, «What Writers Should Learn From Mad Max: Fury Road» (https://youtu.be/9u6DwJOs604, min. 6:46–7:42).
+- **Qué es:** en *Fury Road* las peleas funcionan como diálogo, en una cadena clara de acción y reacción.
+- 💡 **Uso posible aquí (criterio de pulido, S11 o después):** que cada jugada del gig se lea como una réplica. La banda juega, el público responde de forma visible, y el siguiente movimiento contesta a esa respuesta.
+- **Nota principal:** [videojuego-colonizacion](../../../../videojuego-colonizacion/historia/2026-11-capturas.md) (entrada «Los objetos que cambian de manos»).
+- **Estado:** semilla.
