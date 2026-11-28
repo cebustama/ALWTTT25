@@ -1,0 +1,459 @@
+{
+ "note": "Diseños del público que aún no están (o no del todo) en el juego. Fuente: propuesta S11 revisada con Claudio (D15–D17, 2026-11-26) y dibujos de Matías. Cuando un diseño entra al juego se rellena inGameId (personaje) o inGameEncounter (gig): la página muestra entonces los datos reales y este texto queda como intención de diseño.",
+ "buildOrder": [
+  "El Megáfono",
+  "Pogo",
+  "Casa encantada",
+  "La fila de los raros",
+  "El Vinilo"
+ ],
+ "characters": [
+  {
+   "key": "6",
+   "name": "Dormilón",
+   "boss": false,
+   "look": "Tumbado, con una sonrisa que es un bostezo; lleva una casa a cuestas.",
+   "vibe": 26,
+   "height": "bajo",
+   "abilities": [
+    {
+     "name": "Sueño profundo",
+     "text": "Duerme: no recibe Vibe de ninguna canción en la que no toque toda la banda a la vez."
+    },
+    {
+     "name": "Bostezo",
+     "text": "Cuando por fin se despierta, 2 de Stress a toda la banda. Ya no se vuelve a dormir."
+    }
+   ],
+   "likes": "— (su gusto es el ruido)",
+   "dislikes": "—",
+   "why": "Solo despierta con mucho ruido: obliga a montar una canción con los cuatro músicos y deja de ser inmune en cuanto lo consigues.",
+   "cost": "mid",
+   "costText": "Regla nueva: Vibe 0 si ningún loop de la canción tuvo a toda la banda tocando.",
+   "sprite": "Assets/Resources/Sprites/Characters/Audience/Matias/matias_dormilon.png",
+   "inGameId": ""
+  },
+  {
+   "key": "7",
+   "name": "Púas",
+   "boss": false,
+   "look": "Cresta de púas, tres ojos y un solo diente: punk.",
+   "vibe": 22,
+   "height": "alto",
+   "abilities": [
+    {
+     "name": "Pogo",
+     "text": "Se tira delante y carga 3 de Stress a un músico."
+    },
+    {
+     "name": "Codazos",
+     "text": "Pincha a los de al lado: quita 2 de Vibe a otro del público, que no consigue conectar con el concierto."
+    }
+   ],
+   "likes": "tempo rápido",
+   "dislikes": "tempo lento",
+   "why": "El punk del pogo que no deja disfrutar a nadie: mientras siga en pie, el resto del público retrocede. Pide convencerlo pronto.",
+   "cost": "small",
+   "costText": "RemoveVibe al público ya existe; falta que apunte a «otro», no a sí mismo.",
+   "sprite": "Assets/Resources/Sprites/Characters/Audience/Matias/matias_puas.png",
+   "inGameId": ""
+  },
+  {
+   "key": "8",
+   "name": "Bumerán",
+   "boss": false,
+   "look": "Cabeza de bumerán, en cuclillas, listo para lanzar.",
+   "vibe": 20,
+   "height": "bajo",
+   "abilities": [
+    {
+     "name": "Lanzar",
+     "text": "3 de Stress a un músico."
+    },
+    {
+     "name": "…y vuelve",
+     "text": "Al turno siguiente, el mismo músico recibe otros 3. La Compostura lo para."
+    }
+   ],
+   "likes": "Bassline",
+   "dislikes": "—",
+   "why": "Avisa con un turno de antelación a quién hay que proteger. Sobre ese músico se ve un bumerán con el número del golpe que viene.",
+   "cost": "mid",
+   "costText": "Golpe aplazado un turno (el «delay» de hoy es en segundos) y un aviso sobre el músico marcado.",
+   "sprite": "Assets/Resources/Sprites/Characters/Audience/Matias/matias_bumeran.png",
+   "inGameId": ""
+  },
+  {
+   "key": "9",
+   "name": "Torcido",
+   "boss": false,
+   "look": "Larguirucho, torcido, un ojo que mira de reojo.",
+   "vibe": 24,
+   "height": "alto",
+   "abilities": [
+    {
+     "name": "Mirada fija",
+     "text": "Elige a un músico: 4 de Stress."
+    },
+    {
+     "name": "Nervioso",
+     "text": "Mientras Torcido lo mire, ese músico recibe 1 de Stress al empezar cada turno. Se acaba al convencerlo."
+    }
+   ],
+   "likes": "tempo lento",
+   "dislikes": "Rhythm",
+   "why": "Ese ojo de reojo pone nervioso a cualquiera. Crea una urgencia: o lo convences o proteges al músico que mira.",
+   "cost": "mid",
+   "costText": "Objetivo fijo que dura mientras Torcido no esté convencido, y el estado «Nervioso».",
+   "sprite": "Assets/Resources/Sprites/Characters/Audience/Matias/matias_torcido.png",
+   "inGameId": ""
+  },
+  {
+   "key": "10",
+   "name": "Pulpito",
+   "boss": false,
+   "look": "Pulpo sonriente con cuatro patas de baile.",
+   "vibe": 14,
+   "height": "bajo",
+   "abilities": [
+    {
+     "name": "Bailecito",
+     "text": "No ataca: anima, quita 1 de Stress a un músico."
+    },
+    {
+     "name": "Contagio",
+     "text": "Al convencerse, +4 de Vibe a todo el público."
+    }
+   ],
+   "likes": "Melody y modo mayor",
+   "dislikes": "—",
+   "why": "El fan fácil. Convencerlo primero ayuda con el resto: el orden importa.",
+   "cost": "small",
+   "costText": "Disparador nuevo al convencerse (comprobar que HealStress funciona desde el público).",
+   "sprite": "Assets/Resources/Sprites/Characters/Audience/Matias/matias_pulpito.png",
+   "inGameId": ""
+  },
+  {
+   "key": "11",
+   "name": "Larva",
+   "boss": false,
+   "look": "Gusano con cara que asoma: ¿hija de la Reina?",
+   "vibe": 16,
+   "height": "baja",
+   "abilities": [
+    {
+     "name": "Esconderse",
+     "text": "Indiferente un turno: no recibe Vibe."
+    },
+    {
+     "name": "Asomarse",
+     "text": "Expuesta un turno: cada carta le da 2 de Vibe más."
+    }
+   ],
+   "likes": "— (sin gustos)",
+   "dislikes": "—",
+   "why": "Ritmo de escondite: hay que guardar las cartas para el turno en que asoma. Anuncia a la Reina antes de llegar a ella.",
+   "cost": "data",
+   "costText": "Dos estados que ya existen, alternados por patrón.",
+   "sprite": "Assets/Resources/Sprites/Characters/Audience/Matias/matias_larva.png",
+   "inGameId": ""
+  },
+  {
+   "key": "12",
+   "name": "Trompa",
+   "boss": false,
+   "look": "Trompa enrollada, agachado, cargando aire.",
+   "vibe": 28,
+   "height": "bajo",
+   "abilities": [
+    {
+     "name": "Enrollar",
+     "text": "Avisa: el turno que viene aspira."
+    },
+    {
+     "name": "Aspirar",
+     "text": "Te sorbe 1 de Inspiración el turno siguiente."
+    }
+   ],
+   "likes": "canciones llenas (4 roles o más)",
+   "dislikes": "—",
+   "why": "El único que ataca el recurso y no a los músicos: obliga a gastar la Inspiración antes de que llegue. Una trompa quiere aire: canciones grandes.",
+   "cost": "small",
+   "costText": "LoseInspiration está en la lista de acciones, pero el público aún no la usa.",
+   "sprite": "Assets/Resources/Sprites/Characters/Audience/Matias/matias_trompa.png",
+   "inGameId": "trompa"
+  },
+  {
+   "key": "13",
+   "name": "Aguja",
+   "boss": false,
+   "look": "Orejas de conejo y nariz de aguja.",
+   "vibe": 18,
+   "height": "alto",
+   "abilities": [
+    {
+     "name": "Pinchazo",
+     "text": "Deja Expuesto a un músico: recibe más Stress."
+    }
+   ],
+   "likes": "tempo rápido",
+   "dislikes": "Bassline (los graves le pesan)",
+   "why": "No pega fuerte, prepara el golpe de los demás. Junto a Púas o Bumerán, su pinchazo multiplica.",
+   "cost": "data",
+   "costText": "Expuesto ya existe.",
+   "sprite": "Assets/Resources/Sprites/Characters/Audience/Matias/matias_aguja.png",
+   "inGameId": ""
+  },
+  {
+   "key": "14",
+   "name": "Pino",
+   "boss": false,
+   "look": "Árbol de pinchos sobre patitas.",
+   "vibe": 45,
+   "height": "alto",
+   "abilities": [
+    {
+     "name": "Echar raíces",
+     "text": "Turno 1: se planta delante. Los bajos de detrás quedan Bloqueados."
+    },
+    {
+     "name": "Sombra",
+     "text": "Escudo al público: Bloquea 3 de Vibe a todos los demás."
+    }
+   ],
+   "likes": "modo lidio",
+   "dislikes": "—",
+   "why": "No ataca nunca. Es el escudo que le faltaba al público: mientras siga en pie, los demás reciben menos.",
+   "cost": "data",
+   "costText": "Alto, moverse delante y BlockVibe a todo el público ya existen.",
+   "sprite": "Assets/Resources/Sprites/Characters/Audience/Matias/matias_pino.png",
+   "inGameId": "pino"
+  },
+  {
+   "key": "15",
+   "name": "Manos largas",
+   "boss": false,
+   "look": "Pico y brazos larguísimos que llegan al escenario.",
+   "vibe": 22,
+   "height": "alto",
+   "abilities": [
+    {
+     "name": "Quitar el micro",
+     "text": "Ahogado a un músico: un turno sin poder usar sus cartas de acción."
+    }
+   ],
+   "likes": "Lead",
+   "dislikes": "Melody",
+   "why": "Elige a un músico y lo deja fuera de juego un turno: obliga a no depender de uno solo.",
+   "cost": "data",
+   "costText": "Ahogado ya existe (comprobar que funciona desde el público).",
+   "sprite": "Assets/Resources/Sprites/Characters/Audience/Matias/matias_manos_largas.png",
+   "inGameId": ""
+  },
+  {
+   "key": "16",
+   "name": "Fantasma",
+   "boss": false,
+   "look": "Fantasma de un ojo con una sonrisa ancha.",
+   "vibe": 18,
+   "height": "bajo",
+   "abilities": [
+    {
+     "name": "¡Bu!",
+     "text": "Deja Asustado a un músico."
+    }
+   ],
+   "likes": "modos frigio y locrio",
+   "dislikes": "modo mayor",
+   "why": "Le gusta lo oscuro: es el único que pide un modo que la banda casi no toca.",
+   "cost": "data",
+   "costText": "Asustado ya existe.",
+   "sprite": "Assets/Resources/Sprites/Characters/Audience/Matias/matias_fantasma.png",
+   "inGameId": ""
+  },
+  {
+   "key": "17",
+   "name": "Dos Caras",
+   "boss": false,
+   "look": "Cabeza pequeña y cuerpo con un ojo enorme: dos caras.",
+   "vibe": 24,
+   "height": "alto",
+   "abilities": [
+    {
+     "name": "Cambiar de cara",
+     "text": "Cada turno manda una: la cabeza quiere mayor y rápido; el cuerpo, menor y lento."
+    }
+   ],
+   "likes": "depende de la cara",
+   "dislikes": "lo de la otra cara",
+   "why": "Hay que mirar qué cara manda antes de componer.",
+   "cost": "mid",
+   "costText": "Gusto que alterna por turno y un icono que diga qué cara manda.",
+   "sprite": "Assets/Resources/Sprites/Characters/Audience/Matias/matias_dos_caras.png",
+   "inGameId": ""
+  },
+  {
+   "key": "18",
+   "name": "Gorra",
+   "boss": false,
+   "look": "De perfil, con gorra y ceja levantada.",
+   "vibe": 26,
+   "height": "bajo",
+   "abilities": [
+    {
+     "name": "Ya lo he oído",
+     "text": "Cada carta repetida en el gig le da la mitad de Vibe."
+    },
+    {
+     "name": "Resoplido",
+     "text": "2 de Stress a un músico."
+    }
+   ],
+   "likes": "Rhythm y Bassline",
+   "dislikes": "Lead (nada de solos)",
+   "why": "El que ya lo ha visto todo: castiga repetir la misma jugada y premia variar la mano.",
+   "cost": "mid",
+   "costText": "Memoria de las cartas tocadas en el gig.",
+   "sprite": "Assets/Resources/Sprites/Characters/Audience/Matias/matias_gorra.png",
+   "inGameId": ""
+  },
+  {
+   "key": "M1",
+   "name": "El Vinilo",
+   "boss": true,
+   "look": "Mini jefe: un disco enorme sobre patas.",
+   "vibe": 60,
+   "height": "alto · jefe",
+   "abilities": [
+    {
+     "name": "Lado A / Lado B",
+     "text": "Cada canción le da la vuelta: el lado A quiere rápido y mayor; el B, lento y menor."
+    },
+    {
+     "name": "Scratch",
+     "text": "Cada 3 turnos raya el disco: pierde la Vibe ganada el turno anterior."
+    }
+   ],
+   "likes": "según el lado",
+   "dislikes": "según el lado",
+   "why": "Un jefe de DJ: obliga a cambiar de estilo cada canción. El scratch puede usar el sonido de pausa que ya está en el juego.",
+   "cost": "mid",
+   "costText": "Gusto por canción y «la Vibe del turno anterior». Versión con datos: scratch fijo de 8.",
+   "sprite": "Assets/Resources/Sprites/Characters/Audience/Matias/matias_vinilo.png",
+   "inGameId": ""
+  },
+  {
+   "key": "M2",
+   "name": "El Megáfono",
+   "boss": true,
+   "look": "Mini jefe: un cono altísimo con piernas.",
+   "vibe": 55,
+   "height": "altísimo · jefe",
+   "abilities": [
+    {
+     "name": "Amplificar",
+     "text": "Cada turno da Exaltado a todo el público: todos pegan más."
+    },
+    {
+     "name": "Pitido",
+     "text": "Cada 3 turnos, 2 de Stress a toda la banda."
+    }
+   ],
+   "likes": "Lead y rápido",
+   "dislikes": "lento",
+   "why": "Mientras siga en pie, el público entero sube de volumen. La decisión es convencerlo primero o limpiar a los pequeños.",
+   "cost": "data",
+   "costText": "Exaltado a todo el público y golpe a toda la banda ya existen.",
+   "sprite": "Assets/Resources/Sprites/Characters/Audience/Matias/matias_megafono.png",
+   "inGameId": "megafono"
+  }
+ ],
+ "gigs": [
+  {
+   "name": "La fila de los raros",
+   "members": [
+    "9",
+    "13",
+    "15"
+   ],
+   "boss": false,
+   "cost": "mid",
+   "pitch": "Tres que van a por los músicos, cada uno a su manera.",
+   "play": [
+    "Torcido fija a un músico y lo pone nervioso cada turno.",
+    "Aguja expone a otro y Manos largas le quita el micro a un tercero.",
+    "Prueba de gustos: tempo lento (Torcido), rápido (Aguja), Lead (Manos largas)."
+   ],
+   "inGameEncounter": ""
+  },
+  {
+   "name": "Casa encantada",
+   "members": [
+    "16",
+    "16",
+    "11",
+    "6"
+   ],
+   "boss": false,
+   "cost": "mid",
+   "pitch": "Un gig de timing: quién duerme, quién se esconde.",
+   "play": [
+    "Dos Fantasmas piden modos oscuros y asustan.",
+    "La Larva solo recibe Vibe cuando asoma.",
+    "El Dormilón no despierta hasta que toca la banda entera."
+   ],
+   "inGameEncounter": ""
+  },
+  {
+   "name": "El Megáfono",
+   "members": [
+    "M2",
+    "14",
+    "12"
+   ],
+   "boss": true,
+   "cost": "small",
+   "pitch": "Mini jefe a mitad de gira.",
+   "play": [
+    "El Megáfono pone Exaltado a todos cada turno.",
+    "El Pino hace de escudo y Trompa sorbe Inspiración.",
+    "Sin código: Aguja en lugar de Trompa."
+   ],
+   "inGameEncounter": "El Megáfono"
+  },
+  {
+   "name": "Pogo",
+   "members": [
+    "7",
+    "8",
+    "10"
+   ],
+   "boss": false,
+   "cost": "mid",
+   "pitch": "Agresivo y con orden.",
+   "play": [
+    "Púas le quita Vibe al Pulpito a codazos.",
+    "Bumerán avisa a quién proteger.",
+    "El Pulpito, si se convence primero, contagia Vibe a los otros dos."
+   ],
+   "inGameEncounter": ""
+  },
+  {
+   "name": "El Vinilo",
+   "members": [
+    "M1",
+    "17",
+    "18"
+   ],
+   "boss": true,
+   "cost": "mid",
+   "pitch": "El jefe que obliga a cambiar de estilo.",
+   "play": [
+    "Lado A y Lado B cambian el gusto cada canción.",
+    "Dos Caras cambia cada turno.",
+    "Gorra castiga repetir. El más exigente: va al final."
+   ],
+   "inGameEncounter": ""
+  }
+ ]
+}

@@ -1,0 +1,517 @@
+{
+  "format": "alwttt.audience/1",
+  "note": "S11 / D13=B, D15=C, D17=B (2026-11-26): el público de Matías, por gigs. Tanda 1 + «El público se hace notar» (D18=A: Escudo es un estado del catálogo): El Megáfono (Megáfono, Pino, Trompa). Nombres y textos ✦ IA (D16=A, a «Textos pendientes»). Números por ajustar al jugar. Importar con ALWTTT > S11 > Importar público de Matías.",
+  "glossaryConcepts": [
+    {
+      "id": "escudo",
+      "es": {
+        "name": "Escudo",
+        "description": "Ignora esa cantidad de <link=vibe>Vibe</link>. Se gasta al absorber y desaparece en el siguiente turno del público."
+      },
+      "en": {
+        "name": "Shield",
+        "description": "Ignores that much <link=vibe>Vibe</link>. Used up as it absorbs; gone at the next audience turn."
+      }
+    }
+  ],
+  "characters": [
+    {
+      "characterId": "megafono",
+      "characterName": "El Megáfono",
+      "characterDescription": "Mini jefe. Mientras siga en pie, todo el público sube de volumen.",
+      "assetPath": "Assets/Resources/Data/Characters/Audience/El Megafono.asset",
+      "maxVibe": 45,
+      "isTall": true,
+      "isLeader": true,
+      "followAbilityPattern": true,
+      "sfxProfile": "",
+      "prefab": {
+        "path": "Assets/Prefabs/Characters/Audience/AudienceCharacter - El Megafono.prefab",
+        "basePrefab": "",
+        "sprite": "Assets/Resources/Sprites/Characters/Audience/Matias/matias_megafono.png",
+        "spriteHeight": 2.8,
+        "headHeight": 0.85,
+        "updateExisting": true
+      },
+      "abilities": [
+        {
+          "id": "ab_amplify",
+          "devName": "Amplify",
+          "intention": "Assets/Resources/Data/Characters/Audience/Intentions/Special Ability.asset",
+          "hideActionValue": false,
+          "duet": "",
+          "duration": 2,
+          "animatorTrigger": "",
+          "animationDuration": -1,
+          "disableBeatAnimator": true,
+          "sfx": "",
+          "actions": [
+            {
+              "type": "ApplyStatusEffect",
+              "target": "AllAudienceCharacters",
+              "value": 1,
+              "delay": 0,
+              "status": "Assets/Resources/Data/Status Effects/Effects/StatusEffect_Hyped_DamageUpFlat.asset"
+            }
+          ],
+          "es": {
+            "name": "Amplificar",
+            "description": "Grita por el cono: todo el público queda <link=hyped>Exaltado</link> y pega más fuerte."
+          },
+          "en": {
+            "name": "Amplify",
+            "description": "Shouts through the cone: the whole crowd becomes <link=hyped>Hyped</link> and hits harder."
+          },
+          "pendingSprite": "",
+          "actingSprite": "",
+          "shouts": {
+            "scope": "character",
+            "es": [
+              "¡MÁS FUERTE, GENTE!",
+              "¡Que se oiga hasta la nave!",
+              "¡A gritar todos conmigo!"
+            ],
+            "en": [
+              "LOUDER, PEOPLE!",
+              "Let the whole ship hear it!",
+              "Everybody shout with me!"
+            ],
+            "byMusician": []
+          },
+          "shoutSplash": ""
+        },
+        {
+          "id": "ab_amplify",
+          "devName": "Amplify",
+          "intention": "Assets/Resources/Data/Characters/Audience/Intentions/Special Ability.asset",
+          "hideActionValue": false,
+          "duet": "",
+          "duration": 2,
+          "animatorTrigger": "",
+          "animationDuration": -1,
+          "disableBeatAnimator": true,
+          "sfx": "",
+          "actions": [
+            {
+              "type": "ApplyStatusEffect",
+              "target": "AllAudienceCharacters",
+              "value": 1,
+              "delay": 0,
+              "status": "Assets/Resources/Data/Status Effects/Effects/StatusEffect_Hyped_DamageUpFlat.asset"
+            }
+          ],
+          "es": {
+            "name": "Amplificar",
+            "description": "Grita por el cono: todo el público queda <link=hyped>Exaltado</link> y pega más fuerte."
+          },
+          "en": {
+            "name": "Amplify",
+            "description": "Shouts through the cone: the whole crowd becomes <link=hyped>Hyped</link> and hits harder."
+          },
+          "pendingSprite": "",
+          "actingSprite": "",
+          "shouts": {
+            "scope": "character",
+            "es": [
+              "¡MÁS FUERTE, GENTE!",
+              "¡Que se oiga hasta la nave!",
+              "¡A gritar todos conmigo!"
+            ],
+            "en": [
+              "LOUDER, PEOPLE!",
+              "Let the whole ship hear it!",
+              "Everybody shout with me!"
+            ],
+            "byMusician": []
+          },
+          "shoutSplash": ""
+        },
+        {
+          "id": "ab_feedback_whistle",
+          "devName": "Feedback whistle",
+          "intention": "Assets/Resources/Data/Characters/Audience/Intentions/Deal Stress.asset",
+          "hideActionValue": false,
+          "duet": "",
+          "duration": 2,
+          "animatorTrigger": "",
+          "animationDuration": -1,
+          "disableBeatAnimator": true,
+          "sfx": "",
+          "actions": [
+            {
+              "type": "AddStress",
+              "target": "AllMusicians",
+              "value": 2,
+              "delay": 0,
+              "status": ""
+            }
+          ],
+          "es": {
+            "name": "Pitido",
+            "description": "El megáfono acopla: carga <link=stress>Stress</link> a toda la banda."
+          },
+          "en": {
+            "name": "Feedback",
+            "description": "The megaphone feeds back: deals <link=stress>Stress</link> to the whole band."
+          },
+          "pendingSprite": "",
+          "actingSprite": "",
+          "shouts": {
+            "scope": "character",
+            "es": [
+              "¡IIIIIIII! Uy, acople.",
+              "¿Se me oye? ¡IIIIII!",
+              "¡Prueba, prueba… IIIIII!"
+            ],
+            "en": [
+              "EEEEEEE! Oops, feedback.",
+              "Can you hear me? EEEEE!",
+              "Testing, testing… EEEEE!"
+            ],
+            "byMusician": []
+          },
+          "shoutSplash": ""
+        }
+      ],
+      "taste": {
+        "tempoMatchOnFast": true,
+        "preferAboveTempoScale": 1,
+        "tempoMismatchOnSlow": true,
+        "dislikeBelowTempoScale": 1,
+        "roleCountMatchOnRich": false,
+        "preferAtLeastRoles": 3,
+        "preferredTimeSignatures": [],
+        "dislikedTimeSignatures": [],
+        "preferredTonalities": [],
+        "dislikedTonalities": [],
+        "preferredRoles": [
+          "Lead"
+        ],
+        "dislikedRoles": []
+      }
+    },
+    {
+      "characterId": "pino",
+      "characterName": "Pino",
+      "characterDescription": "No ataca nunca. Es el escudo del público.",
+      "assetPath": "Assets/Resources/Data/Characters/Audience/Pino.asset",
+      "maxVibe": 30,
+      "isTall": true,
+      "isLeader": false,
+      "followAbilityPattern": true,
+      "sfxProfile": "",
+      "prefab": {
+        "path": "Assets/Prefabs/Characters/Audience/AudienceCharacter - Pino.prefab",
+        "basePrefab": "",
+        "sprite": "Assets/Resources/Sprites/Characters/Audience/Matias/matias_pino.png",
+        "spriteHeight": 2.4,
+        "headHeight": 0.8,
+        "updateExisting": true
+      },
+      "abilities": [
+        {
+          "id": "ab_shade",
+          "devName": "Shade",
+          "intention": "Assets/Resources/Data/Characters/Audience/Intentions/Apply Block.asset",
+          "hideActionValue": false,
+          "duet": "",
+          "duration": 2,
+          "animatorTrigger": "",
+          "animationDuration": -1,
+          "disableBeatAnimator": true,
+          "sfx": "",
+          "actions": [
+            {
+              "type": "ApplyStatusEffect",
+              "target": "AllAudienceCharacters",
+              "value": 3,
+              "delay": 0,
+              "status": "Assets/Resources/Data/Status Effects/Effects/StatusEffect_Escudo_TempShieldPersistent.asset"
+            }
+          ],
+          "es": {
+            "name": "Sombra",
+            "description": "Da <link=escudo>Escudo</link> 3 a todo el público, él incluido: ignoran los primeros 3 de <link=vibe>Vibe</link> hasta su próximo turno."
+          },
+          "en": {
+            "name": "Shade",
+            "description": "Gives <link=escudo>Shield</link> 3 to the whole crowd, itself included: they ignore the first 3 <link=vibe>Vibe</link> until their next turn."
+          },
+          "pendingSprite": "",
+          "actingSprite": "",
+          "shouts": {
+            "scope": "character",
+            "es": [
+              "Tranquilos, yo os tapo.",
+              "A mi sombra, chicos.",
+              "No os dejéis convencer."
+            ],
+            "en": [
+              "Relax, I've got you covered.",
+              "Into my shade, folks.",
+              "Don't let them win you over."
+            ],
+            "byMusician": []
+          },
+          "shoutSplash": ""
+        },
+        {
+          "id": "ab_take_root",
+          "devName": "Take root",
+          "intention": "Assets/Resources/Data/Characters/Audience/Intentions/Special Ability.asset",
+          "hideActionValue": true,
+          "duet": "",
+          "duration": 2,
+          "animatorTrigger": "",
+          "animationDuration": -1,
+          "disableBeatAnimator": true,
+          "sfx": "",
+          "actions": [
+            {
+              "type": "MoveToFront",
+              "target": "Self",
+              "value": 1,
+              "delay": 0,
+              "status": ""
+            }
+          ],
+          "es": {
+            "name": "Echar raíces",
+            "description": "Se planta delante. Quien quede detrás y sea más bajo queda <link=blocked>Bloqueado</link> y no recibe <link=vibe>Vibe</link>."
+          },
+          "en": {
+            "name": "Take root",
+            "description": "Plants itself at the front. Anyone shorter behind it is <link=blocked>Blocked</link> and gets no <link=vibe>Vibe</link>."
+          },
+          "pendingSprite": "",
+          "actingSprite": "",
+          "shouts": {
+            "scope": "character",
+            "es": [
+              "Aquí me planto.",
+              "De aquí no me muevo.",
+              "Raíces, raíces…"
+            ],
+            "en": [
+              "I'm planting myself here.",
+              "Not moving from this spot.",
+              "Roots, roots…"
+            ],
+            "byMusician": []
+          },
+          "shoutSplash": ""
+        },
+        {
+          "id": "ab_shade",
+          "devName": "Shade",
+          "intention": "Assets/Resources/Data/Characters/Audience/Intentions/Apply Block.asset",
+          "hideActionValue": false,
+          "duet": "",
+          "duration": 2,
+          "animatorTrigger": "",
+          "animationDuration": -1,
+          "disableBeatAnimator": true,
+          "sfx": "",
+          "actions": [
+            {
+              "type": "ApplyStatusEffect",
+              "target": "AllAudienceCharacters",
+              "value": 3,
+              "delay": 0,
+              "status": "Assets/Resources/Data/Status Effects/Effects/StatusEffect_Escudo_TempShieldPersistent.asset"
+            }
+          ],
+          "es": {
+            "name": "Sombra",
+            "description": "Da <link=escudo>Escudo</link> 3 a todo el público, él incluido: ignoran los primeros 3 de <link=vibe>Vibe</link> hasta su próximo turno."
+          },
+          "en": {
+            "name": "Shade",
+            "description": "Gives <link=escudo>Shield</link> 3 to the whole crowd, itself included: they ignore the first 3 <link=vibe>Vibe</link> until their next turn."
+          },
+          "pendingSprite": "",
+          "actingSprite": "",
+          "shouts": {
+            "scope": "character",
+            "es": [
+              "Tranquilos, yo os tapo.",
+              "A mi sombra, chicos.",
+              "No os dejéis convencer."
+            ],
+            "en": [
+              "Relax, I've got you covered.",
+              "Into my shade, folks.",
+              "Don't let them win you over."
+            ],
+            "byMusician": []
+          },
+          "shoutSplash": ""
+        }
+      ],
+      "taste": {
+        "tempoMatchOnFast": false,
+        "preferAboveTempoScale": 1,
+        "tempoMismatchOnSlow": false,
+        "dislikeBelowTempoScale": 1,
+        "roleCountMatchOnRich": false,
+        "preferAtLeastRoles": 3,
+        "preferredTimeSignatures": [],
+        "dislikedTimeSignatures": [],
+        "preferredTonalities": [
+          "Lydian"
+        ],
+        "dislikedTonalities": [],
+        "preferredRoles": [],
+        "dislikedRoles": []
+      }
+    },
+    {
+      "characterId": "trompa",
+      "characterName": "Trompa",
+      "characterDescription": "No ataca a los músicos: te sorbe la Inspiración.",
+      "assetPath": "Assets/Resources/Data/Characters/Audience/Trompa.asset",
+      "maxVibe": 20,
+      "isTall": false,
+      "isLeader": false,
+      "followAbilityPattern": true,
+      "sfxProfile": "",
+      "prefab": {
+        "path": "Assets/Prefabs/Characters/Audience/AudienceCharacter - Trompa.prefab",
+        "basePrefab": "",
+        "sprite": "Assets/Resources/Sprites/Characters/Audience/Matias/matias_trompa.png",
+        "spriteHeight": 1.6,
+        "headHeight": 0.7,
+        "updateExisting": true
+      },
+      "abilities": [
+        {
+          "id": "ab_suck",
+          "devName": "Suck",
+          "intention": "Assets/Resources/Data/Characters/Audience/Intentions/Special Ability.asset",
+          "hideActionValue": false,
+          "duet": "",
+          "duration": 2,
+          "animatorTrigger": "",
+          "animationDuration": -1,
+          "disableBeatAnimator": true,
+          "sfx": "",
+          "actions": [
+            {
+              "type": "LoseInspiration",
+              "target": "Self",
+              "value": 1,
+              "delay": 0,
+              "status": ""
+            }
+          ],
+          "es": {
+            "name": "Aspirar",
+            "description": "Sorbe el aire del escenario: se come el próximo 1 de <link=inspiration>Inspiración</link> que tengas o ganes."
+          },
+          "en": {
+            "name": "Suck",
+            "description": "Sucks the air off the stage: eats the next 1 <link=inspiration>Inspiration</link> you have or gain."
+          },
+          "pendingSprite": "",
+          "actingSprite": "",
+          "shouts": {
+            "scope": "character",
+            "es": [
+              "Sssssslurp.",
+              "Qué rica inspiración…",
+              "¡Me la llevo toda!"
+            ],
+            "en": [
+              "Sssslurp.",
+              "Tasty inspiration…",
+              "I'm taking it all!"
+            ],
+            "byMusician": []
+          },
+          "shoutSplash": ""
+        },
+        {
+          "id": "ab_snort",
+          "devName": "Snort",
+          "intention": "Assets/Resources/Data/Characters/Audience/Intentions/Deal Stress.asset",
+          "hideActionValue": false,
+          "duet": "",
+          "duration": 2,
+          "animatorTrigger": "",
+          "animationDuration": -1,
+          "disableBeatAnimator": true,
+          "sfx": "",
+          "actions": [
+            {
+              "type": "AddStress",
+              "target": "Musician",
+              "value": 2,
+              "delay": 0,
+              "status": ""
+            }
+          ],
+          "es": {
+            "name": "Resoplido",
+            "description": "Suelta el aire de golpe: carga <link=stress>Stress</link> a un músico."
+          },
+          "en": {
+            "name": "Snort",
+            "description": "Blows the air out at once: deals <link=stress>Stress</link> to one bandmate."
+          },
+          "pendingSprite": "",
+          "actingSprite": "",
+          "shouts": {
+            "scope": "character",
+            "es": [
+              "¡PFFFF, {musico}!",
+              "¡Fuera, {musico}!",
+              "¡Resoplido para {musico}!"
+            ],
+            "en": [
+              "PFFFT, {musico}!",
+              "Get off, {musico}!",
+              "A snort for {musico}!"
+            ],
+            "byMusician": []
+          },
+          "shoutSplash": ""
+        }
+      ],
+      "taste": {
+        "tempoMatchOnFast": false,
+        "preferAboveTempoScale": 1,
+        "tempoMismatchOnSlow": false,
+        "dislikeBelowTempoScale": 1,
+        "roleCountMatchOnRich": true,
+        "preferAtLeastRoles": 4,
+        "preferredTimeSignatures": [],
+        "dislikedTimeSignatures": [],
+        "preferredTonalities": [],
+        "dislikedTonalities": [],
+        "preferredRoles": [],
+        "dislikedRoles": []
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "path": "Assets/Resources/Data/Encounters/Gig - El Megafono.asset",
+      "displayName": "El Megáfono",
+      "venueType": "Venue1",
+      "numberOfSongs": 2,
+      "fansOnWin": 0,
+      "cohesionPenaltyOnLoss": 2,
+      "audience": [
+        "megafono",
+        "pino",
+        "trompa"
+      ],
+      "addToGigSetupRoster": true,
+      "launchConfig": {
+        "path": "Assets/Settings/Gig/LaunchConfig - El Megafono.asset",
+        "copyFrom": "",
+        "requiredSongCount": 2
+      }
+    }
+  ]
+}

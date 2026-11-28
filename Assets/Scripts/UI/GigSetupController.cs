@@ -77,6 +77,11 @@ namespace ALWTTT.UI
         private readonly List<AudiencePickerRow> _audienceRows = new();
         private bool _audienceUserCustomized; // tracks if user touched audience picker since last encounter swap
 
+        // [S11 / D14=B] Roster encounters + test gigs read from JSON (persistentDataPath/Gigs).
+        private readonly List<GigEncounterSO> _encounters = new();
+        private int _jsonCount;
+        private TMP_Text _jsonLabel;
+
         // Soft caps
         private const int BandMinCount = 1;
         private const int BandMaxCount = 4;
@@ -99,6 +104,8 @@ namespace ALWTTT.UI
 
             if (startButton != null) startButton.onClick.AddListener(OnStartPressed);
             if (backButton != null) backButton.onClick.AddListener(OnBackPressed);
+
+            BuildJsonPanel();
         }
 
 
@@ -125,11 +132,136 @@ namespace ALWTTT.UI
 
             encounterDropdown.ClearOptions();
 
+            _encounters.Clear();
+            foreach (var e in setupRoster.AvailableEncounters) _encounters.Add(e);
+            var fromJson = S11GigJson.LoadAll();
+            _jsonCount = fromJson.Count;
+            _encounters.AddRange(fromJson);
+
             var opts = new List<string>();
-            foreach (var e in setupRoster.AvailableEncounters)
-                opts.Add(e != null ? e.GetLabel() : "(null encounter)");
+            for (int i = 0; i < _encounters.Count; i++)
+            {
+                var e = _encounters[i];
+                string label = e != null ? e.GetLabel() : "(null encounter)";
+                if (i >= _encounters.Count - _jsonCount) label = "JSON · " + label;
+                opts.Add(label);
+            }
 
             encounterDropdown.AddOptions(opts);
+        }
+
+        // ----------------------------------------------------------------------
+        // [S11 / D14=B] Gigs desde JSON: small panel built by code (no scene edit)
+        // ----------------------------------------------------------------------
+
+        private void BuildJsonPanel()
+        {
+            var cgo = new GameObject("S11_GigJsonCanvas", typeof(RectTransform), typeof(Canvas),
+                typeof(CanvasScaler), typeof(GraphicRaycaster));
+            // At the scene root, not under this controller: it sits inside the scene's Canvas,
+            // and a nested canvas ignores Overlay and takes the 100×100 centre of its parent.
+            // Created in the active scene (GigSetup), so it still dies with it.
+            var canvas = cgo.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 50;
+            var scaler = cgo.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            var panel = new GameObject("S11_GigJsonPanel", typeof(RectTransform), typeof(Image));
+            var rt = (RectTransform)panel.transform;
+            rt.SetParent(cgo.transform, false);
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1f, 0f);
+            rt.anchoredPosition = new Vector2(-24f, 24f);
+            rt.sizeDelta = new Vector2(330f, 214f);
+            panel.GetComponent<Image>().color = new Color(0.10f, 0.05f, 0.18f, 0.85f);
+
+            _jsonLabel = JsonText(rt, "", 20f, new Vector2(0.5f, 0.86f));
+            JsonButton(rt, "Recargar JSON", new Vector2(0.5f, 0.63f), ReloadJson);
+            JsonButton(rt, "Abrir carpeta", new Vector2(0.5f, 0.39f), S11GigJson.OpenFolder);
+            JsonButton(rt, "Exportar selección", new Vector2(0.5f, 0.15f), ExportSelection);
+            UpdateJsonLabel();
+        }
+
+        private void UpdateJsonLabel()
+        {
+            if (_jsonLabel != null) _jsonLabel.text = $"Gigs desde JSON: {_jsonCount}";
+        }
+
+        private void ReloadJson() => ReloadJson(null);
+
+        /// <param name="selectFile">When set, select the gig loaded from that file (just exported).</param>
+        private void ReloadJson(string selectFile)
+        {
+            var keep = GetSelectedEncounterSO();
+            BuildEncounterDropdown();
+            int idx = keep != null ? _encounters.IndexOf(keep) : -1;
+            // JSON gigs are rebuilt on reload (new instances): fall back to the label.
+            if (idx < 0 && keep != null)
+                idx = _encounters.FindIndex(e => e != null && e.GetLabel() == keep.GetLabel());
+            if (selectFile != null)
+            {
+                string full = System.IO.Path.GetFullPath(selectFile);
+                for (int i = 0; i < _encounters.Count; i++)
+                    if (_encounters[i] != null && S11GigJson.SourceFile.TryGetValue(_encounters[i], out var f) && f == full)
+                    { idx = i; Debug.Log($"[S11] Gigs JSON: queda elegido «{_encounters[i].GetLabel()}»."); break; }
+            }
+            if (encounterDropdown != null)
+                encounterDropdown.SetValueWithoutNotify(idx >= 0 ? idx : 0);
+            BuildAudiencePicker();
+            UpdateJsonLabel();
+        }
+
+        /// <summary>The selected encounter with the audience picked right now → a new JSON file.</summary>
+        private void ExportSelection()
+        {
+            var enc = GetSelectedEncounterSO();
+            var picked = GetSelectedAudience();
+            if (picked.Count == 0)
+            {
+                Debug.LogWarning("[S11] Gigs JSON: no hay público marcado; nada que exportar.");
+                return;
+            }
+            // Keep the encounter's repeats when the picker was not touched.
+            IList<AudienceCharacterData> audience = !DiffersFromEncounterAudience(picked, enc) && enc != null
+                ? new List<AudienceCharacterData>(enc.AudienceMemberList) : picked;
+            string name = enc != null ? enc.GetLabel() + " (copia)" : "Gig nuevo";
+            string path = S11GigJson.Export(name, audience,
+                enc != null ? enc.TargetVenueType : ALWTTT.Enums.VenueType.Venue1,
+                enc != null ? enc.NumberOfSongs : 1,
+                enc != null ? enc.FansOnWin : 0,
+                enc != null ? enc.CohesionPenaltyOnLoss : 0);
+            ReloadJson(path);
+        }
+
+        private static TextMeshProUGUI JsonText(RectTransform parent, string s, float size, Vector2 anchor)
+        {
+            var go = new GameObject("Texto", typeof(RectTransform));
+            var t = go.AddComponent<TextMeshProUGUI>();
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(parent, false);
+            rt.anchorMin = rt.anchorMax = anchor;
+            rt.sizeDelta = new Vector2(parent.sizeDelta.x - 24f, size * 1.5f);
+            t.text = s; t.fontSize = size; t.color = new Color(1f, 0.84f, 0.29f);
+            t.alignment = TextAlignmentOptions.Center;
+            t.raycastTarget = false;
+            return t;
+        }
+
+        private static void JsonButton(RectTransform parent, string label, Vector2 anchor, UnityEngine.Events.UnityAction onClick)
+        {
+            var go = new GameObject(label, typeof(RectTransform), typeof(Image), typeof(Button));
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(parent, false);
+            rt.anchorMin = rt.anchorMax = anchor;
+            rt.sizeDelta = new Vector2(280f, 42f);
+            go.GetComponent<Image>().color = new Color(1f, 0.84f, 0.29f);
+            var t = JsonText(rt, label, 22f, new Vector2(0.5f, 0.5f));
+            t.color = new Color(0.10f, 0.05f, 0.18f);
+            t.fontStyle = FontStyles.Bold;
+            ((RectTransform)t.transform).sizeDelta = rt.sizeDelta;
+            go.GetComponent<Button>().onClick.AddListener(onClick);
         }
 
         private void SetupDefaultUIValues()
@@ -686,8 +818,8 @@ namespace ALWTTT.UI
 
         private GigEncounterSO GetSelectedEncounterSO()
         {
-            var list = setupRoster.AvailableEncounters;
-            if (list == null || list.Count == 0) return null;
+            var list = _encounters;
+            if (list.Count == 0) return null;
             int i = Mathf.Clamp(
                 encounterDropdown != null ? encounterDropdown.value : 0, 0, list.Count - 1);
             return list[i];

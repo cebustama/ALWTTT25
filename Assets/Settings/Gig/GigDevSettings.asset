@@ -32,9 +32,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 5b74aaab3570cc643a1c9f539a16e3c9, type: 2}
   testCardsMode: 0
   useFixedDeck: 0
-  fixedDeckJson: "{ \"name\": \"smoke-5\", \"cards\": [\"starter_default_mode\",
-    \"starter_wormus_major\",\n  \"conito_root_line\", \"starter_rise_up\", \"starter_default_mode\",
-    \"starter_wormus_major\",\n  \"conito_root_line\", \"starter_rise_up\"] }"
+  fixedDeckJson: "{ \"name\": \"smoke-s11-ui\", \"cards\": [\"starter_default_mode\",
+    \"starter_wormus_major\",\n  \"conito_root_line\", \"starter_rise_up\", \"Starter_half_time\",
+    \"wink\", \"starter_slap_bass\",\n  \"starter_default_mode\", \"starter_wormus_major\",
+    \"Starter_push_it\", \"conito_root_line\",\n  \"starter_rise_up\", \"wink\",
+    \"starter_slap_bass\", \"starter_default_mode\",\n  \"starter_wormus_major\",
+    \"conito_root_line\", \"starter_rise_up\"] }"
   usePinnedSongSeed: 0
   pinnedSongSeed: 655931081
   usePinnedRunSeed: 0

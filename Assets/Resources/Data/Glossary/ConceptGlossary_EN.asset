@@ -70,21 +70,26 @@ MonoBehaviour:
       damage on every audience member; crossing thresholds steps up the stage effects.
   - id: stamina
     displayName: Stamina
-    description: "A musician's endurance: the green bar above them. <link=stress>Stress</link>
-      lowers it; at zero, <link=breakdown>Breakdown</link>."
+    description: 'A musician''s endurance: the green bar above them. <link=stress>Stress</link>
+      lowers it; at zero, <link=breakdown>Breakdown</link>.'
   - id: combo_layers
     displayName: Layers
     description: "Each loop in a row where at least one new musician enters multiplies
-      everything playing: \xD71.5 the second, \xD72.25 the third\u2026 and it lasts the whole song."
+      everything playing: \xD71.5 the second, \xD72.25 the third\u2026 and it lasts
+      the whole song."
   - id: combo_rhythm_section
     displayName: Rhythm section
-    description: "Combo: drums (rhythm) and bass play together in a loop where at least one of them entered and nobody else did. +2 Vibe on that loop (the number at the top right)."
+    description: 'Combo: drums (rhythm) and bass play together in a loop where at
+      least one of them entered and nobody else did. +2 Vibe on that loop (the number
+      at the top right).'
   - id: combo_media_luz
     displayName: Half light
-    description: "Combo: backing (chords) and melody play together in a loop where at least one of them entered and nobody else did. +2 Vibe on that loop."
+    description: 'Combo: backing (chords) and melody play together in a loop where
+      at least one of them entered and nobody else did. +2 Vibe on that loop.'
   - id: combo_full_band
     displayName: Full band!
-    description: "Combo: all four musicians play at once for the first time in the song. +3 Vibe on that loop."
+    description: 'Combo: all four musicians play at once for the first time in the
+      song. +3 Vibe on that loop.'
   - id: inspiration
     displayName: Inspiration
     description: The resource that pays for cards. Granted at the end of each loop.
@@ -348,6 +353,29 @@ MonoBehaviour:
     displayName: Hatch!
     description: 'The eggs burst: deals <link=stress>Stress</link> to the whole band,
       plus its <link=hyped>Hyped</link>.'
+  - id: ab_amplify
+    displayName: Amplify
+    description: 'Shouts through the cone: the whole crowd becomes <link=hyped>Hyped</link>
+      and hits harder.'
+  - id: ab_feedback_whistle
+    displayName: Feedback
+    description: 'The megaphone feeds back: deals <link=stress>Stress</link> to the
+      whole band.'
+  - id: ab_take_root
+    displayName: Take root
+    description: Plants itself at the front. Anyone shorter behind it is <link=blocked>Blocked</link>
+      and gets no <link=vibe>Vibe</link>.
+  - id: ab_shade
+    displayName: Shade
+    description: 'A shield for the whole crowd, itself included: each ignores the
+      first 3 <link=vibe>Vibe</link> of the next song.'
+  - id: ab_suck
+    displayName: Suck
+    description: 'Sucks the air off the stage: next turn you start with 1 less <link=inspiration>Inspiration</link>.'
+  - id: ab_snort
+    displayName: Snort
+    description: 'Blows the air out at once: deals <link=stress>Stress</link> to
+      one bandmate.'
   cardNames:
   - id: 3_Action_001
     displayName: Count-In
@@ -579,7 +607,7 @@ MonoBehaviour:
   - id: ui_card_type_finisher
     text: FINISHER
   - id: ui_card_finisher_rule
-    text: 'Last loop only. Adds a final loop with this musician''s solo.'
+    text: Last loop only. Adds a final loop with this musician's solo.
   - id: ui_track_inspiration_per_loop
     text: +{0} Inspiration / loop
   - id: ui_track_instrument

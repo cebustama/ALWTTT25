@@ -75,6 +75,12 @@ namespace ALWTTT.Characters.Audience
 
         public Dictionary<StatusType, StatusStats> statusDict => base.statusDict;
 
+        /// <summary>[S11 / Pino, D18=A] Status id of the audience Vibe shield («Escudo»,
+        /// StatusEffect_Escudo_TempShieldPersistent): absorbs incoming Vibe up to its stacks,
+        /// then expires at the next audience turn (DurationTurns 1, AudienceTurnStart).</summary>
+        public const CharacterStatusId VibeShieldId = CharacterStatusId.TempShieldPersistent;
+        private int _lastShieldAbsorbed;
+
         public override string ToString()
         {
             return $"[Audience Stats] Vibe: {CurrentVibe}/{MaxVibe}, " +
@@ -196,6 +202,16 @@ namespace ALWTTT.Characters.Audience
             else
                 applied = incoming;
 
+            // [S11 / Pino, D18=A] Shield («Escudo», catalogue status): absorbs incoming Vibe up
+            // to its stacks, after Captivated. Read here so the projection and the hit agree.
+            _lastShieldAbsorbed = 0;
+            int shield = statuses != null ? statuses.GetStacks(VibeShieldId) : 0;
+            if (applied > 0 && shield > 0)
+            {
+                _lastShieldAbsorbed = Mathf.Min(shield, applied);
+                applied -= _lastShieldAbsorbed;
+            }
+
             return new IncomingVibePreview(incoming, applied, indiffStacks, captStacks, captMult);
         }
 
@@ -257,6 +273,17 @@ namespace ALWTTT.Characters.Audience
                     $"applied={preview.Applied}</color>");
             }
 #endif
+
+            if (_lastShieldAbsorbed > 0 && statuses != null)
+            {
+                statuses.SpendStacks(VibeShieldId, _lastShieldAbsorbed);
+                Debug.Log($"[S11] Escudo: absorbe {_lastShieldAbsorbed} de {incoming} " +
+                          $"(entra {preview.Applied}, quedan {statuses.GetStacks(VibeShieldId)}).");
+                if (characterCanvas != null)
+                    FxManager.Instance?.SpawnFloatingText(characterCanvas.transform,
+                        $"ESCUDO −{ALWTTT.UI.DrawnDigits.Wrap(_lastShieldAbsorbed.ToString())}",   // [S11 / D26=A]
+                        new Vector2(0f, 1f), new Color(0.55f, 0.85f, 1f));
+            }
 
             AddVibe(preview.Applied, duration);
             return preview.Applied;

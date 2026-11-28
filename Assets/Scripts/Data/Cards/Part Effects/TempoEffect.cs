@@ -34,6 +34,11 @@ namespace ALWTTT.Cards
         [Range(0.5f, 2.5f)]
         public float tempoScale = 1.0f; // 0.75, 1.25, etc.
 
+        // [S11 / D28=A] Loop length multiplier applied with the tempo (Half Time: 0.5 → 8 bars
+        // become 4, so the slower loop lasts about as long as before). 1 = untouched.
+        [Range(0.25f, 2f)]
+        public float loopMeasuresScale = 1.0f;
+
         public override string GetLabel()   // developer label
         {
             return mode switch

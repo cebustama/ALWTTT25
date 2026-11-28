@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: GigFlowSettings
   m_EditorClassIdentifier: Assembly-CSharp::ALWTTT.Data.GigFlowSettingsSO
   jamRules:
-    loopsPerPart: 3
+    loopsPerPart: 2
     drawPerPart: 0
     inspirationPerPart: 0
-  drawPerLoop: 2
+  drawPerLoop: 1
   drawCardsOnPlay: 1
   discardActionCardsOnPlay: 0
   allowActionCardsDuringPerformance: 1

@@ -1,0 +1,1926 @@
+{
+    "format": "alwttt.audience/1",
+    "note": "Exported 2026-11-28 23:05",
+    "glossaryConcepts": [],
+    "characters": [
+        {
+            "characterId": "big_guy",
+            "characterName": "Big Guy",
+            "characterDescription": "El jefe punk. Sus secuaces lo animan.",
+            "assetPath": "Assets/Resources/Data/Characters/Audience/Big Guy.asset",
+            "maxVibe": 85,
+            "isTall": false,
+            "isLeader": true,
+            "followAbilityPattern": true,
+            "sfxProfile": "",
+            "prefab": {
+                "path": "Assets/Prefabs/Characters/Audience/AudienceCharacter - Big Guy.prefab",
+                "basePrefab": "",
+                "sprite": "Assets/Resources/Sprites/Characters/Audience/jefe.png",
+                "spriteHeight": 4.300000190734863,
+                "headHeight": 0.75,
+                "updateExisting": false
+            },
+            "abilities": [
+                {
+                    "id": "ab_boo",
+                    "devName": "Boo",
+                    "intention": "Assets/Resources/Data/Characters/Audience/Intentions/Deal Stress.asset",
+                    "hideActionValue": false,
+                    "duet": "",
+                    "duration": 2.0,
+                    "animatorTrigger": "",
+                    "animationDuration": -1.0,
+                    "disableBeatAnimator": true,
+                    "sfx": "",
+                    "actions": [
+                        {
+                            "type": "AddStress",
+                            "target": "Musician",
+                            "value": 5.0,
+                            "delay": 0.0,
+                            "status": ""
+                        }
+                    ],
+                    "es": {
+                        "name": "¡BBUUU!",
+                        "description": "Abuchea a un músico con todo el pecho. Carga <link=stress>Stress</link>; pega más si está <link=hyped>Exaltado</link>."
+                    },
+                    "en": {
+                        "name": "BOOO!",
+                        "description": "Boos one bandmate from the gut. Deals <link=stress>Stress</link>; hits harder while <link=hyped>Hyped</link>."
+                    },
+                    "pendingSprite": "",
+                    "actingSprite": "",
+                    "shouts": {
+                        "scope": "character",
+                        "es": [
+                            "¡BBUUU…!",
+                            "¡Fuera, {musico}!",
+                            "¡BBUUU, {musico}! ¡Tu música apesta!"
+                        ],
+                        "en": [
+                            "BOOO…!",
+                            "Get off the stage, {musico}!",
+                            "BOOO, {musico}! Your music stinks!"
+                        ],
+                        "byMusician": [
+                            {
+                                "musician": "robot_c2",
+                                "es": [
+                                    "¡BBUUU! ¡Vuelve a la fábrica, {musico}!",
+                                    "¡{musico}, ni el metrónomo te aguanta!"
+                                ],
+                                "en": [
+                                    "BOOO! Back to the factory, {musico}!",
+                                    "{musico}, even the metronome gave up on you!"
+                                ]
+                            }
+                        ]
+                    },
+                    "shoutSplash": "Assets/Resources/Sprites/Characters/Audience/ataque jefe.png"
+                }
+            ],
+            "taste": {
+                "tempoMatchOnFast": true,
+                "preferAboveTempoScale": 1.0,
+                "tempoMismatchOnSlow": true,
+                "dislikeBelowTempoScale": 1.0,
+                "roleCountMatchOnRich": false,
+                "preferAtLeastRoles": 3,
+                "preferredTimeSignatures": [],
+                "dislikedTimeSignatures": [],
+                "preferredTonalities": [],
+                "dislikedTonalities": [],
+                "preferredRoles": [
+                    "Rhythm"
+                ],
+                "dislikedRoles": []
+            }
+        },
+        {
+            "characterId": "cooldude",
+            "characterName": "Cool Dude",
+            "characterDescription": "",
+            "assetPath": "Assets/Resources/Data/Characters/Audience/Cool Dude.asset",
+            "maxVibe": 60,
+            "isTall": true,
+            "isLeader": false,
+            "followAbilityPattern": true,
+            "sfxProfile": "Assets/Resources/Data/Characters/Audience/Sxf Profiles/CoolDude - SfxProfile.asset",
+            "prefab": {
+                "path": "Assets/Prefabs/Characters/Audience/AudienceCharacter - Cool Dude.prefab",
+                "basePrefab": "",
+                "sprite": "Assets/Resources/Sprites/Characters/Audience/secuas 1.png",
+                "spriteHeight": 2.8399999141693117,
+                "headHeight": 0.75,
+                "updateExisting": false
+            },
+            "abilities": [
+                {
+                    "id": "ab_block_the_view",
+                    "devName": "Block the View",
+                    "intention": "Assets/Resources/Data/Characters/Audience/Intentions/Special Ability.asset",
+                    "hideActionValue": false,
+                    "duet": "",
+                    "duration": 2.0,
+                    "animatorTrigger": "",
+                    "animationDuration": -1.0,
+                    "disableBeatAnimator": true,
+                    "sfx": "",
+                    "actions": [
+                        {
+                            "type": "MoveToFront",
+                            "target": "Self",
+                            "value": 1.0,
+                            "delay": 0.0,
+                            "status": ""
+                        }
+                    ],
+                    "es": {
+                        "name": "Tapar la Vista",
+                        "description": "Se abre paso hacia delante. Quien quede detrás y sea más bajo queda <link=blocked>Bloqueado</link> y no recibe <link=vibe>Vibe</link>."
+                    },
+                    "en": {
+                        "name": "Block the View",
+                        "description": "Pushes his way toward the front. Anyone shorter left behind him is <link=blocked>Blocked</link> and takes no <link=vibe>Vibe</link>."
+                    },
+                    "pendingSprite": "",
+                    "actingSprite": "",
+                    "shouts": {
+                        "scope": "character",
+                        "es": [],
+                        "en": [],
+                        "byMusician": []
+                    },
+                    "shoutSplash": ""
+                },
+                {
+                    "id": "ab_indifference",
+                    "devName": "Indifference",
+                    "intention": "Assets/Resources/Data/Characters/Audience/Intentions/Special Ability.asset",
+                    "hideActionValue": true,
+                    "duet": "",
+                    "duration": 2.0,
+                    "animatorTrigger": "",
+                    "animationDuration": -1.0,
+                    "disableBeatAnimator": true,
+                    "sfx": "",
+                    "actions": [
+                        {
+                            "type": "ApplyStatusEffect",
+                            "target": "Self",
+                            "value": 2.0,
+                            "delay": 0.0,
+                            "status": "Assets/Resources/Data/Status Effects/Effects/StatusEffect_Indifference_NegateIncomingPositive.asset"
+                        }
+                    ],
+                    "es": {
+                        "name": "Indiferencia",
+                        "description": "Pasa de la banda. Gana <link=indifference>Indiferencia</link>: mientras dure, no le llega nada de <link=vibe>Vibe</link>."
+                    },
+                    "en": {
+                        "name": "Indifference",
+                        "description": "Tunes the band out. Gains <link=indifference>Indifference</link>: no <link=vibe>Vibe</link> gets through to him while it lasts."
+                    },
+                    "pendingSprite": "",
+                    "actingSprite": "",
+                    "shouts": {
+                        "scope": "character",
+                        "es": [],
+                        "en": [],
+                        "byMusician": []
+                    },
+                    "shoutSplash": ""
+                },
+                {
+                    "id": "ab_heckle",
+                    "devName": "Heckle",
+                    "intention": "Assets/Resources/Data/Characters/Audience/Intentions/Deal Stress.asset",
+                    "hideActionValue": false,
+                    "duet": "",
+                    "duration": 3.0,
+                    "animatorTrigger": "",
+                    "animationDuration": -1.0,
+                    "disableBeatAnimator": true,
+                    "sfx": "",
+                    "actions": [
+                        {
+                            "type": "ApplyStatusEffect",
+                            "target": "Musician",
+                            "value": 1.0,
+                            "delay": 0.0,
+                            "status": "Assets/Resources/Data/Status Effects/Effects/StatusEffect_Exposed_DamageTakenUpFlat.asset"
+                        },
+                        {
+                            "type": "AddStress",
+                            "target": "Musician",
+                            "value": 2.0,
+                            "delay": 1.0,
+                            "status": ""
+                        }
+                    ],
+                    "es": {
+                        "name": "Abuchear",
+                        "description": "Se ceba con un músico: lo deja <link=exposed>Expuesto</link> y luego le carga el <link=stress>Stress</link>."
+                    },
+                    "en": {
+                        "name": "Heckle",
+                        "description": "Picks on one bandmate: leaves them <link=exposed>Exposed</link>, then piles on the <link=stress>Stress</link>."
+                    },
+                    "pendingSprite": "",
+                    "actingSprite": "",
+                    "shouts": {
+                        "scope": "character",
+                        "es": [],
+                        "en": [],
+                        "byMusician": []
+                    },
+                    "shoutSplash": ""
+                }
+            ],
+            "taste": {
+                "tempoMatchOnFast": false,
+                "preferAboveTempoScale": 1.0,
+                "tempoMismatchOnSlow": false,
+                "dislikeBelowTempoScale": 1.0,
+                "roleCountMatchOnRich": true,
+                "preferAtLeastRoles": 2,
+                "preferredTimeSignatures": [
+                    "ThreeFour",
+                    "SixEight",
+                    "SevenEight"
+                ],
+                "dislikedTimeSignatures": [
+                    "FourFour"
+                ],
+                "preferredTonalities": [
+                    "Aeolian"
+                ],
+                "dislikedTonalities": [
+                    "Ionian"
+                ],
+                "preferredRoles": [],
+                "dislikedRoles": []
+            }
+        },
+        {
+            "characterId": "megafono",
+            "characterName": "El Megáfono",
+            "characterDescription": "Mini jefe. Mientras siga en pie, todo el público sube de volumen.",
+            "assetPath": "Assets/Resources/Data/Characters/Audience/El Megafono.asset",
+            "maxVibe": 45,
+            "isTall": true,
+            "isLeader": true,
+            "followAbilityPattern": true,
+            "sfxProfile": "",
+            "prefab": {
+                "path": "Assets/Prefabs/Characters/Audience/AudienceCharacter - El Megafono.prefab",
+                "basePrefab": "",
+                "sprite": "Assets/Resources/Sprites/Characters/Audience/Matias/matias_megafono.png",
+                "spriteHeight": 2.799999952316284,
+                "headHeight": 0.75,
+                "updateExisting": false
+            },
+            "abilities": [
+                {
+                    "id": "ab_amplify",
+                    "devName": "Amplify",
+                    "intention": "Assets/Resources/Data/Characters/Audience/Intentions/Special Ability.asset",
+                    "hideActionValue": false,
+                    "duet": "",
+                    "duration": 2.0,
+                    "animatorTrigger": "",
+                    "animationDuration": -1.0,
+                    "disableBeatAnimator": true,
+                    "sfx": "",
+                    "actions": [
+                        {
+                            "type": "ApplyStatusEffect",
+                            "target": "AllAudienceCharacters",
+                            "value": 1.0,
+                            "delay": 0.0,
+                            "status": "Assets/Resources/Data/Status Effects/Effects/StatusEffect_Hyped_DamageUpFlat.asset"
+                        }
+                    ],
+                    "es": {
+                        "name": "Amplificar",
+                        "description": "Grita por el cono: todo el público queda <link=hyped>Exaltado</link> y pega más fuerte."
+                    },
+                    "en": {
+                        "name": "Amplify",
+                        "description": "Shouts through the cone: the whole crowd becomes <link=hyped>Hyped</link> and hits harder."
+                    },
+                    "pendingSprite": "",
+                    "actingSprite": "",
+                    "shouts": {
+                        "scope": "character",
+                        "es": [],
+                        "en": [],
+                        "byMusician": []
+                    },
+                    "shoutSplash": ""
+                },
+                {
+                    "id": "ab_amplify",
+                    "devName": "Amplify",
+                    "intention": "Assets/Resources/Data/Characters/Audience/Intentions/Special Ability.asset",
+                    "hideActionValue": false,
+                    "duet": "",
+                    "duration": 2.0,
+                    "animatorTrigger": "",
+                    "animationDuration": -1.0,
+                    "disableBeatAnimator": true,
+                    "sfx": "",
+                    "actions": [
+                        {
+                            "type": "ApplyStatusEffect",
+                            "target": "AllAudienceCharacters",
+                            "value": 1.0,
+                            "delay": 0.0,
+                            "status": "Assets/Resources/Data/Status Effects/Effects/StatusEffect_Hyped_DamageUpFlat.asset"
+                        }
+                    ],
+                    "es": {
+                        "name": "Amplificar",
+                        "description": "Grita por el cono: todo el público queda <link=hyped>Exaltado</link> y pega más fuerte."
+                    },
+                    "en": {
+                        "name": "Amplify",
+                        "description": "Shouts through the cone: the whole crowd becomes <link=hyped>Hyped</link> and hits harder."
+                    },
+                    "pendingSprite": "",
+                    "actingSprite": "",
+                    "shouts": {
+                        "scope": "character",
+                        "es": [],
+                        "en": [],
+                        "byMusician": []
+                    },
+                    "shoutSplash": ""
+                },
+                {
+                    "id": "ab_feedback_whistle",
+                    "devName": "Feedback whistle",
+                    "intention": "Assets/Resources/Data/Characters/Audience/Intentions/Deal Stress.asset",
+                    "hideActionValue": false,
+                    "duet": "",
+                    "duration": 2.0,
+                    "animatorTrigger": "",
+                    "animationDuration": -1.0,
+                    "disableBeatAnimator": true,
+                    "sfx": "",
+                    "actions": [
+                        {
+                            "type": "AddStress",
+                            "target": "AllMusicians",
+                            "value": 2.0,
+                            "delay": 0.0,
+                            "status": ""
+                        }
+                    ],
+                    "es": {
+                        "name": "Pitido",
+                        "description": "El megáfono acopla: carga <link=stress>Stress</link> a toda la banda."
+                    },
+                    "en": {
+                        "name": "Feedback",
+                        "description": "The megaphone feeds back: deals <link=stress>Stress</link> to the whole band."
+                    },
+                    "pendingSprite": "",
+                    "actingSprite": "",
+                    "shouts": {
+                        "scope": "character",
+                        "es": [],
+                        "en": [],
+                        "byMusician": []
+                    },
+                    "shoutSplash": ""
+                }
+            ],
+            "taste": {
+                "tempoMatchOnFast": true,
+                "preferAboveTempoScale": 1.0,
+                "tempoMismatchOnSlow": true,
+                "dislikeBelowTempoScale": 1.0,
+                "roleCountMatchOnRich": false,
+                "preferAtLeastRoles": 3,
+                "preferredTimeSignatures": [],
+                "dislikedTimeSignatures": [],
+                "preferredTonalities": [],
+                "dislikedTonalities": [],
+                "preferredRoles": [
+                    "Lead"
+                ],
+                "dislikedRoles": []
+            }
+        },
+        {
+            "characterId": "influencer",
+            "characterName": "Influencer",
+            "characterDescription": "Secuaz del jefe. Lo graba todo.",
+            "assetPath": "Assets/Resources/Data/Characters/Audience/Influencer.asset",
+            "maxVibe": 45,
+            "isTall": true,
+            "isLeader": false,
+            "followAbilityPattern": true,
+            "sfxProfile": "",
+            "prefab": {
+                "path": "Assets/Prefabs/Characters/Audience/AudienceCharacter - Influencer.prefab",
+                "basePrefab": "",
+                "sprite": "Assets/Resources/Sprites/Characters/Audience/secuas 3.png",
+                "spriteHeight": 3.0899999141693117,
+                "headHeight": 0.75,
+                "updateExisting": false
+            },
+            "abilities": [
+                {
+                    "id": "ab_egg_him_on",
+                    "devName": "Egg Him On",
+                    "intention": "Assets/Resources/Data/Characters/Audience/Intentions/Special Ability.asset",
+                    "hideActionValue": true,
+                    "duet": "",
+                    "duration": 2.0,
+                    "animatorTrigger": "",
+                    "animationDuration": -1.0,
+                    "disableBeatAnimator": true,
+                    "sfx": "",
+                    "actions": [
+                        {
+                            "type": "ApplyStatusEffect",
+                            "target": "AudienceLeader",
+                            "value": 1.0,
+                            "delay": 0.0,
+                            "status": "Assets/Resources/Data/Status Effects/Effects/StatusEffect_Hyped_DamageUpFlat.asset"
+                        }
+                    ],
+                    "es": {
+                        "name": "¡Eso, jefe!",
+                        "description": "Le da cuerda a su <link=leader>Jefe</link>: gana <link=hyped>Exaltado</link> y su <link=stress>Stress</link> pega más fuerte. Si el jefe ya está <link=convinced>Convencido</link>, no hace nada."
+                    },
+                    "en": {
+                        "name": "Go On, Boss!",
+                        "description": "Winds up their <link=leader>Boss</link>: they gain <link=hyped>Hyped</link> and their <link=stress>Stress</link> hits harder. If the boss is already <link=convinced>Convinced</link>, nothing happens."
+                    },
+                    "pendingSprite": "",
+                    "actingSprite": "",
+                    "shouts": {
+                        "scope": "character",
+                        "es": [
+                            "¡Jefe, sales en mi story!",
+                            "Esto lo subo, jefe. ¡Dale!",
+                            "¡Jefe, que te vean mis seguidores!"
+                        ],
+                        "en": [
+                            "Boss, you're on my story!",
+                            "I'm posting this, boss. Go!",
+                            "Boss, my followers are watching!"
+                        ],
+                        "byMusician": []
+                    },
+                    "shoutSplash": ""
+                },
+                {
+                    "id": "ab_scathing_review",
+                    "devName": "Scathing Review",
+                    "intention": "Assets/Resources/Data/Characters/Audience/Intentions/Deal Stress.asset",
+                    "hideActionValue": false,
+                    "duet": "",
+                    "duration": 2.0,
+                    "animatorTrigger": "",
+                    "animationDuration": -1.0,
+                    "disableBeatAnimator": true,
+                    "sfx": "",
+                    "actions": [
+                        {
+                            "type": "AddStress",
+                            "target": "Musician",
+                            "value": 3.0,
+                            "delay": 0.0,
+                            "status": ""
+                        }
+                    ],
+                    "es": {
+                        "name": "Crítica Mordaz",
+                        "description": "Publica una crítica demoledora contra un músico. Le carga mucho <link=stress>Stress</link>."
+                    },
+                    "en": {
+                        "name": "Scathing Review",
+                        "description": "Posts a brutal takedown of one bandmate. Piles on the <link=stress>Stress</link>."
+                    },
+                    "pendingSprite": "",
+                    "actingSprite": "",
+                    "shouts": {
+                        "scope": "character",
+                        "es": [
+                            "Una estrella, {musico}. Y es mucho.",
+                            "Puedo hacer eso en 2 segundos con IA, {musico}.",
+                            "{musico}, esto va directo a mi reseña."
+                        ],
+                        "en": [
+                            "One star, {musico}. And that's generous.",
+                            "I could make that in 2 seconds with AI, {musico}.",
+                            "{musico}, this is going straight into my review."
+                        ],
+                        "byMusician": []
+                    },
+                    "shoutSplash": ""
+                }
+            ],
+            "taste": {
+                "tempoMatchOnFast": false,
+                "preferAboveTempoScale": 1.0,
+                "tempoMismatchOnSlow": false,
+                "dislikeBelowTempoScale": 1.0,
+                "roleCountMatchOnRich": true,
+                "preferAtLeastRoles": 3,
+                "preferredTimeSignatures": [],
+                "dislikedTimeSignatures": [],
+                "preferredTonalities": [],
+                "dislikedTonalities": [],
+                "preferredRoles": [
+                    "Lead"
+                ],
+                "dislikedRoles": []
+            }
+        },
+        {
+            "characterId": "kid-test",
+            "characterName": "Kid Test",
+            "characterDescription": "",
+            "assetPath": "Assets/Resources/Data/Characters/Audience/Kid-TestTaster.asset",
+            "maxVibe": 25,
+            "isTall": false,
+            "isLeader": false,
+            "followAbilityPattern": false,
+            "sfxProfile": "",
+            "prefab": {
+                "path": "Assets/Prefabs/Characters/Audience/AudienceCharacter - Kid TEST.prefab",
+                "basePrefab": "",
+                "sprite": "Assets/Resources/Sprites/Characters/Audience/secuas 2.png",
+                "spriteHeight": 1.7949999570846558,
+                "headHeight": 0.75,
+                "updateExisting": false
+            },
+            "abilities": [
+                {
+                    "id": "ab_tantrum",
+                    "devName": "Tantrum",
+                    "intention": "Assets/Resources/Data/Characters/Audience/Intentions/Deal Stress.asset",
+                    "hideActionValue": false,
+                    "duet": "",
+                    "duration": 3.0,
+                    "animatorTrigger": "Tantrum",
+                    "animationDuration": 2.0,
+                    "disableBeatAnimator": true,
+                    "sfx": "",
+                    "actions": [
+                        {
+                            "type": "AddStress",
+                            "target": "AllMusicians",
+                            "value": 5.0,
+                            "delay": 1.0,
+                            "status": ""
+                        }
+                    ],
+                    "es": {
+                        "name": "Rabieta",
+                        "description": "Se pone a berrear. Carga <link=stress>Stress</link> a los músicos que marca."
+                    },
+                    "en": {
+                        "name": "Tantrum",
+                        "description": "Screams the place down. Deals <link=stress>Stress</link> to the bandmates it marks."
+                    },
+                    "pendingSprite": "",
+                    "actingSprite": "",
+                    "shouts": {
+                        "scope": "character",
+                        "es": [],
+                        "en": [],
+                        "byMusician": []
+                    },
+                    "shoutSplash": ""
+                }
+            ],
+            "taste": {
+                "tempoMatchOnFast": true,
+                "preferAboveTempoScale": 1.0,
+                "tempoMismatchOnSlow": true,
+                "dislikeBelowTempoScale": 1.0,
+                "roleCountMatchOnRich": true,
+                "preferAtLeastRoles": 3,
+                "preferredTimeSignatures": [
+                    "FiveFour"
+                ],
+                "dislikedTimeSignatures": [
+                    "FourFour"
+                ],
+                "preferredTonalities": [],
+                "dislikedTonalities": [],
+                "preferredRoles": [],
+                "dislikedRoles": []
+            }
+        },
+        {
+            "characterId": "kid",
+            "characterName": "Kid",
+            "characterDescription": "Secuaz del jefe.",
+            "assetPath": "Assets/Resources/Data/Characters/Audience/Kid.asset",
+            "maxVibe": 40,
+            "isTall": false,
+            "isLeader": false,
+            "followAbilityPattern": true,
+            "sfxProfile": "Assets/Resources/Data/Characters/Audience/Sxf Profiles/Kid - SfxProfile.asset",
+            "prefab": {
+                "path": "Assets/Prefabs/Characters/Audience/AudienceCharacter - Kid.prefab",
+                "basePrefab": "",
+                "sprite": "Assets/Resources/Sprites/Characters/Audience/secuas 2.png",
+                "spriteHeight": 1.7949999570846558,
+                "headHeight": 0.75,
+                "updateExisting": false
+            },
+            "abilities": [
+                {
+                    "id": "ab_egg_him_on",
+                    "devName": "Egg Him On",
+                    "intention": "Assets/Resources/Data/Characters/Audience/Intentions/Special Ability.asset",
+                    "hideActionValue": true,
+                    "duet": "",
+                    "duration": 2.0,
+                    "animatorTrigger": "Tantrum",
+                    "animationDuration": 2.0,
+                    "disableBeatAnimator": true,
+                    "sfx": "",
+                    "actions": [
+                        {
+                            "type": "ApplyStatusEffect",
+                            "target": "AudienceLeader",
+                            "value": 1.0,
+                            "delay": 0.0,
+                            "status": "Assets/Resources/Data/Status Effects/Effects/StatusEffect_Hyped_DamageUpFlat.asset"
+                        }
+                    ],
+                    "es": {
+                        "name": "¡Eso, jefe!",
+                        "description": "Le da cuerda a su <link=leader>Jefe</link>: gana <link=hyped>Exaltado</link> y su <link=stress>Stress</link> pega más fuerte. Si el jefe ya está <link=convinced>Convencido</link>, no hace nada."
+                    },
+                    "en": {
+                        "name": "Go On, Boss!",
+                        "description": "Winds up their <link=leader>Boss</link>: they gain <link=hyped>Hyped</link> and their <link=stress>Stress</link> hits harder. If the boss is already <link=convinced>Convinced</link>, nothing happens."
+                    },
+                    "pendingSprite": "",
+                    "actingSprite": "",
+                    "shouts": {
+                        "scope": "character",
+                        "es": [
+                            "¡Eso, jefe!",
+                            "¡Dale, jefe, dale!",
+                            "¡Más fuerte, jefe!"
+                        ],
+                        "en": [
+                            "Yeah, boss!",
+                            "Go on, boss, go on!",
+                            "Louder, boss!"
+                        ],
+                        "byMusician": []
+                    },
+                    "shoutSplash": ""
+                },
+                {
+                    "id": "ab_tantrum",
+                    "devName": "Tantrum",
+                    "intention": "Assets/Resources/Data/Characters/Audience/Intentions/Deal Stress.asset",
+                    "hideActionValue": false,
+                    "duet": "",
+                    "duration": 3.0,
+                    "animatorTrigger": "Tantrum",
+                    "animationDuration": 2.0,
+                    "disableBeatAnimator": true,
+                    "sfx": "Assets/Resources/Audio/Audience/Kid - Negative.wav",
+                    "actions": [
+                        {
+                            "type": "AddStress",
+                            "target": "RandomMusician",
+                            "value": 3.0,
+                            "delay": 0.0,
+                            "status": ""
+                        }
+                    ],
+                    "es": {
+                        "name": "Rabieta",
+                        "description": "Se pone a berrear. Carga <link=stress>Stress</link> a los músicos que marca."
+                    },
+                    "en": {
+                        "name": "Tantrum",
+                        "description": "Screams the place down. Deals <link=stress>Stress</link> to the bandmates it marks."
+                    },
+                    "pendingSprite": "",
+                    "actingSprite": "",
+                    "shouts": {
+                        "scope": "character",
+                        "es": [
+                            "¡Aburriiido, {musico}!",
+                            "¡Quiero otra canción, {musico}!",
+                            "¡{musico}, me duelen los oídos!"
+                        ],
+                        "en": [
+                            "Boooring, {musico}!",
+                            "Play another song, {musico}!",
+                            "{musico}, my ears hurt!"
+                        ],
+                        "byMusician": []
+                    },
+                    "shoutSplash": ""
+                }
+            ],
+            "taste": {
+                "tempoMatchOnFast": true,
+                "preferAboveTempoScale": 1.0,
+                "tempoMismatchOnSlow": true,
+                "dislikeBelowTempoScale": 1.0,
+                "roleCountMatchOnRich": true,
+                "preferAtLeastRoles": 2,
+                "preferredTimeSignatures": [],
+                "dislikedTimeSignatures": [],
+                "preferredTonalities": [],
+                "dislikedTonalities": [],
+                "preferredRoles": [],
+                "dislikedRoles": []
+            }
+        },
+        {
+            "characterId": "pino",
+            "characterName": "Pino",
+            "characterDescription": "No ataca nunca. Es el escudo del público.",
+            "assetPath": "Assets/Resources/Data/Characters/Audience/Pino.asset",
+            "maxVibe": 30,
+            "isTall": true,
+            "isLeader": false,
+            "followAbilityPattern": true,
+            "sfxProfile": "",
+            "prefab": {
+                "path": "Assets/Prefabs/Characters/Audience/AudienceCharacter - Pino.prefab",
+                "basePrefab": "",
+                "sprite": "Assets/Resources/Sprites/Characters/Audience/Matias/matias_pino.png",
+                "spriteHeight": 2.4000000953674318,
+                "headHeight": 0.75,
+                "updateExisting": false
+            },
+            "abilities": [
+                {
+                    "id": "ab_take_root",
+                    "devName": "Take root",
+                    "intention": "Assets/Resources/Data/Characters/Audience/Intentions/Special Ability.asset",
+                    "hideActionValue": true,
+                    "duet": "",
+                    "duration": 2.0,
+                    "animatorTrigger": "",
+                    "animationDuration": -1.0,
+                    "disableBeatAnimator": true,
+                    "sfx": "",
+                    "actions": [
+                        {
+                            "type": "MoveToFront",
+                            "target": "Self",
+                            "value": 1.0,
+                            "delay": 0.0,
+                            "status": ""
+                        }
+                    ],
+                    "es": {
+                        "name": "Echar raíces",
+                        "description": "Se planta delante. Quien quede detrás y sea más bajo queda <link=blocked>Bloqueado</link> y no recibe <link=vibe>Vibe</link>."
+                    },
+                    "en": {
+                        "name": "Take root",
+                        "description": "Plants itself at the front. Anyone shorter behind it is <link=blocked>Blocked</link> and gets no <link=vibe>Vibe</link>."
+                    },
+                    "pendingSprite": "",
+                    "actingSprite": "",
+                    "shouts": {
+                        "scope": "character",
+                        "es": [],
+                        "en": [],
+                        "byMusician": []
+                    },
+                    "shoutSplash": ""
+                },
+                {
+                    "id": "ab_shade",
+                    "devName": "Shade",
+                    "intention": "Assets/Resources/Data/Characters/Audience/Intentions/Apply Block.asset",
+                    "hideActionValue": false,
+                    "duet": "",
+                    "duration": 2.0,
+                    "animatorTrigger": "",
+                    "animationDuration": -1.0,
+                    "disableBeatAnimator": true,
+                    "sfx": "",
+                    "actions": [
+                        {
+                            "type": "BlockVibe",
+                            "target": "AllAudienceCharacters",
+                            "value": 3.0,
+                            "delay": 0.0,
+                            "status": ""
+                        }
+                    ],
+                    "es": {
+                        "name": "Sombra",
+                        "description": "Escudo para todo el público, él incluido: cada uno ignora los primeros 3 de <link=vibe>Vibe</link> de la próxima canción."
+                    },
+                    "en": {
+                        "name": "Shade",
+                        "description": "A shield for the whole crowd, itself included: each ignores the first 3 <link=vibe>Vibe</link> of the next song."
+                    },
+                    "pendingSprite": "",
+                    "actingSprite": "",
+                    "shouts": {
+                        "scope": "character",
+                        "es": [],
+                        "en": [],
+                        "byMusician": []
+                    },
+                    "shoutSplash": ""
+                },
+                {
+                    "id": "ab_shade",
+                    "devName": "Shade",
+                    "intention": "Assets/Resources/Data/Characters/Audience/Intentions/Apply Block.asset",
+                    "hideActionValue": false,
+                    "duet": "",
+                    "duration": 2.0,
+                    "animatorTrigger": "",
+                    "animationDuration": -1.0,
+                    "disableBeatAnimator": true,
+                    "sfx": "",
+                    "actions": [
+                        {
+                            "type": "BlockVibe",
+                            "target": "AllAudienceCharacters",
+                            "value": 3.0,
+                            "delay": 0.0,
+                            "status": ""
+                        }
+                    ],
+                    "es": {
+                        "name": "Sombra",
+                        "description": "Escudo para todo el público, él incluido: cada uno ignora los primeros 3 de <link=vibe>Vibe</link> de la próxima canción."
+                    },
+                    "en": {
+                        "name": "Shade",
+                        "description": "A shield for the whole crowd, itself included: each ignores the first 3 <link=vibe>Vibe</link> of the next song."
+                    },
+                    "pendingSprite": "",
+                    "actingSprite": "",
+                    "shouts": {
+                        "scope": "character",
+                        "es": [],
+                        "en": [],
+                        "byMusician": []
+                    },
+                    "shoutSplash": ""
+                }
+            ],
+            "taste": {
+                "tempoMatchOnFast": false,
+                "preferAboveTempoScale": 1.0,
+                "tempoMismatchOnSlow": false,
+                "dislikeBelowTempoScale": 1.0,
+                "roleCountMatchOnRich": false,
+                "preferAtLeastRoles": 3,
+                "preferredTimeSignatures": [],
+                "dislikedTimeSignatures": [],
+                "preferredTonalities": [
+                    "Lydian"
+                ],
+                "dislikedTonalities": [],
+                "preferredRoles": [],
+                "dislikedRoles": []
+            }
+        },
+        {
+            "characterId": "rana_azul",
+            "characterName": "Rana Azul",
+            "characterDescription": "La otra mitad del dúo.",
+            "assetPath": "Assets/Resources/Data/Characters/Audience/Rana Azul.asset",
+            "maxVibe": 30,
+            "isTall": false,
+            "isLeader": false,
+            "followAbilityPattern": true,
+            "sfxProfile": "",
+            "prefab": {
+                "path": "Assets/Prefabs/Characters/Audience/AudienceCharacter - Rana Azul.prefab",
+                "basePrefab": "",
+                "sprite": "Assets/Resources/Sprites/Characters/Audience/rana enemigo 2.png",
+                "spriteHeight": 1.2999999523162842,
+                "headHeight": 0.75,
+                "updateExisting": false
+            },
+            "abilities": [
+                {
+                    "id": "ab_croak",
+                    "devName": "Croak",
+                    "intention": "Assets/Resources/Data/Characters/Audience/Intentions/Deal Stress.asset",
+                    "hideActionValue": false,
+                    "duet": "croak",
+                    "duration": 2.0,
+                    "animatorTrigger": "",
+                    "animationDuration": -1.0,
+                    "disableBeatAnimator": true,
+                    "sfx": "",
+                    "actions": [
+                        {
+                            "type": "AddStress",
+                            "target": "RandomMusician",
+                            "value": 3.0,
+                            "delay": 0.0,
+                            "status": ""
+                        }
+                    ],
+                    "es": {
+                        "name": "Croar",
+                        "description": "Croa encima de la canción. Carga <link=stress>Stress</link> a un músico. Si su pareja croa al mismo, pega el doble."
+                    },
+                    "en": {
+                        "name": "Croak",
+                        "description": "Croaks over the song. Deals <link=stress>Stress</link> to one bandmate. If its partner croaks at the same one, it hits twice as hard."
+                    },
+                    "pendingSprite": "",
+                    "actingSprite": "",
+                    "shouts": {
+                        "scope": "ability",
+                        "es": [
+                            "¡Croac, {musico}!",
+                            "¡{musico} desafina! ¡Croac!",
+                            "Croac… croac… ¡{musico}!"
+                        ],
+                        "en": [
+                            "Croak, {musico}!",
+                            "{musico} is off-key! Croak!",
+                            "Croak… croak… {musico}!"
+                        ],
+                        "byMusician": [
+                            {
+                                "musician": "robot_c2",
+                                "es": [
+                                    "¡{musico} se pierde en el tiempo! ¡Croac!",
+                                    "Croac… ¿a qué compás vas, {musico}?",
+                                    "¡Se te fue el tempo, {musico}! ¡Croac!"
+                                ],
+                                "en": [
+                                    "{musico} can't keep time! Croak!",
+                                    "Croak… what bar are you on, {musico}?",
+                                    "You lost the tempo, {musico}! Croak!"
+                                ]
+                            }
+                        ]
+                    },
+                    "shoutSplash": ""
+                }
+            ],
+            "taste": {
+                "tempoMatchOnFast": true,
+                "preferAboveTempoScale": 1.0,
+                "tempoMismatchOnSlow": true,
+                "dislikeBelowTempoScale": 1.0,
+                "roleCountMatchOnRich": false,
+                "preferAtLeastRoles": 3,
+                "preferredTimeSignatures": [],
+                "dislikedTimeSignatures": [],
+                "preferredTonalities": [],
+                "dislikedTonalities": [],
+                "preferredRoles": [],
+                "dislikedRoles": []
+            }
+        },
+        {
+            "characterId": "rana_rosa",
+            "characterName": "Rana Rosa",
+            "characterDescription": "Mitad de un dúo. Sola molesta; con su pareja, el doble.",
+            "assetPath": "Assets/Resources/Data/Characters/Audience/Rana Rosa.asset",
+            "maxVibe": 40,
+            "isTall": false,
+            "isLeader": false,
+            "followAbilityPattern": true,
+            "sfxProfile": "",
+            "prefab": {
+                "path": "Assets/Prefabs/Characters/Audience/AudienceCharacter - Rana Rosa.prefab",
+                "basePrefab": "",
+                "sprite": "Assets/Resources/Sprites/Characters/Audience/rana enemigo.png",
+                "spriteHeight": 1.2999999523162842,
+                "headHeight": 0.75,
+                "updateExisting": false
+            },
+            "abilities": [
+                {
+                    "id": "ab_croak",
+                    "devName": "Croak",
+                    "intention": "Assets/Resources/Data/Characters/Audience/Intentions/Deal Stress.asset",
+                    "hideActionValue": false,
+                    "duet": "croak",
+                    "duration": 2.0,
+                    "animatorTrigger": "",
+                    "animationDuration": -1.0,
+                    "disableBeatAnimator": true,
+                    "sfx": "",
+                    "actions": [
+                        {
+                            "type": "AddStress",
+                            "target": "RandomMusician",
+                            "value": 3.0,
+                            "delay": 0.0,
+                            "status": ""
+                        }
+                    ],
+                    "es": {
+                        "name": "Croar",
+                        "description": "Croa encima de la canción. Carga <link=stress>Stress</link> a un músico. Si su pareja croa al mismo, pega el doble."
+                    },
+                    "en": {
+                        "name": "Croak",
+                        "description": "Croaks over the song. Deals <link=stress>Stress</link> to one bandmate. If its partner croaks at the same one, it hits twice as hard."
+                    },
+                    "pendingSprite": "",
+                    "actingSprite": "",
+                    "shouts": {
+                        "scope": "ability",
+                        "es": [
+                            "¡Croac, {musico}!",
+                            "¡{musico} desafina! ¡Croac!",
+                            "Croac… croac… ¡{musico}!"
+                        ],
+                        "en": [
+                            "Croak, {musico}!",
+                            "{musico} is off-key! Croak!",
+                            "Croak… croak… {musico}!"
+                        ],
+                        "byMusician": [
+                            {
+                                "musician": "robot_c2",
+                                "es": [
+                                    "¡{musico} se pierde en el tiempo! ¡Croac!",
+                                    "Croac… ¿a qué compás vas, {musico}?",
+                                    "¡Se te fue el tempo, {musico}! ¡Croac!"
+                                ],
+                                "en": [
+                                    "{musico} can't keep time! Croak!",
+                                    "Croak… what bar are you on, {musico}?",
+                                    "You lost the tempo, {musico}! Croak!"
+                                ]
+                            }
+                        ]
+                    },
+                    "shoutSplash": ""
+                }
+            ],
+            "taste": {
+                "tempoMatchOnFast": true,
+                "preferAboveTempoScale": 1.0,
+                "tempoMismatchOnSlow": true,
+                "dislikeBelowTempoScale": 1.0,
+                "roleCountMatchOnRich": false,
+                "preferAtLeastRoles": 3,
+                "preferredTimeSignatures": [],
+                "dislikedTimeSignatures": [],
+                "preferredTonalities": [],
+                "dislikedTonalities": [],
+                "preferredRoles": [],
+                "dislikedRoles": []
+            }
+        },
+        {
+            "characterId": "rayas",
+            "characterName": "Rayas",
+            "characterDescription": "Se cuela delante y tapa. Solo baila si suena el bajo.",
+            "assetPath": "Assets/Resources/Data/Characters/Audience/Rayas.asset",
+            "maxVibe": 45,
+            "isTall": true,
+            "isLeader": false,
+            "followAbilityPattern": true,
+            "sfxProfile": "",
+            "prefab": {
+                "path": "Assets/Prefabs/Characters/Audience/AudienceCharacter - Rayas.prefab",
+                "basePrefab": "",
+                "sprite": "Assets/Resources/Sprites/Characters/Audience/234.png",
+                "spriteHeight": 2.200000047683716,
+                "headHeight": 0.75,
+                "updateExisting": false
+            },
+            "abilities": [
+                {
+                    "id": "ab_cut_in",
+                    "devName": "Cut In",
+                    "intention": "Assets/Resources/Data/Characters/Audience/Intentions/Special Ability.asset",
+                    "hideActionValue": false,
+                    "duet": "",
+                    "duration": 2.0,
+                    "animatorTrigger": "",
+                    "animationDuration": -1.0,
+                    "disableBeatAnimator": true,
+                    "sfx": "",
+                    "actions": [
+                        {
+                            "type": "MoveToFront",
+                            "target": "Self",
+                            "value": 1.0,
+                            "delay": 0.0,
+                            "status": ""
+                        }
+                    ],
+                    "es": {
+                        "name": "Colarse",
+                        "description": "Se cuela hasta delante. Quien quede detrás y sea más bajo queda <link=blocked>Bloqueado</link> y no recibe <link=vibe>Vibe</link>."
+                    },
+                    "en": {
+                        "name": "Cut In",
+                        "description": "Pushes to the front. Anyone shorter left behind is <link=blocked>Blocked</link> and gets no <link=vibe>Vibe</link>."
+                    },
+                    "pendingSprite": "",
+                    "actingSprite": "",
+                    "shouts": {
+                        "scope": "character",
+                        "es": [
+                            "¡Permiso, que no veo!",
+                            "Más bajo… más… ¡ahí!",
+                            "¡Abran paso, que esto es mío!"
+                        ],
+                        "en": [
+                            "Excuse me, I can't see!",
+                            "Lower… lower… there!",
+                            "Make way, this spot is mine!"
+                        ],
+                        "byMusician": []
+                    },
+                    "shoutSplash": ""
+                },
+                {
+                    "id": "ab_elbow",
+                    "devName": "Elbow",
+                    "intention": "Assets/Resources/Data/Characters/Audience/Intentions/Deal Stress.asset",
+                    "hideActionValue": false,
+                    "duet": "",
+                    "duration": 2.0,
+                    "animatorTrigger": "",
+                    "animationDuration": -1.0,
+                    "disableBeatAnimator": true,
+                    "sfx": "",
+                    "actions": [
+                        {
+                            "type": "AddStress",
+                            "target": "Musician",
+                            "value": 4.0,
+                            "delay": 0.0,
+                            "status": ""
+                        }
+                    ],
+                    "es": {
+                        "name": "Codazo",
+                        "description": "Ya delante, se apoya en el escenario. Carga <link=stress>Stress</link> a un músico."
+                    },
+                    "en": {
+                        "name": "Elbow",
+                        "description": "Now at the front, it leans on the stage. Deals <link=stress>Stress</link> to one bandmate."
+                    },
+                    "pendingSprite": "",
+                    "actingSprite": "",
+                    "shouts": {
+                        "scope": "character",
+                        "es": [
+                            "¡Toma, {musico}!",
+                            "¿Eso es un bajo, {musico}?",
+                            "¡{musico}, más bajo!"
+                        ],
+                        "en": [
+                            "Take that, {musico}!",
+                            "Call that a bassline, {musico}?",
+                            "{musico}, more bass!"
+                        ],
+                        "byMusician": []
+                    },
+                    "shoutSplash": ""
+                }
+            ],
+            "taste": {
+                "tempoMatchOnFast": false,
+                "preferAboveTempoScale": 1.0,
+                "tempoMismatchOnSlow": false,
+                "dislikeBelowTempoScale": 1.0,
+                "roleCountMatchOnRich": false,
+                "preferAtLeastRoles": 3,
+                "preferredTimeSignatures": [],
+                "dislikedTimeSignatures": [],
+                "preferredTonalities": [],
+                "dislikedTonalities": [],
+                "preferredRoles": [
+                    "Bassline"
+                ],
+                "dislikedRoles": []
+            }
+        },
+        {
+            "characterId": "reina_gusano",
+            "characterName": "Reina Gusano",
+            "characterDescription": "Pone dos huevos; al tercer turno eclosionan contra toda la banda. Convéncela antes.",
+            "assetPath": "Assets/Resources/Data/Characters/Audience/Reina Gusano.asset",
+            "maxVibe": 115,
+            "isTall": true,
+            "isLeader": false,
+            "followAbilityPattern": true,
+            "sfxProfile": "",
+            "prefab": {
+                "path": "Assets/Prefabs/Characters/Audience/AudienceCharacter - Reina Gusano.prefab",
+                "basePrefab": "",
+                "sprite": "Assets/Resources/Sprites/Characters/Audience/Reina/reina.png",
+                "spriteHeight": 5.353000164031982,
+                "headHeight": 0.75,
+                "updateExisting": false
+            },
+            "abilities": [
+                {
+                    "id": "ab_egg_one",
+                    "devName": "Egg One",
+                    "intention": "Assets/Resources/Data/Characters/Audience/Intentions/Special Ability.asset",
+                    "hideActionValue": true,
+                    "duet": "",
+                    "duration": 2.0,
+                    "animatorTrigger": "",
+                    "animationDuration": -1.0,
+                    "disableBeatAnimator": true,
+                    "sfx": "",
+                    "actions": [
+                        {
+                            "type": "ApplyStatusEffect",
+                            "target": "Self",
+                            "value": 2.0,
+                            "delay": 0.0,
+                            "status": "Assets/Resources/Data/Status Effects/Effects/StatusEffect_Hyped_DamageUpFlat.asset"
+                        },
+                        {
+                            "type": "RemoveVibe",
+                            "target": "Self",
+                            "value": 4.0,
+                            "delay": 0.0,
+                            "status": ""
+                        }
+                    ],
+                    "es": {
+                        "name": "Primer huevo",
+                        "description": "Pone un huevo. Recupera <link=vibe>Vibe</link> y gana <link=hyped>Exaltado</link>. Al tercer turno, los huevos eclosionan contra toda la banda."
+                    },
+                    "en": {
+                        "name": "First Egg",
+                        "description": "Lays an egg. Regains <link=vibe>Vibe</link> and gains <link=hyped>Hyped</link>. On the third turn, the eggs hatch on the whole band."
+                    },
+                    "pendingSprite": "",
+                    "actingSprite": "",
+                    "shouts": {
+                        "scope": "character",
+                        "es": [
+                            "Uno… para la colmena.",
+                            "Tocad, tocad. Las crías escuchan.",
+                            "Mis pequeños tienen hambre de música."
+                        ],
+                        "en": [
+                            "One… for the hive.",
+                            "Play, play. The brood is listening.",
+                            "My little ones are hungry for music."
+                        ],
+                        "byMusician": [
+                            {
+                                "musician": "sibi",
+                                "es": [
+                                    "{musico}, hijo mío… vuelve a la colmena.",
+                                    "{musico}, la colmena te llama.",
+                                    "¿Tocas para ellos, {musico}? Tú eres de la colmena."
+                                ],
+                                "en": [
+                                    "{musico}, my child… come back to the hive.",
+                                    "{musico}, the hive is calling you.",
+                                    "Playing for them, {musico}? You belong to the hive."
+                                ]
+                            }
+                        ]
+                    },
+                    "shoutSplash": ""
+                },
+                {
+                    "id": "ab_egg_two",
+                    "devName": "Egg Two",
+                    "intention": "Assets/Resources/Data/Characters/Audience/Intentions/Special Ability.asset",
+                    "hideActionValue": true,
+                    "duet": "",
+                    "duration": 2.0,
+                    "animatorTrigger": "",
+                    "animationDuration": -1.0,
+                    "disableBeatAnimator": true,
+                    "sfx": "",
+                    "actions": [
+                        {
+                            "type": "ApplyStatusEffect",
+                            "target": "Self",
+                            "value": 2.0,
+                            "delay": 0.0,
+                            "status": "Assets/Resources/Data/Status Effects/Effects/StatusEffect_Hyped_DamageUpFlat.asset"
+                        },
+                        {
+                            "type": "RemoveVibe",
+                            "target": "Self",
+                            "value": 4.0,
+                            "delay": 0.0,
+                            "status": ""
+                        }
+                    ],
+                    "es": {
+                        "name": "Segundo huevo",
+                        "description": "Pone un huevo. Recupera <link=vibe>Vibe</link> y gana <link=hyped>Exaltado</link>. Al tercer turno, los huevos eclosionan contra toda la banda."
+                    },
+                    "en": {
+                        "name": "Second Egg",
+                        "description": "Lays an egg. Regains <link=vibe>Vibe</link> and gains <link=hyped>Hyped</link>. On the third turn, the eggs hatch on the whole band."
+                    },
+                    "pendingSprite": "",
+                    "actingSprite": "",
+                    "shouts": {
+                        "scope": "character",
+                        "es": [
+                            "Dos… ya se mueven.",
+                            "Más fuerte. Que lo oigan dentro del huevo.",
+                            "Casi listos, mis pequeños."
+                        ],
+                        "en": [
+                            "Two… they're stirring.",
+                            "Louder. Let them hear it inside the egg.",
+                            "Almost ready, my little ones."
+                        ],
+                        "byMusician": [
+                            {
+                                "musician": "sibi",
+                                "es": [
+                                    "{musico}, siente la colmena. Siempre la sentiste.",
+                                    "Vuelve, {musico}. Tus hermanos están por nacer."
+                                ],
+                                "en": [
+                                    "{musico}, feel the hive. You always have.",
+                                    "Come back, {musico}. Your siblings are about to hatch."
+                                ]
+                            }
+                        ]
+                    },
+                    "shoutSplash": ""
+                },
+                {
+                    "id": "ab_hatch",
+                    "devName": "Hatch",
+                    "intention": "Assets/Resources/Data/Characters/Audience/Intentions/Deal Stress.asset",
+                    "hideActionValue": false,
+                    "duet": "",
+                    "duration": 3.0,
+                    "animatorTrigger": "",
+                    "animationDuration": -1.0,
+                    "disableBeatAnimator": true,
+                    "sfx": "",
+                    "actions": [
+                        {
+                            "type": "AddStress",
+                            "target": "AllMusicians",
+                            "value": 5.0,
+                            "delay": 0.0,
+                            "status": ""
+                        }
+                    ],
+                    "es": {
+                        "name": "¡Eclosión!",
+                        "description": "Los huevos revientan: carga <link=stress>Stress</link> a toda la banda, más el de su <link=hyped>Exaltado</link>."
+                    },
+                    "en": {
+                        "name": "Hatch!",
+                        "description": "The eggs burst: deals <link=stress>Stress</link> to the whole band, plus its <link=hyped>Hyped</link>."
+                    },
+                    "pendingSprite": "",
+                    "actingSprite": "",
+                    "shouts": {
+                        "scope": "character",
+                        "es": [
+                            "¡Naced, hijos míos!",
+                            "¡A comer, mis pequeños!",
+                            "¡La colmena despierta!"
+                        ],
+                        "en": [
+                            "Hatch, my children!",
+                            "Feast, my little ones!",
+                            "The hive awakens!"
+                        ],
+                        "byMusician": [
+                            {
+                                "musician": "sibi",
+                                "es": [
+                                    "¡Mira, {musico}: tus hermanos!",
+                                    "¡{musico}, saluda a la familia!"
+                                ],
+                                "en": [
+                                    "Look, {musico}: your siblings!",
+                                    "{musico}, say hello to the family!"
+                                ]
+                            }
+                        ]
+                    },
+                    "shoutSplash": "Assets/Resources/Sprites/Characters/Audience/Reina/reina.png"
+                }
+            ],
+            "taste": {
+                "tempoMatchOnFast": true,
+                "preferAboveTempoScale": 1.0,
+                "tempoMismatchOnSlow": false,
+                "dislikeBelowTempoScale": 1.0,
+                "roleCountMatchOnRich": true,
+                "preferAtLeastRoles": 2,
+                "preferredTimeSignatures": [],
+                "dislikedTimeSignatures": [],
+                "preferredTonalities": [],
+                "dislikedTonalities": [],
+                "preferredRoles": [],
+                "dislikedRoles": []
+            }
+        },
+        {
+            "characterId": "tentaculos",
+            "characterName": "Tentáculos",
+            "characterDescription": "Cuenta hasta tres. A la de tres, golpea.",
+            "assetPath": "Assets/Resources/Data/Characters/Audience/Tentaculos.asset",
+            "maxVibe": 60,
+            "isTall": true,
+            "isLeader": false,
+            "followAbilityPattern": true,
+            "sfxProfile": "",
+            "prefab": {
+                "path": "Assets/Prefabs/Characters/Audience/AudienceCharacter - Tentaculos.prefab",
+                "basePrefab": "",
+                "sprite": "Assets/Resources/Sprites/Characters/Audience/asfasf.png",
+                "spriteHeight": 2.5999999046325685,
+                "headHeight": 0.75,
+                "updateExisting": false
+            },
+            "abilities": [
+                {
+                    "id": "ab_count_one",
+                    "devName": "Count One",
+                    "intention": "Assets/Resources/Data/Characters/Audience/Intentions/Special Ability.asset",
+                    "hideActionValue": true,
+                    "duet": "",
+                    "duration": 2.0,
+                    "animatorTrigger": "",
+                    "animationDuration": -1.0,
+                    "disableBeatAnimator": true,
+                    "sfx": "",
+                    "actions": [
+                        {
+                            "type": "ApplyStatusEffect",
+                            "target": "Self",
+                            "value": 2.0,
+                            "delay": 0.0,
+                            "status": "Assets/Resources/Data/Status Effects/Effects/StatusEffect_Hyped_DamageUpFlat.asset"
+                        }
+                    ],
+                    "es": {
+                        "name": "Uno…",
+                        "description": "Empieza a contar. Se infla: gana <link=hyped>Exaltado</link>. A la de tres, golpea."
+                    },
+                    "en": {
+                        "name": "One…",
+                        "description": "Starts counting. It swells up: gains <link=hyped>Hyped</link>. On three, it strikes."
+                    },
+                    "pendingSprite": "",
+                    "actingSprite": "",
+                    "shouts": {
+                        "scope": "character",
+                        "es": [
+                            "Uno…"
+                        ],
+                        "en": [
+                            "One…"
+                        ],
+                        "byMusician": []
+                    },
+                    "shoutSplash": ""
+                },
+                {
+                    "id": "ab_count_two",
+                    "devName": "Count Two",
+                    "intention": "Assets/Resources/Data/Characters/Audience/Intentions/Special Ability.asset",
+                    "hideActionValue": true,
+                    "duet": "",
+                    "duration": 2.0,
+                    "animatorTrigger": "",
+                    "animationDuration": -1.0,
+                    "disableBeatAnimator": true,
+                    "sfx": "",
+                    "actions": [
+                        {
+                            "type": "ApplyStatusEffect",
+                            "target": "Self",
+                            "value": 2.0,
+                            "delay": 0.0,
+                            "status": "Assets/Resources/Data/Status Effects/Effects/StatusEffect_Hyped_DamageUpFlat.asset"
+                        }
+                    ],
+                    "es": {
+                        "name": "Dos…",
+                        "description": "Sigue contando y se infla más: gana <link=hyped>Exaltado</link>. Lo siguiente es el tres."
+                    },
+                    "en": {
+                        "name": "Two…",
+                        "description": "Keeps counting and swells further: gains <link=hyped>Hyped</link>. Three comes next."
+                    },
+                    "pendingSprite": "",
+                    "actingSprite": "",
+                    "shouts": {
+                        "scope": "character",
+                        "es": [
+                            "Dos…"
+                        ],
+                        "en": [
+                            "Two…"
+                        ],
+                        "byMusician": []
+                    },
+                    "shoutSplash": ""
+                },
+                {
+                    "id": "ab_count_three",
+                    "devName": "Count Three",
+                    "intention": "Assets/Resources/Data/Characters/Audience/Intentions/Deal Stress.asset",
+                    "hideActionValue": false,
+                    "duet": "",
+                    "duration": 3.0,
+                    "animatorTrigger": "",
+                    "animationDuration": -1.0,
+                    "disableBeatAnimator": true,
+                    "sfx": "",
+                    "actions": [
+                        {
+                            "type": "AddStress",
+                            "target": "Musician",
+                            "value": 8.0,
+                            "delay": 0.0,
+                            "status": ""
+                        }
+                    ],
+                    "es": {
+                        "name": "¡TRES!",
+                        "description": "Suelta todo de golpe sobre un músico: mucho <link=stress>Stress</link>, más el de su <link=hyped>Exaltado</link>."
+                    },
+                    "en": {
+                        "name": "THREE!",
+                        "description": "Lets it all out on one bandmate: heavy <link=stress>Stress</link>, plus its <link=hyped>Hyped</link>."
+                    },
+                    "pendingSprite": "",
+                    "actingSprite": "",
+                    "shouts": {
+                        "scope": "character",
+                        "es": [
+                            "¡TRES, {musico}!",
+                            "¡Y… TRES! ¡Para ti, {musico}!"
+                        ],
+                        "en": [
+                            "THREE, {musico}!",
+                            "And… THREE! This one's for you, {musico}!"
+                        ],
+                        "byMusician": []
+                    },
+                    "shoutSplash": ""
+                }
+            ],
+            "taste": {
+                "tempoMatchOnFast": false,
+                "preferAboveTempoScale": 1.0,
+                "tempoMismatchOnSlow": false,
+                "dislikeBelowTempoScale": 1.0,
+                "roleCountMatchOnRich": false,
+                "preferAtLeastRoles": 3,
+                "preferredTimeSignatures": [],
+                "dislikedTimeSignatures": [],
+                "preferredTonalities": [
+                    "Dorian"
+                ],
+                "dislikedTonalities": [],
+                "preferredRoles": [],
+                "dislikedRoles": [
+                    "Rhythm"
+                ]
+            }
+        },
+        {
+            "characterId": "trompa",
+            "characterName": "Trompa",
+            "characterDescription": "No ataca a los músicos: te sorbe la Inspiración.",
+            "assetPath": "Assets/Resources/Data/Characters/Audience/Trompa.asset",
+            "maxVibe": 20,
+            "isTall": false,
+            "isLeader": false,
+            "followAbilityPattern": true,
+            "sfxProfile": "",
+            "prefab": {
+                "path": "Assets/Prefabs/Characters/Audience/AudienceCharacter - Trompa.prefab",
+                "basePrefab": "",
+                "sprite": "Assets/Resources/Sprites/Characters/Audience/Matias/matias_trompa.png",
+                "spriteHeight": 1.600000023841858,
+                "headHeight": 0.75,
+                "updateExisting": false
+            },
+            "abilities": [
+                {
+                    "id": "ab_suck",
+                    "devName": "Suck",
+                    "intention": "Assets/Resources/Data/Characters/Audience/Intentions/Special Ability.asset",
+                    "hideActionValue": false,
+                    "duet": "",
+                    "duration": 2.0,
+                    "animatorTrigger": "",
+                    "animationDuration": -1.0,
+                    "disableBeatAnimator": true,
+                    "sfx": "",
+                    "actions": [
+                        {
+                            "type": "LoseInspiration",
+                            "target": "Self",
+                            "value": 1.0,
+                            "delay": 0.0,
+                            "status": ""
+                        }
+                    ],
+                    "es": {
+                        "name": "Aspirar",
+                        "description": "Sorbe el aire del escenario: el próximo turno empiezas con 1 de <link=inspiration>Inspiración</link> menos."
+                    },
+                    "en": {
+                        "name": "Suck",
+                        "description": "Sucks the air off the stage: next turn you start with 1 less <link=inspiration>Inspiration</link>."
+                    },
+                    "pendingSprite": "",
+                    "actingSprite": "",
+                    "shouts": {
+                        "scope": "character",
+                        "es": [],
+                        "en": [],
+                        "byMusician": []
+                    },
+                    "shoutSplash": ""
+                },
+                {
+                    "id": "ab_snort",
+                    "devName": "Snort",
+                    "intention": "Assets/Resources/Data/Characters/Audience/Intentions/Deal Stress.asset",
+                    "hideActionValue": false,
+                    "duet": "",
+                    "duration": 2.0,
+                    "animatorTrigger": "",
+                    "animationDuration": -1.0,
+                    "disableBeatAnimator": true,
+                    "sfx": "",
+                    "actions": [
+                        {
+                            "type": "AddStress",
+                            "target": "Musician",
+                            "value": 2.0,
+                            "delay": 0.0,
+                            "status": ""
+                        }
+                    ],
+                    "es": {
+                        "name": "Resoplido",
+                        "description": "Suelta el aire de golpe: carga <link=stress>Stress</link> a un músico."
+                    },
+                    "en": {
+                        "name": "Snort",
+                        "description": "Blows the air out at once: deals <link=stress>Stress</link> to one bandmate."
+                    },
+                    "pendingSprite": "",
+                    "actingSprite": "",
+                    "shouts": {
+                        "scope": "character",
+                        "es": [],
+                        "en": [],
+                        "byMusician": []
+                    },
+                    "shoutSplash": ""
+                }
+            ],
+            "taste": {
+                "tempoMatchOnFast": false,
+                "preferAboveTempoScale": 1.0,
+                "tempoMismatchOnSlow": false,
+                "dislikeBelowTempoScale": 1.0,
+                "roleCountMatchOnRich": true,
+                "preferAtLeastRoles": 4,
+                "preferredTimeSignatures": [],
+                "dislikedTimeSignatures": [],
+                "preferredTonalities": [],
+                "dislikedTonalities": [],
+                "preferredRoles": [],
+                "dislikedRoles": []
+            }
+        }
+    ],
+    "encounters": [
+        {
+            "path": "Assets/Resources/Data/Encounters/Gig - El jefe y su banda.asset",
+            "displayName": "El jefe y su banda",
+            "venueType": "Venue1",
+            "numberOfSongs": 1,
+            "fansOnWin": 0,
+            "cohesionPenaltyOnLoss": 2,
+            "audience": [
+                "big_guy",
+                "kid",
+                "cooldude",
+                "influencer"
+            ],
+            "addToGigSetupRoster": false,
+            "launchConfig": {
+                "path": "",
+                "copyFrom": "",
+                "requiredSongCount": 0
+            }
+        },
+        {
+            "path": "Assets/Resources/Data/Encounters/Gig - El Megafono.asset",
+            "displayName": "El Megáfono",
+            "venueType": "Venue1",
+            "numberOfSongs": 2,
+            "fansOnWin": 0,
+            "cohesionPenaltyOnLoss": 2,
+            "audience": [
+                "megafono",
+                "pino",
+                "trompa"
+            ],
+            "addToGigSetupRoster": false,
+            "launchConfig": {
+                "path": "",
+                "copyFrom": "",
+                "requiredSongCount": 0
+            }
+        },
+        {
+            "path": "Assets/Resources/Data/Encounters/Gig - La Reina Gusano.asset",
+            "displayName": "La Reina Gusano",
+            "venueType": "Venue2",
+            "numberOfSongs": 4,
+            "fansOnWin": 0,
+            "cohesionPenaltyOnLoss": 2,
+            "audience": [
+                "reina_gusano"
+            ],
+            "addToGigSetupRoster": false,
+            "launchConfig": {
+                "path": "",
+                "copyFrom": "",
+                "requiredSongCount": 0
+            }
+        },
+        {
+            "path": "Assets/Resources/Data/Encounters/Gig - Ranas y Rayas.asset",
+            "displayName": "Ranas y Rayas",
+            "venueType": "Venue1",
+            "numberOfSongs": 1,
+            "fansOnWin": 0,
+            "cohesionPenaltyOnLoss": 2,
+            "audience": [
+                "rana_rosa",
+                "rana_azul",
+                "rayas"
+            ],
+            "addToGigSetupRoster": false,
+            "launchConfig": {
+                "path": "",
+                "copyFrom": "",
+                "requiredSongCount": 0
+            }
+        },
+        {
+            "path": "Assets/Resources/Data/Encounters/Gig - Tentaculos.asset",
+            "displayName": "Tentáculos",
+            "venueType": "Venue1",
+            "numberOfSongs": 1,
+            "fansOnWin": 0,
+            "cohesionPenaltyOnLoss": 2,
+            "audience": [
+                "rana_azul",
+                "tentaculos"
+            ],
+            "addToGigSetupRoster": false,
+            "launchConfig": {
+                "path": "",
+                "copyFrom": "",
+                "requiredSongCount": 0
+            }
+        },
+        {
+            "path": "Assets/Resources/Data/Encounters/GigEncounter 1.asset",
+            "displayName": "Cool Dude & The Kids",
+            "venueType": "Venue1",
+            "numberOfSongs": 1,
+            "fansOnWin": 20,
+            "cohesionPenaltyOnLoss": 2,
+            "audience": [
+                "kid",
+                "kid",
+                "cooldude"
+            ],
+            "addToGigSetupRoster": false,
+            "launchConfig": {
+                "path": "",
+                "copyFrom": "",
+                "requiredSongCount": 0
+            }
+        },
+        {
+            "path": "Assets/Resources/Data/Encounters/GigEncounter 2.asset",
+            "displayName": "Kid Test",
+            "venueType": "Venue1",
+            "numberOfSongs": 3,
+            "fansOnWin": 0,
+            "cohesionPenaltyOnLoss": 0,
+            "audience": [
+                "kid-test",
+                "kid"
+            ],
+            "addToGigSetupRoster": false,
+            "launchConfig": {
+                "path": "",
+                "copyFrom": "",
+                "requiredSongCount": 0
+            }
+        },
+        {
+            "path": "Assets/Resources/Data/Encounters/GigEncounter 3.asset",
+            "displayName": "Kid Only Test",
+            "venueType": "Venue1",
+            "numberOfSongs": 2,
+            "fansOnWin": 0,
+            "cohesionPenaltyOnLoss": 0,
+            "audience": [
+                "kid",
+                "kid"
+            ],
+            "addToGigSetupRoster": false,
+            "launchConfig": {
+                "path": "",
+                "copyFrom": "",
+                "requiredSongCount": 0
+            }
+        },
+        {
+            "path": "Assets/Resources/Data/Encounters/GigEncounter 4.asset",
+            "displayName": "Kid",
+            "venueType": "Venue1",
+            "numberOfSongs": 2,
+            "fansOnWin": 0,
+            "cohesionPenaltyOnLoss": 0,
+            "audience": [
+                "kid"
+            ],
+            "addToGigSetupRoster": false,
+            "launchConfig": {
+                "path": "",
+                "copyFrom": "",
+                "requiredSongCount": 0
+            }
+        },
+        {
+            "path": "Assets/Resources/Data/Encounters/GigEncounter EMPTY.asset",
+            "displayName": "NOTHING",
+            "venueType": "Venue1",
+            "numberOfSongs": 2,
+            "fansOnWin": 0,
+            "cohesionPenaltyOnLoss": 0,
+            "audience": [],
+            "addToGigSetupRoster": false,
+            "launchConfig": {
+                "path": "",
+                "copyFrom": "",
+                "requiredSongCount": 0
+            }
+        },
+        {
+            "path": "Assets/Resources/Data/Encounters/GigEncounter New.asset",
+            "displayName": "GigEncounter New",
+            "venueType": "Venue1",
+            "numberOfSongs": 1,
+            "fansOnWin": 20,
+            "cohesionPenaltyOnLoss": 2,
+            "audience": [
+                "kid",
+                "kid",
+                "cooldude"
+            ],
+            "addToGigSetupRoster": false,
+            "launchConfig": {
+                "path": "",
+                "copyFrom": "",
+                "requiredSongCount": 0
+            }
+        }
+    ]
+}

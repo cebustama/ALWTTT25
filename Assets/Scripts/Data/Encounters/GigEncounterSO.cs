@@ -58,6 +58,26 @@ namespace ALWTTT.Encounters
             );
         }
 
+        /// <summary>
+        /// [S11 / D2=A] In-memory encounter (never saved as an asset) for gigs read from JSON in
+        /// the build. The audience must already exist as assets; the JSON only names it by id.
+        /// </summary>
+        public static GigEncounterSO CreateRuntime(VenueType venue, string displayName,
+            IList<AudienceCharacterData> audience, int numberOfSongs, int fansOnWin,
+            int cohesionPenaltyOnLoss)
+        {
+            var so = CreateInstance<GigEncounterSO>();
+            so.name = "JSON · " + displayName;
+            so.hideFlags = HideFlags.DontSave;
+            so.targetVenueType = venue;
+            so.displayName = displayName;
+            so.audienceMemberList = new List<AudienceCharacterData>(audience);
+            so.numberOfSongs = Mathf.Max(1, numberOfSongs);
+            so.fansOnWin = fansOnWin;
+            so.cohesionPenaltyOnLoss = cohesionPenaltyOnLoss;
+            return so;
+        }
+
         public string GetLabel()
         {
             if (!string.IsNullOrWhiteSpace(displayName))

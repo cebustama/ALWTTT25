@@ -89,6 +89,27 @@ namespace ALWTTT.Tooltips
         [Tooltip("End the column with a one-line hint when panels are held back.")]
         [SerializeField] private bool showConceptHint = true;
 
+        [Header("Column height (S11 / D30=A)")]
+        [Tooltip("Tallest the column may grow, as a fraction of the screen height. Panels that do " +
+            "not fit wait for Shift, in order (intention, statuses, others). 0 = no limit.")]
+        [SerializeField, Range(0f, 1f)] private float s11MaxColumnHeight01 = 0.6f;
+
+        private readonly List<(string body, string header, TooltipKind kind)> _s11Overflow = new();
+        private int _s11OverflowShown;
+
+        /// <summary>[S11] Screen rect the column must not cover (cleared on Hide).</summary>
+        public void SetAvoid(System.Func<Rect?> screenRect) { if (TooltipController != null) TooltipController.SetAvoid(screenRect); }
+
+        private bool S11ColumnTooTall()
+        {
+            if (s11MaxColumnHeight01 <= 0f || TooltipController == null) return false;
+            var rt = TooltipController.transform as RectTransform;
+            var canvas = rt != null ? rt.GetComponentInParent<Canvas>() : null;
+            if (canvas == null) return false;
+            var crt = canvas.rootCanvas.transform as RectTransform;
+            return rt.rect.height > crt.rect.height * s11MaxColumnHeight01;
+        }
+
         /// <summary>[GIG-UI-1] Null when no style asset is assigned.</summary>
         public TooltipStyleSO Style => tooltipStyle;
 
@@ -167,7 +188,17 @@ namespace ALWTTT.Tooltips
             _lastTarget = tooltipTargetTransform; _lastCam = cam;
             _lastOffset = screenOffset; _lastGrowDown = growDown;
             contentText = DecorateConcepts(contentText, queueLinks: true);
+
+            // [S11 / D30=A] Once one panel overflowed, the rest of this column waits too.
+            if (_s11Overflow.Count > 0) { _s11Overflow.Add((contentText, headerText, kind)); return; }
             PushPanel(contentText, headerText, kind);
+            if (currentShownTooltipCount > 1 && S11ColumnTooTall())
+            {
+                PopPanels(1);
+                if (!string.IsNullOrEmpty(headerText)) _shownHeaders.Remove(headerText);
+                _s11Overflow.Add((contentText, headerText, kind));
+                Debug.Log($"[S11] Tooltip: «{headerText}» no cabe en la columna; sale con Shift.");
+            }
         }
 
         // One panel at the end of the column (no fade restart).
@@ -244,6 +275,13 @@ namespace ALWTTT.Tooltips
                     continue;
                 }
                 PushPanel(DecorateConcepts(body, queueLinks: false), header, TooltipKind.Concept);
+                if (S11ColumnTooTall())   // [S11 / D30=A] no room: the concept waits for Shift
+                {
+                    PopPanels(1);
+                    _shownHeaders.Remove(header);
+                    if (!_heldBackIds.Contains(id)) _heldBackIds.Add(id);
+                    continue;
+                }
                 _linkedPanelsShown++;
                 (added ??= new List<string>()).Add(id);
             }
@@ -275,11 +313,16 @@ namespace ALWTTT.Tooltips
         // [S9c] Held: held-back panels shown, no hint. Released: panels gone, hint shown.
         private void UpdateOnDemandPanels()
         {
-            if (_heldBackIds.Count == 0) return;
+            if (_heldBackIds.Count == 0 && _s11Overflow.Count == 0) return;
             if (ConceptKeyHeld())
             {
                 if (_hintShown) { PopPanels(1); _hintShown = false; }
-                if (_onDemandPanels > 0) return;
+                if (_onDemandPanels > 0 || _s11OverflowShown > 0) return;
+                foreach (var p in _s11Overflow)   // [S11 / D30=A] the panels that did not fit
+                {
+                    PushPanel(p.body, p.header, p.kind);
+                    _s11OverflowShown++;
+                }
                 foreach (var id in _heldBackIds)
                 {
                     if (_linkedPanelsShown >= maxLinkedPanels) break;
@@ -296,6 +339,7 @@ namespace ALWTTT.Tooltips
             else
             {
                 if (_onDemandPanels > 0) RemoveOnDemandPanels();
+                if (_s11OverflowShown > 0) { PopPanels(_s11OverflowShown); _s11OverflowShown = 0; }
                 if (showConceptHint && !_hintShown)
                 {
                     PushPanel(GameText.Format(GameTextTemplateIds.UiTipConceptsHint), string.Empty,
@@ -310,6 +354,7 @@ namespace ALWTTT.Tooltips
         {
             if (_hintShown) { PopPanels(1); _hintShown = false; }
             if (_onDemandPanels > 0) RemoveOnDemandPanels();
+            if (_s11OverflowShown > 0) { PopPanels(_s11OverflowShown); _s11OverflowShown = 0; }   // [S11]
         }
 
         private void RemoveOnDemandPanels()
@@ -367,6 +412,9 @@ namespace ALWTTT.Tooltips
             _onDemandHeaders.Clear();      // until LateUpdate sees an empty column
             _onDemandPanels = 0;
             _hintShown = false;
+            _s11Overflow.Clear();          // [S11 / D30=A]
+            _s11OverflowShown = 0;
+            if (TooltipController != null) TooltipController.SetAvoid(null);   // [S11]
             canvasGroup.alpha = 0;
             foreach (var tooltipText in tooltipTextList)
                 tooltipText.gameObject.SetActive(false);

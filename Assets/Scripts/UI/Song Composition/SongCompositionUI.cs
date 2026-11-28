@@ -1336,6 +1336,14 @@ namespace ALWTTT.UI
                                 break;
                         }
 
+                        // [S11 / D28=A] The card may also shorten (or lengthen) the loop.
+                        if (!Mathf.Approximately(t.loopMeasuresScale, 1f))
+                        {
+                            int before = part.measures <= 0 ? 8 : part.measures;
+                            part.measures = Mathf.Clamp(Mathf.RoundToInt(before * t.loopMeasuresScale), 2, 16);
+                            Debug.Log($"[S11] Loop: {before} → {part.measures} compases ({t.name}).");
+                        }
+
                         RefreshPartUI(partIndex);
                         RaisePartChanged();
                         break;

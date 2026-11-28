@@ -92,6 +92,16 @@ namespace ALWTTT.Status.Runtime
         /// Called by the combat loop at specific timing boundaries.
         /// Applies decay/tick rules to all active statuses.
         /// </summary>
+        /// <summary>[S11 / D24] How many active statuses tick exactly at this timing
+        /// (TickTiming.None is not counted: it decays on every Tick call).</summary>
+        public int CountWithTiming(TickTiming timing)
+        {
+            int n = 0;
+            foreach (var kv in _active)
+                if (kv.Value?.Definition != null && kv.Value.Definition.Tick == timing) n++;
+            return n;
+        }
+
         public void Tick(TickTiming timing)
         {
             if (_active.Count == 0) return;

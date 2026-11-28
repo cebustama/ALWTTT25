@@ -133,3 +133,6 @@ openai.json
 
 /DevTelemetry/
 /[Aa]ssets/CompositionSmoke
+
+# Catálogo del público: el HTML se genera (dibujos incrustados)
+/Docs/catalogo/catalogo.html

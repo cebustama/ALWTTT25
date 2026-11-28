@@ -1,0 +1,174 @@
+<title>Catálogo del público</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: a backstage cast list. Sticky section bar, gigs as a row of posters, characters as
+   sheets (drawing left, rules right), designs in the same sheet shape with a dashed edge. */
+:root {
+  --bg: #f6f3fa; --card: #ffffff; --ink: #1d1530; --muted: #6b6380; --line: #e2dcec;
+  --accent: #c81f68; --cyan: #0b7f97; --tile: #ebe5f3; --plan: #8a5a00; --planbg: #fff3d6;
+  --stress: #c0392b; --status: #b0368f; --shield: #1f78b4; --insp: #9a6b00; --move: #4b8a1f; --vibe: #6b3fb5;
+  --display: "Bricolage Grotesque", "Arial Black", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #140f1d; --card: #1e172b; --ink: #efe9f8; --muted: #a89fbe; --line: #2f2645;
+  --accent: #ff5c9e; --cyan: #4fd3ea; --tile: #d9d1e6; --plan: #ffc65c; --planbg: #3a2c10;
+  --stress: #ff7a6b; --status: #f08ad0; --shield: #7cc4ff; --insp: #ffd166; --move: #9fe070; --vibe: #c3a2ff;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #140f1d; --card: #1e172b; --ink: #efe9f8; --muted: #a89fbe; --line: #2f2645;
+  --accent: #ff5c9e; --cyan: #4fd3ea; --tile: #d9d1e6; --plan: #ffc65c; --planbg: #3a2c10;
+  --stress: #ff7a6b; --status: #f08ad0; --shield: #7cc4ff; --insp: #ffd166; --move: #9fe070; --vibe: #c3a2ff;
+  color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font: 16px/1.5 var(--body); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.1 }
+a { color: var(--cyan) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.top { padding-block: 2.2rem 1.2rem }
+.top h1 { font-size: clamp(2.2rem, 6vw, 3.8rem); font-weight: 800; letter-spacing: -0.02em }
+.top h1 span { color: var(--accent) }
+.lede { max-width: 66ch; color: var(--muted); margin: .6rem 0 0 }
+.counts { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; margin-top: 1rem; font-family: var(--mono); font-size: .85rem; font-variant-numeric: tabular-nums }
+.counts b { font-size: 1.15rem; color: var(--ink) }
+.counts span { color: var(--muted) }
+
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg) }
+nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line) }
+nav .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; padding-block: .6rem }
+nav a { text-decoration: none; color: var(--ink); font-weight: 700; font-size: .95rem }
+nav a:hover { color: var(--accent) }
+nav input { margin-left: auto; min-width: 0; width: 15rem; max-width: 100%; padding: .4rem .7rem; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); font: inherit }
+
+section { padding-block: 2rem 1rem }
+section > .wrap > h2 { font-size: 1.8rem; font-weight: 800 }
+section > .wrap > .sub { color: var(--muted); margin: .3rem 0 1.2rem; max-width: 70ch }
+
+.gigs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 1rem }
+.gig { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1rem; min-width: 0 }
+.gig.planned { border-style: dashed }
+.gig header, .char header { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem }
+.gig h3 { font-size: 1.25rem }
+.meta { color: var(--muted); font-size: .9rem; margin: .3rem 0 .7rem }
+.minis { display: flex; flex-wrap: wrap; gap: .5rem }
+.mini { display: flex; flex-direction: column; align-items: center; width: 74px; text-decoration: none; color: var(--ink); font-size: .78rem; text-align: center; line-height: 1.2 }
+.mini img, .mini .nopic { width: 64px; height: 64px; object-fit: contain; background: var(--tile); border-radius: 8px; padding: 4px }
+.mini.design img { outline: 2px dashed var(--plan); outline-offset: -2px }
+.play { margin: .7rem 0 0; padding-left: 1.1rem; font-size: .9rem }
+
+.pill { font-family: var(--mono); font-size: .72rem; padding: .15rem .5rem; border-radius: 99px; white-space: nowrap }
+.pill.live { background: var(--cyan); color: var(--bg) }
+.pill.plan { background: var(--planbg); color: var(--plan) }
+.cost { font-family: var(--mono); font-size: .72rem; padding: .1rem .45rem; border-radius: 4px; border: 1px solid currentColor; white-space: nowrap }
+.c-data { color: var(--move) } .c-small { color: var(--shield) } .c-mid { color: var(--plan) }
+
+.chars { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 540px), 1fr)); gap: 1rem }
+.char { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1rem; scroll-margin-top: 4.5rem }
+.char.design { border-style: dashed }
+.char figure { margin: 0; background: var(--tile); border-radius: 8px; display: flex; align-items: flex-end; justify-content: center; padding: .6rem; min-height: 150px; align-self: start }
+.char figure img { max-height: 200px; object-fit: contain }
+.nopic { color: #6b6380; font-size: .8rem; display: grid; place-items: center }
+.char h3 { font-size: 1.45rem }
+.vibe { font-family: var(--mono); font-size: 1.35rem; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap }
+.vibe small { font-size: .7rem; margin-left: .2rem; color: var(--muted) }
+.ids { margin: .2rem 0 .4rem; display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; font-size: .8rem }
+.ids code { font-family: var(--mono); color: var(--muted) }
+.ingig { color: var(--muted) }
+.tag { font-size: .72rem; padding: .05rem .45rem; border-radius: 4px; background: var(--tile); color: #1d1530 }
+.tag.lead { background: var(--cyan); color: var(--bg) }
+.tag.boss { background: var(--accent); color: var(--bg) }
+.desc { margin: 0 0 .6rem }
+.label { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 .3rem }
+.abilities { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem }
+.abilities li { display: flex; gap: .6rem }
+.step { flex: none; width: 1.5rem; height: 1.5rem; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--bg); font: 700 .8rem var(--mono) }
+.abname { margin: 0; font-weight: 700 }
+.abdesc { margin: 0; font-size: .93rem }
+.kw { color: var(--accent) }
+.acts { margin: .15rem 0 0; font-size: .82rem; color: var(--muted) }
+.act { font-family: var(--mono); font-weight: 500 }
+.k-stress { color: var(--stress) } .k-status { color: var(--status) } .k-shield { color: var(--shield) }
+.k-insp { color: var(--insp) } .k-move { color: var(--move) } .k-vibe { color: var(--vibe) }
+.shouts { margin: .2rem 0 0; display: flex; flex-wrap: wrap; gap: .3rem; font-size: .82rem; font-style: italic; color: var(--muted) }
+.shouts q { background: var(--bg); padding: .05rem .45rem; border-radius: 10px }
+.taste { margin-top: .7rem; display: grid; gap: .15rem; font-size: .9rem }
+.taste p { margin: 0 }
+.lk, .dk { font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; margin-right: .3rem }
+.lk { color: var(--move) } .dk { color: var(--stress) }
+.why, .todo { margin: .6rem 0 0; font-size: .9rem; color: var(--muted) }
+.why b, .todo b { color: var(--ink) }
+
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--card) }
+table { border-collapse: collapse; width: 100%; font-size: .88rem }
+th, td { padding: .45rem .7rem; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap }
+thead th { font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted) }
+td.on { color: var(--ink); font-weight: 700 }
+tbody th a { color: var(--ink); text-decoration: none }
+
+.how { border-top: 1px solid var(--line); margin-top: 2rem; padding-block: 1.5rem 3rem; color: var(--muted); font-size: .9rem }
+.how ol { padding-left: 1.2rem; max-width: 75ch }
+.how code { font-family: var(--mono); font-size: .82rem; color: var(--ink) }
+@media (max-width: 520px) { .char { grid-template-columns: 1fr } .char figure { min-height: 0 } .char figure img { max-height: 160px } nav input { width: 100%; margin-left: 0 } }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth } }
+</style>
+
+<header class="top"><div class="wrap">
+  <h1>Catálogo del <span>público</span></h1>
+  <p class="lede">Todos los personajes del público y todos los gigs de <i>A Long Way To The Top</i>: los que ya están en el juego, con sus números reales, y los diseños que esperan su turno. Para trabajar con Matías y con quien diseñe encuentros.</p>
+  <p class="counts"><span><b>{{N_LIVE}}</b> en el juego</span><span><b>{{N_DESIGN}}</b> en diseño</span><span><b>{{N_GIG_LIVE}}</b> gigs jugables</span><span><b>{{N_GIG_PLAN}}</b> gigs en diseño</span><span>actualizado {{DATE}}</span></p>
+</div></header>
+
+<nav><div class="wrap">
+  <a href="#gigs">Gigs</a><a href="#juego">En el juego</a><a href="#diseno">En diseño</a><a href="#gustos">Gustos</a><a href="#como">Cómo se actualiza</a>
+  <input id="q" type="search" placeholder="Buscar personaje o gig" aria-label="Buscar personaje o gig">
+</div></nav>
+
+<section id="gigs"><div class="wrap">
+  <h2>Gigs</h2>
+  <p class="sub">Quién sale en cada concierto. Los de borde discontinuo están diseñados pero aún no se juegan; el número de turno es el orden en que se construyen.</p>
+  <div class="gigs">{{GIGS}}</div>
+</div></section>
+
+<section id="juego"><div class="wrap">
+  <h2>En el juego</h2>
+  <p class="sub">Cada ficha sale de los datos del juego. Las habilidades numeradas se usan en ese orden, una por turno, y vuelven a empezar. Debajo de cada una, en color, lo que hace de verdad: tipo, cantidad y a quién.</p>
+  <div class="chars">{{CHARS}}</div>
+</div></section>
+
+<section id="diseno"><div class="wrap">
+  <h2>En diseño</h2>
+  <p class="sub">Dibujos de Matías con su propuesta de reglas. «Solo datos» se monta con lo que ya existe; «código pequeño» o «medio» necesita programar algo nuevo. Cuando un diseño entra al juego, pasa arriba con sus números reales.</p>
+  <div class="chars">{{DESIGNS}}</div>
+</div></section>
+
+<section id="gustos"><div class="wrap">
+  <h2>Gustos</h2>
+  <p class="sub">Qué música convence a cada uno. Sirve para ver huecos: si nadie pide tempo lento, ese eje no se enseña nunca.</p>
+  <div class="tablewrap">{{MATRIX}}</div>
+</div></section>
+
+<footer class="how" id="como"><div class="wrap">
+  <h2 style="font-size:1.2rem;color:var(--ink)">Cómo se actualiza</h2>
+  <ol>
+    <li>En Unity: <code>ALWTTT ▸ Catálogo ▸ Exportar público y gigs del juego</code>. Escribe <code>Docs/catalogo/export_juego.json</code> con los números tal como están.</li>
+    <li>Los diseños nuevos se añaden a <code>Docs/catalogo/disenos_publico.json</code>.</li>
+    <li><code>python Docs/catalogo/generar_catalogo.py</code> rehace esta página, que se republica en la misma dirección al cerrar cada sesión.</li>
+  </ol>
+  <p>Fuentes de esta versión: {{SOURCES}}.</p>
+</div></footer>
+
+<script>
+(function () {
+  var q = document.getElementById('q');
+  var items = document.querySelectorAll('[data-q]');
+  q.addEventListener('input', function () {
+    var v = q.value.trim().toLowerCase();
+    items.forEach(function (el) { el.hidden = v && el.getAttribute('data-q').indexOf(v) < 0; });
+  });
+})();
+</script>

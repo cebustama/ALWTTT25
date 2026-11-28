@@ -1144,6 +1144,7 @@ GameObject:
   - component: {fileID: 2664526301592827598}
   - component: {fileID: 7090707793262393085}
   - component: {fileID: 78534522116096529}
+  - component: {fileID: 5452349397857695073}
   m_Layer: 5
   m_Name: RewardCanvas
   m_TagString: Untagged
@@ -1256,6 +1257,56 @@ MonoBehaviour:
   choiceCardSpawnRoot: {fileID: 7951798079273412615}
   choiceCardUIPrefab: {fileID: 4663323039088460357, guid: 66d6c86cde42e404da5417fc44649955, type: 3}
   choicePanel: {fileID: 4475245517922288184}
+--- !u!114 &5452349397857695073
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8952642863224803029}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a304016d6c62924c9c35f58d3807b11, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ALWTTT.UI.S11RewardArt
+  useArt: 1
+  art: {fileID: 21300000, guid: 3535ab49c018cda409b12cb03aa2a5ce, type: 3}
+  cardSlots:
+  - serializedVersion: 2
+    x: 0.299
+    y: 0.398
+    width: 0.114
+    height: 0.317
+  - serializedVersion: 2
+    x: 0.436
+    y: 0.398
+    width: 0.112
+    height: 0.317
+  - serializedVersion: 2
+    x: 0.566
+    y: 0.398
+    width: 0.118
+    height: 0.317
+  skipButton:
+    serializedVersion: 2
+    x: 0.4425
+    y: 0.263
+    width: 0.111
+    height: 0.064
+  continueButton:
+    serializedVersion: 2
+    x: 0.8625
+    y: 0.08
+    width: 0.114
+    height: 0.078
+  noteArea:
+    serializedVersion: 2
+    x: 0.02
+    y: 0.015
+    width: 0.42
+    height: 0.06
+  slotFill: 1.25
+  noteFontSize: 30
 --- !u!1 &9211088848047321640
 GameObject:
   m_ObjectHideFlags: 0

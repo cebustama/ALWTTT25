@@ -26,6 +26,8 @@ namespace ALWTTT.UI
     {
         [Header("References")]
         [SerializeField] private Image statusImage;
+        /// <summary>[S11] The icon's own image (the backing plate goes behind it).</summary>
+        public Image S11StatusImage => statusImage;
         [SerializeField] private TextMeshProUGUI statusValueText;
 
         [Header("Appear / Disappear Animation (M1.8)")]

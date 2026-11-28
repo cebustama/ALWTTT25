@@ -169,6 +169,7 @@ namespace ALWTTT.Characters.Band
         private bool _bodyHovered;
 
         public override bool ListsStatusesInHoverColumn => true;
+        protected override bool S11BarAboveHead => true;   // [S11] off the face (Ziggy, Conito)
 
         /// <summary>[S4b] Called by MusicianBase on sprite hover enter/exit.</summary>
         public void SetBodyHover(bool hovered)

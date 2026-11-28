@@ -62,6 +62,13 @@ namespace ALWTTT.Managers
             "Leave OFF for a readable console. Does NOT gate [ORDER-1], " +
             "[B1][stemCache], [DBG-C2/CacheBypass] or 'Timeline ch='.")]
         private bool logVerbose = false;
+
+        // [S11 / D20=C, D21=A] Song pacing (Claudio, 2026-11-28): no song below
+        // this BPM, and a tempo card moves the BPM at most this far per play.
+        [SerializeField, Tooltip("[S11] Ningún tempo resuelto baja de este BPM.")]
+        private int s11MinBpm = 100;
+        [SerializeField, Tooltip("[S11] Cuánto puede mover el BPM una carta de tempo de una vez.")]
+        private int s11MaxTempoStep = 20;
         public bool MetronomeEnabled { get; private set; }
         private const string CacheEpoch = "v2-metro";
 
@@ -915,7 +922,8 @@ namespace ALWTTT.Managers
                 int? seedOverride = null,   // [S5g / MGP-ALWTTT-SEED-1] per-song seed, host policy
                                             // [DBG-C1 / D-C1-1] Inert passthrough this batch (always null);
                                             // DBG-C2 wires the override UI. Precedence step 0 package-side.
-                IReadOnlyDictionary<MusicianTrackKey, PatternDataSO> patternOverrides = null)
+                IReadOnlyDictionary<MusicianTrackKey, PatternDataSO> patternOverrides = null,
+                int? stepFromBpm = null)   // [S11 / D20=C] BPM the part had before a tempo card
         {
             EnsureRegistriesLoaded();
             if (fullCfg == null || partIndex < 0 || partIndex >= fullCfg.Parts.Count)
@@ -975,6 +983,23 @@ namespace ALWTTT.Managers
                     baseBpm = Mathf.RoundToInt(baseBpm * part.TempoScale);
                     baseBpm = Mathf.Max(40, baseBpm); // safety floor
                     mode += $" * scale({part.TempoScale:0.##})";
+                }
+
+                // [S11 / D21=A] ALWTTT-side floor: slow songs leave the players waiting.
+                if (baseBpm < s11MinBpm)
+                {
+                    Debug.Log($"[S11] Tempo: {baseBpm} BPM sube al mínimo de {s11MinBpm}.");
+                    baseBpm = s11MinBpm;
+                }
+
+                // [S11 / D20=C] A tempo card moves the song from where it was, one step at most.
+                if (stepFromBpm.HasValue && stepFromBpm.Value > 0 && s11MaxTempoStep > 0)
+                {
+                    int from = stepFromBpm.Value;
+                    int target = baseBpm;
+                    baseBpm = from + Mathf.Clamp(target - from, -s11MaxTempoStep, s11MaxTempoStep);
+                    baseBpm = Mathf.Max(s11MinBpm, baseBpm);
+                    Debug.Log($"[S11] Tempo: carta de tempo, de {from} a {baseBpm} BPM (pedía {target}; paso máximo {s11MaxTempoStep}).");
                 }
 
                 effectiveOverride = baseBpm;

@@ -228,8 +228,18 @@ namespace ALWTTT.Characters.Audience
                 return;
             }
 
-            SpriteRenderer.color = IsBlocked ? obscuredColor : Color.white;
+            var c = IsBlocked ? obscuredColor : Color.white;
+            // [S11 / D19=A] While another member acts, the rest step back into the dark.
+            var focused = ALWTTT.Characters.S11AudienceJuice.Focused;
+            if (focused != null && focused != this)
+                c = new Color(c.r * ALWTTT.Characters.S11AudienceJuice.FocusDim,
+                              c.g * ALWTTT.Characters.S11AudienceJuice.FocusDim,
+                              c.b * ALWTTT.Characters.S11AudienceJuice.FocusDim, c.a);
+            SpriteRenderer.color = c;
         }
+
+        /// <summary>[S11] Re-run the tint (focus changed).</summary>
+        public void S11RefreshTint() => RefreshSpriteTint();
 
         /// <summary>
         /// [CONV-TINT-1b] Single refresh of everything the convinced state changes on
@@ -336,6 +346,7 @@ namespace ALWTTT.Characters.Audience
         protected void OnConvinced()
         {
             Debug.Log($"<color=green>{CharacterId} CONVINCED!");
+            GigManager.Instance?.RequestZoom(transform, S11ZoomMoment.Convinced); // [S11 / D3=B]
 
             GigManager.RecalculateAudienceObstructions();
 
@@ -350,6 +361,13 @@ namespace ALWTTT.Characters.Audience
             characterAnimator.RotateOnBeat = false;
 
             SetPose(null, "convinced"); // [S8]
+
+            // [S11] Convinced is a party, not a fade-out: a big banner, a jump and sparkles.
+            ALWTTT.Characters.S11AudienceJuice.Banner(this, S11BannerPosition(),
+                ALWTTT.Characters.S11AudienceJuice.ConvincedText(), new Color(1f, 0.84f, 0.29f), 7f, 2f);
+            characterAnimator?.PlayImpactKick(1f);
+            characterAnimator?.BurstParticles(16);
+            Debug.Log($"[S11] Convencido | {CharacterId} | baila");
         }
 
         public void Dispose()
@@ -579,13 +597,27 @@ namespace ALWTTT.Characters.Audience
                 yield break;
             }
 
+            // [S11 / D19=A] The actor's scene: the rest dims, it crouches and hops toward the
+            // stage, and the ability name shows big over its head, before any blow lands.
+            var s11All = GigManager != null ? GigManager.CurrentAudienceCharacterList : null;
+            var s11Type = FirstActionType(NextAbility);
+            string s11Name = GameText.ConceptName(NextAbility.AbilityId);
+            ALWTTT.Characters.S11AudienceJuice.SetFocus(this, s11All);
+            Debug.Log($"[S11] Público actúa | {CharacterId} | «{s11Name}» | {s11Type}");
+            yield return StartCoroutine(S11AnticipateRoutine());
+            ALWTTT.Characters.S11AudienceJuice.Banner(this, S11BannerPosition(), s11Name,
+                ALWTTT.Characters.S11AudienceJuice.ColorFor(s11Type));
+
             // [S3 D-F-5a] Play the ability's animator trigger (e.g. Kid "Tantrum")
             // as the ability begins; fire-and-forget so it doesn't stall actions.
             // [AUDIO-CHAR-PROFILES-2] Ability one-shot at the SAME activation point.
             // Single-source -> jitter:false (immediate, inv.10). Null clip no-ops in the
             // sink (inv.3). Fired BEFORE PlayAbilityAnimation so it is independent of the
             // animation guard: an ability with a sound and no animator trigger still plays.
-            AudioManager.Instance?.PlayOneShot(NextAbility.AbilitySfx, jitter: false);
+            // [S11] No sound of its own -> the default for its first action type.
+            AudioManager.Instance?.PlayOneShot(NextAbility.AbilitySfx != null
+                ? NextAbility.AbilitySfx
+                : ALWTTT.Characters.S11AudienceJuice.DefaultSfx(s11Type), jitter: false);
 
             // [S8 / D3=A] Acting pose, set BEFORE the animator trigger so a clip that animates
             // the sprite (Kid "Tantrum") wins while it plays, as documented on the slot.
@@ -645,13 +677,9 @@ namespace ALWTTT.Characters.Audience
             }
             else
             {
-                // [LEGIB-1b] One floater per ability with its PLAYER name (glossary, by abilityId),
-                // replacing the per-action enum name ("AddStress", "ApplyStatusEffect") that leaked
-                // developer text onto the screen.
-                FxManager.Instance?.SpawnFloatingText(
-                    TextSpawnRoot,
-                    GameText.ConceptName(NextAbility.AbilityId),
-                    new Vector2(0f, 1f), Color.cyan);
+                // [LEGIB-1b] One floater per ability with its PLAYER name. [S11] Replaced by the
+                // big banner shown above (same text); a short hold so it is read before the blow.
+                yield return new WaitForSeconds(0.35f);
             }
 
             var ctx = new AudienceActionContext();
@@ -686,6 +714,7 @@ namespace ALWTTT.Characters.Audience
 
             S9LogAbility(NextAbility, s9Before);
             OnAbilityFired?.Invoke(NextAbility); // [S9]
+            ALWTTT.Characters.S11AudienceJuice.SetFocus(null, s11All); // [S11]
 
             SetPose(null, "done"); // [S8] back to the normal sprite after acting
         }
@@ -980,11 +1009,77 @@ namespace ALWTTT.Characters.Audience
 
                 executor.DoAction(p);
 
+                // [S11] Impact: whoever receives the action shakes (not the actor's own self-buffs).
+                if (target != this)
+                    StartCoroutine(ALWTTT.Characters.S11AudienceJuice.Shake(target.transform));
+
                 if (reactionDuration > 0f)
                     yield return new WaitForSeconds(reactionDuration);
             }
 
             Debug.Log($"<color=red>Finished delay.</color>");
+        }
+
+        // ---- [S11] «El público se hace notar» helpers -------------------------------------
+
+        private static CharacterActionType FirstActionType(AudienceAbilityData ability)
+        {
+            if (ability?.ActionList != null)
+                foreach (var a in ability.ActionList)
+                    if (a != null) return a.CardActionType;
+            return CharacterActionType.AddStress;
+        }
+
+        private Vector3 S11BannerPosition()
+        {
+            if (SpriteRenderer != null && SpriteRenderer.sprite != null)
+            {
+                var b = SpriteRenderer.bounds;
+                return new Vector3(b.center.x, b.max.y + 0.45f, transform.position.z - 0.1f);
+            }
+            var anchor = TextSpawnRoot != null ? TextSpawnRoot : transform;
+            return anchor.position + Vector3.up * 0.8f;
+        }
+
+        private IEnumerator S11AnticipateRoutine()
+        {
+            var anim = CharacterAnimator;
+            var body = anim != null ? anim.transform : transform;
+            bool wasOn = anim != null && anim.enabled;
+            if (anim != null) { anim.ResetToRestPose(); anim.enabled = false; }
+            yield return ALWTTT.Characters.S11AudienceJuice.Anticipate(body, -1f);
+            if (anim != null) anim.enabled = wasOn;
+        }
+
+        /// <summary>[S11] Body reaction to one loop of the song (impression -2..2): a hop scaled
+        /// by how much it liked it, sparkles when it liked it, a shake when it did not.</summary>
+        public void S11ReactToLoop(int impression)
+        {
+            if (!gameObject.activeInHierarchy) return;
+            var anim = CharacterAnimator;
+            if (impression > 0)
+            {
+                anim?.PlayImpactKick(0.45f + 0.3f * impression);
+                anim?.BurstParticles(4 * impression);
+            }
+            else if (impression < 0)
+                StartCoroutine(ALWTTT.Characters.S11AudienceJuice.Shake(transform, 0.06f * -impression, 0.35f));
+            else
+                anim?.PlayImpactKick(0.2f);
+        }
+
+        /// <summary>[S11] One member per loop says out loud what it thinks of the song.</summary>
+        public void S11LoopShout(int impression)
+        {
+            if (!gameObject.activeInHierarchy || impression == 0) return;
+            string abilityId = impression > 0 ? "react_pos" : "react_neg";
+            string line = GameText.Shout(AudienceCharacterData.CharacterId, abilityId, null, out var id);
+            if (string.IsNullOrEmpty(line)) line = ALWTTT.Characters.S11AudienceJuice.LoopLine(impression);
+            var pres = GigManager != null ? GigManager.Presentation : null;
+            Vector2 off = pres != null ? pres.ShoutOffset : GigPresentationSO.DefaultShoutOffset;
+            float pop = pres != null ? pres.ShoutPopSeconds : GigPresentationSO.DefaultShoutPopSeconds;
+            SpawnShoutBubble(line, off, 1.6f, pop);
+            Debug.Log($"[S11] Grito de loop | {CharacterId} | impresión {impression} | \"{line}\"");
         }
 
         private float GetPerTargetReactionDuration(

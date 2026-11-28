@@ -115,6 +115,13 @@ A package-side seam already exists (`MidiGenerator.ApplyChannelVolume` CC7 + `IM
 
 Not closed by 1.1.0; **closed by MidiGenPlay 1.2.0** (§8.3). The mix-balance batch is **no longer blocked by the missing seam** — it is gated only on the consumer-side adoption work in §8.3 (one of which, the live-plane collision, became a BAL-1 prerequisite). Origin: the CSV-4 instrument-family review; the asset-side half is closed by D-CSV-18=A (curation is pool-level, `SSoT_Editor_Authoring_Tools.md` §17.11).
 
+**Part length = measures × bar length (LOOP-COMPASES-1, 2026-11-28).** The package trims the rendered part to
+`Measures` × the bar length, and the file never lasts longer than the part: since MidiGenPlay `ab9ba59` the trim also
+drops meta events (the `chd:` markers of a longer progression) after `partTicks`. ALWTTT relies on this because the
+loop length is read from the MIDI itself (`MidiMusicManager.ComputeDurationSeconds`); before the fix a 4-bar loop over
+an 8-bar progression lasted 6 bars (2 silent). `PartEntry.measures` (2–16) is therefore a safe ALWTTT-side lever
+(D28: Medio Tiempo halves it).
+
 **Not a constraint:** channel allocation. The package's `BuildChannelMap` already allocates per **track index**, not per musician, so two tracks belonging to one musician receive distinct channels natively. ALWTTT's `(musicianId, role)` channel stamping mirrors that.
 
 **Melody-path meter/tonality investigation — CLOSED, NO PACKAGE ASK (CSV-3, 2026-07-22).** The 6/8 + Core Minor + Singing Field divergence (part-field resolution, `runtime/SSoT_Runtime_CompositionSession_Integration.md` §12) was a **meter collision by construction**, not a composer defect — Core Minor holds zero 6/8 progressions, runs A/B showed no divergence, and ST-CSV3-6 confirmed the melody aligns to Aeolian when tonalities are authored. `MGP-ALWTTT-MEL-ORDER-1` is **not** filed; ownership resolved ALWTTT-side by **D-MEL-1=A** (rhythm card carries the meter). Recorded so the non-ask is traceable and not re-derived.

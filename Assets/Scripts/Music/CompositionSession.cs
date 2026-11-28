@@ -139,6 +139,9 @@ namespace ALWTTT.Music
             public byte[] mergedBytes;
             public float seconds;
             public int resolvedBpm;
+            // [S11 / D20=C] BPM before a tempo card invalidated the entry; the
+            // next render steps from it instead of re-rolling freely.
+            public int stepFromBpm;
             // [DBG-C1] Re-keyed on (musicianId, TrackRole) end-to-end. A
             // musician holding two role-tracks holds two independent entries.
             public Dictionary<MusicianTrackKey, byte[]> stemsByTrack = new();
@@ -1868,7 +1871,9 @@ namespace ALWTTT.Music
                         stored?.resolvedMelInstByTrack,   // [R5-d] STORED, not `cache`
                         trackInputsHashes,
                         seedOverride: _songSeed,      // [S5g / MGP-ALWTTT-SEED-1]
-                        patternOverrides: overrides); // [DBG-C2 + JAM-1]
+                        patternOverrides: overrides,  // [DBG-C2 + JAM-1]
+                        stepFromBpm: (stored != null && stored.stepFromBpm > 0)
+                            ? stored.stepFromBpm : (int?)null);   // [S11 / D20=C]
 
                 if (merged == null || merged.Length == 0 || seconds <= 0f) return 0f;
 
@@ -1960,7 +1965,13 @@ namespace ALWTTT.Music
                 }
                 cache.seconds = seconds;
                 cache.stemsByTrack = stems ?? new Dictionary<MusicianTrackKey, byte[]>();
+                int s11PrevBpm = cache.resolvedBpm > 0 ? cache.resolvedBpm : cache.stepFromBpm;
+                if (s11PrevBpm != bpmChosen && !transientRender)
+                    Debug.Log(s11PrevBpm > 0
+                        ? $"[S11] Tempo: la canción pasa de {s11PrevBpm} a {bpmChosen} BPM."
+                        : $"[S11] Tempo: la canción suena a {bpmChosen} BPM.");
                 cache.resolvedBpm = bpmChosen;
+                cache.stepFromBpm = 0;   // [S11 / D20=C] step consumed
                 // [DBG-C1] Readback is (musician, role)-keyed — unambiguous for
                 // every musician; the BASS-1 single-track guard is retired.
                 if (instByTrack != null)
@@ -2776,6 +2787,10 @@ namespace ALWTTT.Music
             if (!_partCache.TryGetValue(partIndex, out var cache) || cache == null) return;
 
             int preservedBpm = keepTempo ? cache.resolvedBpm : 0;
+            // [S11 / D20=C] A later keep-tempo invalidation (a bass card played right after the
+            // tempo card, before the loop renders) must not drop the pending step: carry it over.
+            int stepFrom = keepTempo ? cache.stepFromBpm
+                                     : (cache.resolvedBpm > 0 ? cache.resolvedBpm : cache.stepFromBpm);
 
             bool keepInstruments = keepInstrumentsOverride ??
                 GetKeepInstrumentForPart(partIndex);
@@ -2785,6 +2800,7 @@ namespace ALWTTT.Music
                 mergedBytes = null,
                 seconds = 0f,
                 resolvedBpm = preservedBpm,
+                stepFromBpm = stepFrom,
                 stemsByTrack = new Dictionary<MusicianTrackKey, byte[]>(),
                 resolvedMelInstByTrack = keepInstruments
                     ? cache.resolvedMelInstByTrack

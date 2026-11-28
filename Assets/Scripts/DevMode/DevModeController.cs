@@ -46,6 +46,8 @@ namespace ALWTTT.DevMode
 
         private bool _overlayVisible;
         private Rect _windowRect = new Rect(10, 10, 720, 380);
+        private float _s11ContentHeight = 0f;   // [S11] 0 = down to the screen edge (as before)
+        private float _s11Width = 720f;         // [S11] user width; the only source of the window width
         private int _convincedResetCount;
 
         // Phase 2: tab selection. 0 = Infinite, 1 = Catalogue.
@@ -118,6 +120,20 @@ namespace ALWTTT.DevMode
 
         private void Update()
         {
+            // [S11] Resize from the ◢ grip in screen space: reading the mouse inside the
+            // window fed back on itself (the grip moved as the window resized → flicker).
+            if (_resizing)
+            {
+                if (!Input.GetMouseButton(0)) _resizing = false;
+                else
+                {
+                    float sc = Mathf.Max(1f, _overlayScale);
+                    var m = new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y) / sc;
+                    _s11Width = Mathf.Clamp(m.x - _windowRect.x + 6f, 300f, 2000f);
+                    _s11ContentHeight = Mathf.Clamp(m.y - _windowRect.y - 90f, 80f, 3000f);
+                }
+            }
+
             if (Input.GetKeyDown(KeyCode.F12))
             {
                 _overlayVisible = !_overlayVisible;
@@ -153,8 +169,12 @@ namespace ALWTTT.DevMode
             Matrix4x4 prev = GUI.matrix;
             GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(scale, scale, 1f));
 
+            // [S11] Height follows the content (and the grip); GUILayout.Window treats
+            // the passed height as a minimum, so reset it every frame to let it shrink.
+            if (Event.current.type == EventType.Layout) _windowRect.height = 60f;
+            _windowRect.width = _s11Width;
             _windowRect = GUILayout.Window(
-                99990, _windowRect, DrawWindow, "DEV MODE  (F12 to hide · F5 Ajustes)");
+                99990, _windowRect, DrawWindow, "DEV MODE  (arrastra el título · ◢ cambia el tamaño · F12 oculta)");
 
             GUI.matrix = prev;
         }
@@ -173,9 +193,11 @@ namespace ALWTTT.DevMode
             float scale = Mathf.Max(1f, _overlayScale);
             float available = Mathf.Max(
                 160f, (Screen.height / scale) - _windowRect.y - 72f);
+            if (_s11ContentHeight > 0f) available = Mathf.Min(available, _s11ContentHeight);   // [S11] grip
 
             _tabScroll = GUILayout.BeginScrollView(
-                _tabScroll, GUILayout.Height(available));
+                _tabScroll, GUILayout.Height(available),
+                GUILayout.Width(Mathf.Max(200f, _s11Width - 24f)));   // [S11] lets the window shrink
 
             switch (_activeTab)
             {
@@ -209,15 +231,18 @@ namespace ALWTTT.DevMode
             // Width only — GUILayout.Window owns the height.
             using (new GUILayout.HorizontalScope())
             {
+                // [S11] Zoom of the whole overlay (it was fixed at the Inspector value).
+                GUILayout.Label($"Escala {_overlayScale:0.##}×", GUILayout.ExpandWidth(false));
+                if (GUILayout.Button("−", GUILayout.Width(24f)))
+                    _overlayScale = Mathf.Max(1f, _overlayScale - 0.25f);
+                if (GUILayout.Button("+", GUILayout.Width(24f)))
+                    _overlayScale = Mathf.Min(3f, _overlayScale + 0.25f);
                 GUILayout.FlexibleSpace();
                 var grip = GUILayoutUtility.GetRect(18f, 18f, GUILayout.ExpandWidth(false));
                 GUI.Label(grip, "◢");
                 var e = Event.current;
                 if (e.type == EventType.MouseDown && grip.Contains(e.mousePosition))
-                { _resizing = true; e.Use(); }
-                else if (_resizing && e.type == EventType.MouseDrag)
-                { _windowRect.width = Mathf.Clamp(e.mousePosition.x + 10f, 380f, 2000f); e.Use(); }
-                else if (e.type == EventType.MouseUp) { _resizing = false; }
+                { _resizing = true; e.Use(); }   // [S11] the drag itself runs in Update
             }
 
             // Drag by the title bar only, so click-drags inside the scrolled
@@ -325,6 +350,34 @@ namespace ALWTTT.DevMode
                     GigManager.Instance?.DevWinNormalFlow();
                 if (GUILayout.Button("LOSE"))
                     GigManager.Instance?.DevLoseNormalFlow();
+            }
+
+            // [S11 / D3=B] Master switch for the dramatic zoom (per-moment switches on GigManager).
+            bool zoomOn = GUILayout.Toggle(S11CameraZoom.Enabled, " Zoom de cámara en momentos clave");
+            if (zoomOn != S11CameraZoom.Enabled)
+            {
+                S11CameraZoom.Enabled = zoomOn;
+                Debug.Log($"[S11] Zoom de cámara: {(zoomOn ? "SÍ" : "NO")}.");
+            }
+
+            // [S11 / D9] Matías's drawn digits: compare drawn vs font on the spot.
+            using (new GUILayout.HorizontalScope())
+            {
+                bool big = GUILayout.Toggle(ALWTTT.UI.DrawnDigits.BigNum, " Números dibujados: Big Num");
+                bool cost = GUILayout.Toggle(ALWTTT.UI.DrawnDigits.CardCost, " coste de cartas");
+                if (big != ALWTTT.UI.DrawnDigits.BigNum)
+                {
+                    ALWTTT.UI.DrawnDigits.BigNum = big;
+                    Debug.Log($"[S11] Números dibujados en el Big Num: {(big ? "SÍ" : "NO")} (se ve al cambiar el número).");
+                }
+                if (cost != ALWTTT.UI.DrawnDigits.CardCost)
+                {
+                    ALWTTT.UI.DrawnDigits.CardCost = cost;
+                    int n = 0;
+                    foreach (var c in Object.FindObjectsByType<ALWTTT.CardBase>(FindObjectsSortMode.None))
+                    { c.RefreshDrawnDigits(); n++; }
+                    Debug.Log($"[S11] Números dibujados en el coste: {(cost ? "SÍ" : "NO")} ({n} cartas redibujadas).");
+                }
             }
         }
 

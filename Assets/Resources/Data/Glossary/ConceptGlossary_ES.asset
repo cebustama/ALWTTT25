@@ -73,21 +73,27 @@ MonoBehaviour:
       escenario."
   - id: stamina
     displayName: Aguante
-    description: "La resistencia de un m\xFAsico: la barra verde sobre \xE9l. El <link=stress>Stress</link>
-      la baja; a cero, <link=breakdown>Colapso</link>."
+    description: "La resistencia de un m\xFAsico: la barra verde sobre \xE9l. El
+      <link=stress>Stress</link> la baja; a cero, <link=breakdown>Colapso</link>."
   - id: combo_layers
     displayName: Capas
     description: "Cada loop seguido en que entra al menos un m\xFAsico nuevo multiplica
-      lo que suena: \xD71,5 el segundo, \xD72,25 el tercero\u2026 y dura toda la canci\xF3n."
+      lo que suena: \xD71,5 el segundo, \xD72,25 el tercero\u2026 y dura toda la
+      canci\xF3n."
   - id: combo_rhythm_section
     displayName: "Secci\xF3n r\xEDtmica"
-    description: "Combo: bater\xEDa (ritmo) y bajo suenan juntos en un loop en el que entr\xF3 al menos uno de los dos y nadie m\xE1s. +2 a la Vibe de ese loop (el n\xFAmero de arriba a la derecha)."
+    description: "Combo: bater\xEDa (ritmo) y bajo suenan juntos en un loop en el
+      que entr\xF3 al menos uno de los dos y nadie m\xE1s. +2 a la Vibe de ese loop
+      (el n\xFAmero de arriba a la derecha)."
   - id: combo_media_luz
     displayName: A media luz
-    description: "Combo: acompa\xF1amiento (acordes) y melod\xEDa suenan juntos en un loop en el que entr\xF3 al menos uno de los dos y nadie m\xE1s. +2 a la Vibe de ese loop."
+    description: "Combo: acompa\xF1amiento (acordes) y melod\xEDa suenan juntos en
+      un loop en el que entr\xF3 al menos uno de los dos y nadie m\xE1s. +2 a la
+      Vibe de ese loop."
   - id: combo_full_band
     displayName: "\xA1Toda la banda!"
-    description: "Combo: los cuatro m\xFAsicos suenan a la vez por primera vez en la canci\xF3n. +3 a la Vibe de ese loop."
+    description: "Combo: los cuatro m\xFAsicos suenan a la vez por primera vez en
+      la canci\xF3n. +3 a la Vibe de ese loop."
   - id: inspiration
     displayName: "Inspiraci\xF3n"
     description: El recurso que paga las cartas. Se concede al final de cada loop.
@@ -360,6 +366,30 @@ MonoBehaviour:
     displayName: "\xA1Eclosi\xF3n!"
     description: "Los huevos revientan: carga <link=stress>Stress</link> a toda la
       banda, m\xE1s el de su <link=hyped>Exaltado</link>."
+  - id: ab_amplify
+    displayName: Amplificar
+    description: "Grita por el cono: todo el p\xFAblico queda <link=hyped>Exaltado</link>
+      y pega m\xE1s fuerte."
+  - id: ab_feedback_whistle
+    displayName: Pitido
+    description: "El meg\xE1fono acopla: carga <link=stress>Stress</link> a toda
+      la banda."
+  - id: ab_take_root
+    displayName: "Echar ra\xEDces"
+    description: "Se planta delante. Quien quede detr\xE1s y sea m\xE1s bajo queda
+      <link=blocked>Bloqueado</link> y no recibe <link=vibe>Vibe</link>."
+  - id: ab_shade
+    displayName: Sombra
+    description: "Escudo para todo el p\xFAblico, \xE9l incluido: cada uno ignora
+      los primeros 3 de <link=vibe>Vibe</link> de la pr\xF3xima canci\xF3n."
+  - id: ab_suck
+    displayName: Aspirar
+    description: "Sorbe el aire del escenario: el pr\xF3ximo turno empiezas con 1
+      de <link=inspiration>Inspiraci\xF3n</link> menos."
+  - id: ab_snort
+    displayName: Resoplido
+    description: "Suelta el aire de golpe: carga <link=stress>Stress</link> a un
+      m\xFAsico."
   cardNames:
   - id: 3_Action_001
     displayName: Conteo
@@ -412,7 +442,7 @@ MonoBehaviour:
   - id: crd_sibi_read_the_room
     displayName: Leer el Ambiente
   - id: crd_sibi_calm_down
-    displayName: "Cálmate"
+    displayName: "C\xE1lmate"
   - id: debug_apply_shaken_to_musician
     displayName: 'Debug: Apply Shaken (Musician)'
   - id: new_any_group_heal
@@ -591,7 +621,8 @@ MonoBehaviour:
   - id: ui_card_type_finisher
     text: FINISHER
   - id: ui_card_finisher_rule
-    text: "Solo en el \xFAltimo loop. A\xF1ade un loop final con el solo de este m\xFAsico."
+    text: "Solo en el \xFAltimo loop. A\xF1ade un loop final con el solo de este
+      m\xFAsico."
   - id: ui_track_inspiration_per_loop
     text: "+{0} de Inspiraci\xF3n / loop"
   - id: ui_track_instrument
@@ -869,7 +900,7 @@ MonoBehaviour:
     text: "A 0 colapsa: queda <link=exposed>Expuesto</link> y la banda pierde 1 de
       <link=cohesion>cohesi\xF3n</link>."
   - id: ui_tip_concepts_hint
-    text: '<i>Mantén Shift para ver los conceptos</i>'
+    text: "<i>Mant\xE9n Shift para ver los conceptos</i>"
   - id: ui_aud_hit_one
     text: 'A {0}: {1} de <link=stress>Stress</link>'
   - id: ui_aud_hit_each
@@ -901,7 +932,8 @@ MonoBehaviour:
   - id: ui_unplayable_finishertiming
     text: "Ahora no: el Finisher se juega en el \xFAltimo loop de la canci\xF3n."
   - id: ui_unplayable_oneperloop
-    text: "Tutorial: en esta canci\xF3n entra una composici\xF3n por loop. Esta, en el pr\xF3ximo loop."
+    text: "Tutorial: en esta canci\xF3n entra una composici\xF3n por loop. Esta,
+      en el pr\xF3ximo loop."
   - id: ui_gig_play_button
     text: Tocar
   - id: ui_unplayable_budget_action

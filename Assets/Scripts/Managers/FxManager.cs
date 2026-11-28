@@ -72,6 +72,17 @@ namespace ALWTTT.Managers
             ft.PlayText(text, dir, color);
         }
 
+        /// <summary>[S11 / D26=A] Vibe number with a punch: pops in tilted and oversized,
+        /// settles, drifts like the other floating texts and fades. Size grows with the hit.</summary>
+        public void SpawnVibeNumber(Transform tr, string text, Vector2 dir, Color color, float sizeMul)
+            => SpawnVibeNumberAt(tr.position, text, dir, color, sizeMul);
+
+        public void SpawnVibeNumberAt(Vector3 pos, string text, Vector2 dir, Color color, float sizeMul)
+        {
+            var ft = Instantiate(floatingTextPrefab, pos, Quaternion.identity);
+            ft.PlayPunch(text, dir, color, sizeMul);
+        }
+
         public void PlayFx(Transform targetTransform, FxType targetFx)
         {
             Instantiate(FxDict[targetFx], targetTransform);

@@ -61,6 +61,11 @@ namespace ALWTTT.Tooltips
         /// the panel sits at the target's screen point plus <paramref name="offset"/>
         /// (pixels; negative X = left, negative Y = down), re-evaluated every frame.
         /// </summary>
+        // [S11] Screen rect (pixels) the column must not cover: the hovered character and its
+        // bar. Re-read every frame (the camera zooms). Null = no avoidance.
+        private System.Func<Rect?> _s11Avoid;
+        public void SetAvoid(System.Func<Rect?> screenRect) { _s11Avoid = screenRect; }
+
         public void SetFollowPos(Transform staticTargetTransform = null, Camera cam = null,
             Vector2 offset = default(Vector2), bool growDown = false)
         {
@@ -169,6 +174,24 @@ namespace ALWTTT.Tooltips
             // Vertical: bottom, then top    => TOP wins (first line carries identity).
             if (anchoredPos.y < 0f) anchoredPos.y = 0f;
             if (anchoredPos.y + h > ch) anchoredPos.y = ch - h;
+
+            // [S11] Keep off the hovered character: beside it (right, else left), top-aligned.
+            if (_s11Avoid != null && !isFollowEnabled)
+            {
+                var r = _s11Avoid();
+                if (r.HasValue)
+                {
+                    float s = canvasRectTransform.localScale.x;
+                    var a = new Rect(r.Value.x / s, r.Value.y / s, r.Value.width / s, r.Value.height / s);
+                    if (new Rect(anchoredPos, new Vector2(w, h)).Overlaps(a))
+                    {
+                        const float m = 12f;
+                        float right = a.xMax + m, left = a.xMin - m - w;
+                        if (right + w <= cw) anchoredPos.x = right;
+                        else if (left >= 0f) anchoredPos.x = left;
+                    }
+                }
+            }
 
             rectTransform.anchoredPosition = anchoredPos;
         }

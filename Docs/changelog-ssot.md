@@ -14,6 +14,37 @@ doc updates). Cosmetic / grammar / formatting-only edits are not logged here.
 
 ---
 
+## 2026-11-28 — S11: ritmo de la canción (D20–D28), interfaz del público y de los músicos (D29–D32), LOOP-COMPASES-1
+
+**Qué cambió (código + datos; validado con smokes jugados por Claudio).**
+- **Tempo (D20 = C, D21 = A):** solo las cartas de tempo explícitas cambian el BPM, y como mucho 20 BPM por carta
+  (`MidiMusicManager.s11MaxTempoStep`, paso pendiente en `CompositionSession.PartCache.stepFromBpm`, que sobrevive a una
+  invalidación posterior sin tempo). Suelo de 100 BPM (`s11MinBpm`). Se quitó el `TempoEffect` escondido de 11 cartas de
+  bajo y melodía.
+- **Duración (D22 = A, D25 = A, D31 = A):** 2 loops por canción (`GigFlowSettings.loopsPerPart`); Hype por loop ×1,5
+  (`GigMeterTuning.songHypeDeltaMultiplier`); robo por loop 2 → 1.
+- **Vibe por loop (D23 = A):** reparto del pago final (total igual), `GigManager.s11LoopVibeShare`; apagado en el tutorial.
+- **Loops (D24 = A):** los estados con `TickTiming.EndOfLoop` bajan en cada final de loop (`StatusEffectContainer.CountWithTiming`).
+- **Medio Tiempo (D28 = A):** `TempoEffect.loopMeasuresScale` (0,5 → 8 compases pasan a 4). Dependía de
+  LOOP-COMPASES-1, cerrado en MidiGenPlay `ab9ba59` (el recorte de la parte deja de dejar meta eventos después del
+  final); regla en `SSoT_ALWTTT_MidiGenPlay_Boundary.md` §4.3.
+- **Público y gigs (D27, D32):** Tentáculos 90 → 60 de Vibe con la Rana Azul delante.
+- **Números de Vibe (D26 = A):** dígitos dibujados de Matías + icono de Vibe, tamaño según el golpe, a la altura de la
+  cabeza (`SensoryFtPresentation.VibeNumber`, `FxManager.SpawnVibeNumberAt`, `FloatingText.PlayPunch`).
+- **Estados y tooltips (D29 = A, D30 = A):** iconos del público ×1,1 con placa oscura, bajo la barra; la columna del
+  hover lista los estados (intención → estados → otros) con tope de altura y el resto con Shift
+  (`TooltipManager.s11MaxColumnHeight01`). Canvas de personajes a sortingOrder 200.
+- **Músicos:** el cuerpo se mide de la malla ajustada del sprite (`CharacterCanvas.S11DrawnLocalBounds`) y de ahí salen
+  el colisionador de las cartas, el ancla del tooltip y la barra, que sigue a la cabeza. Causa de fondo: el RectTransform
+  de `HealthBar Test` mide ~9 u. de alto.
+- **Dev:** menú F12 con tamaño y escala ajustables; se quitó la tecla D del selector de instrumentos.
+
+**Docs.** `planning/active/ARRANQUE_S11_PULIDO.md` (D20–D32), `POST-DEMO_Plan_de_Sesiones.md` (C14 LOOP-TIMERS-1),
+`SSoT_ALWTTT_MidiGenPlay_Boundary.md` §4.3; `ARRANQUE_LOOP-COMPASES.md` archivado. **Pendiente para el cierre de S11:**
+`CURRENT_STATE.md` y los SSoTs de estados, tooltips, gig y tempo.
+
+---
+
 ## 2026-11-28 — Card Bench en el SSoT de herramientas, ventanas que faltaban y volcado MIDI del gig (huecos del mapa de herramientas de prueba)
 
 **Qué cambió (documental; sin cambios de código).** Cierra los huecos 1–6 y 9 de `reference/Herramientas_de_prueba.md` §7,

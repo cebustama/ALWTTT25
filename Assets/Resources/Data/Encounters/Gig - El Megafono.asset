@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de38fe8a2e4a8a94fbe8a3f5b23a1661, type: 3}
+  m_Name: Gig - El Megafono
+  m_EditorClassIdentifier: Assembly-CSharp::ALWTTT.Encounters.GigEncounterSO
+  targetVenueType: 0
+  displayName: "El Meg\xE1fono"
+  audienceMemberList:
+  - {fileID: 11400000, guid: dc967cc8e4131a04cae8a52fee13c8b0, type: 2}
+  - {fileID: 11400000, guid: a09d28cd0663a234684e4eac3164fcdb, type: 2}
+  - {fileID: 11400000, guid: bdf215c84acb25d47bcc06506920a47e, type: 2}
+  numberOfSongs: 2
+  fansOnWin: 0
+  cohesionPenaltyOnLoss: 2

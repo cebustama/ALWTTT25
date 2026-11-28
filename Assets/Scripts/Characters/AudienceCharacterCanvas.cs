@@ -488,6 +488,23 @@ namespace ALWTTT.Characters
         private TastePreferences _revealedTaste;
         private bool _tasteRevealed;
 
+        // [S11] Status icons read from the seat (Claudio, 28-nov: «muy pequeños, muy pegados»).
+        [SerializeField, Tooltip("[S11] Escala de la fila de iconos de estado del público.")]
+        private float s11StatusIconScale = 1.1f;
+        [SerializeField, Tooltip("[S11] Cuánto sube la fila de iconos de estado (unidades del canvas).")]
+        private float s11StatusIconLift = 0f;
+        protected override float S11StatusIconScale => s11StatusIconScale;
+        protected override float S11StatusIconLift => s11StatusIconLift;
+        // [S11 / D29=A] Claudio's sketch (28-nov): statuses on a plate right above the bar;
+        // only the intention stays over the head.
+        protected override bool S11StatusRowOnBar => true;
+        protected override bool S11StatusIconPlate => true;
+
+        // [S11] The hover column lists every status under the ability and the tastes, like the
+        // musicians (S4b) and Monster Train; the icons themselves stay quiet. Before, the icon's
+        // own hover never fired on the audience canvas, so a status had no tooltip at all.
+        public override bool ListsStatusesInHoverColumn => true;
+
         /// <summary>
         /// [R4-SMOKE -> PRES-1] SEMANTIC SHIFT with D-PRES1-3=A: this used to mean
         /// "both panel slots wired". It now means "the persistent icon is wired".
@@ -680,8 +697,9 @@ namespace ALWTTT.Characters
             if (!_iconHovered && !_bodyHovered) return;
 
             // [S5f / E-lite] The Blocked legend explains the tint, so it leads the column.
-            if (BlockedQuery != null && BlockedQuery())
-                ShowPanel(BlockedTooltipBody, BlockedTooltipHeader, TooltipKind.Blocked);
+            // [S11 / D30=A] Order = priority: intention, statuses (left to right), others
+            // (Blocked, tastes). Blocked used to lead; it now follows the ability.
+            bool s11Blocked = BlockedQuery != null && BlockedQuery();
 
             string header = null;
             string body = null;
@@ -712,6 +730,16 @@ namespace ALWTTT.Characters
             // intention (the taste panel then stands alone).
             if (body != null)
                 ShowPanel(body, header, TooltipKind.Ability);
+
+            var s11Icons = new System.Collections.Generic.List<ALWTTT.UI.StatusIconBase>();
+            foreach (var icon in ActiveStatusIcons) if (icon != null) s11Icons.Add(icon);
+            s11Icons.Sort((x, y) => x.transform.GetSiblingIndex().CompareTo(y.transform.GetSiblingIndex()));
+            foreach (var icon in s11Icons)
+                if (icon.TryGetTooltipText(out var sh, out var sb))
+                    ShowPanel(sb, sh, TooltipKind.Status);
+
+            if (s11Blocked)
+                ShowPanel(BlockedTooltipBody, BlockedTooltipHeader, TooltipKind.Blocked);
             if (_tasteRevealed)
                 ShowPanel(BuildTasteText(_revealedTaste), TasteOnlyHeader, TooltipKind.Tastes);
         }

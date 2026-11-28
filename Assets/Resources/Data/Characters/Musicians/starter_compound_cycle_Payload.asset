@@ -23,7 +23,6 @@ MonoBehaviour:
     musicianId: 
   modifierEffects:
   - {fileID: 11400000, guid: 57a445fb5ae03d0419ae5e047f1025d5, type: 2}
-  - {fileID: 11400000, guid: da0091601a743bf488ef36c589f7ed39, type: 2}
   references:
     version: 2
     RefIds: []

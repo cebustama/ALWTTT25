@@ -19,3 +19,4 @@ MonoBehaviour:
   tempoRule: 0
   absoluteBpm: 120
   tempoScale: 0.66
+  loopMeasuresScale: 0.5

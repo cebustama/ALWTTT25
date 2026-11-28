@@ -133,11 +133,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8271724675644006962, guid: 9e677c4c697a1224eb9f9024e1230873, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 18.3
+      value: 17.48
       objectReference: {fileID: 0}
     - target: {fileID: 8271724675644006962, guid: 9e677c4c697a1224eb9f9024e1230873, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.6
+      value: 5.68
       objectReference: {fileID: 0}
     - target: {fileID: 8271724675644006962, guid: 9e677c4c697a1224eb9f9024e1230873, type: 3}
       propertyPath: m_LocalPosition.z
@@ -995,6 +995,148 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   m_MaxRayIntersections: 0
+--- !u!1 &559220299
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 559220303}
+  - component: {fileID: 559220302}
+  - component: {fileID: 559220301}
+  - component: {fileID: 559220300}
+  m_Layer: 0
+  m_Name: Nodo-1 (copia)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!58 &559220300
+CircleCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 559220299}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_Radius: 0.5
+--- !u!114 &559220301
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 559220299}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e41cc4b7c526db4e946e9bdcf092ae5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  spriteRenderer: {fileID: 559220302}
+--- !u!212 &559220302
+SpriteRenderer:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 559220299}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 196960177
+  m_SortingLayer: 4
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: -2413806693520163455, guid: c3f4ce8d58a1c1b4fb8ad00ca6e4b71a, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 1, y: 1}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
+--- !u!4 &559220303
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 559220299}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 9.5, y: -3.4, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &619394800
 GameObject:
   m_ObjectHideFlags: 0
@@ -1482,6 +1624,23 @@ MonoBehaviour:
       description: 
     randomTitle: '?'
     randomDescription: "Nadie sabe qui\xE9n vendr\xE1 esta noche."
+    next: 0200000001000000
+  - visual: {fileID: 559220301}
+    launchConfig: {fileID: 11400000, guid: 722253feefe25e3489739e6d2d4ab5a8, type: 2}
+    title: '?'
+    description: 
+    randomOptions:
+    - launchConfig: {fileID: 11400000, guid: 722253feefe25e3489739e6d2d4ab5a8, type: 2}
+      weight: 1
+      title: Ranas y Rayas
+      description: 
+    - launchConfig: {fileID: 11400000, guid: 1da3e04ac041c8d4fbc47ccf13627cb7, type: 2}
+      weight: 1
+      title: "Tent\xE1culos"
+      description: 
+    randomTitle: '?'
+    randomDescription: "Nadie sabe qui\xE9n vendr\xE1 esta noche."
+    next: 03000000
   - visual: {fileID: 163151818}
     launchConfig: {fileID: 11400000, guid: fc063f365891abd47a2d58d90bf2998b, type: 2}
     title: Gig 2
@@ -1489,6 +1648,7 @@ MonoBehaviour:
     randomOptions: []
     randomTitle: '?'
     randomDescription: "Nadie sabe qui\xE9n vendr\xE1 esta noche."
+    next: 03000000
   - visual: {fileID: 1915744378}
     launchConfig: {fileID: 11400000, guid: 179c0edbfb9f6f44fa552ca9614ca4f0, type: 2}
     title: La Reina Gusano
@@ -1496,6 +1656,7 @@ MonoBehaviour:
     randomOptions: []
     randomTitle: '?'
     randomDescription: "Nadie sabe qui\xE9n vendr\xE1 esta noche."
+    next: 
   pastStops:
   - visual: {fileID: 1341624381}
     title: "Bar Cr\xE1ter"
@@ -1518,6 +1679,8 @@ MonoBehaviour:
   lockedAlpha: 0.6
   activePulseAmount: 0.12
   activePulseSpeed: 3
+  closedColor: {r: 0.32, g: 0.3, b: 0.38, a: 0.55}
+  pathClosedAlpha: 0.12
   cohesionText: {fileID: 0}
   gigReturnDestination: 0
   playIntroPan: 1
@@ -2259,3 +2422,4 @@ SceneRoots:
   - {fileID: 1280593491}
   - {fileID: 508932954}
   - {fileID: 1604801547}
+  - {fileID: 559220303}

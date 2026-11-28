@@ -107,10 +107,14 @@ namespace ALWTTT.Characters
             legacyIsStunned = Statuses.HasActive(CharacterStatusId.DisableActions);
         }
 
+        /// <summary>[S11] True while a full-screen panel covers the gig (the reward): the
+        /// world ray must not reach the characters under it.</summary>
+        public static bool WorldHoverBlocked;
+
         protected virtual void Update()
         {
             var ray = Camera.main.ScreenPointToRay(Input.mousePosition);
-            if (RaycastTopmost(ray, 100f, characterLayerMask, out var hit))
+            if (!WorldHoverBlocked && RaycastTopmost(ray, 100f, characterLayerMask, out var hit))
             {
                 var charHit = hit.collider.GetComponent<ICharacter>();
                 if (charHit != null && charHit.GetCharacterBase() == this)

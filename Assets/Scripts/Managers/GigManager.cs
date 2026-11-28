@@ -142,6 +142,26 @@ namespace ALWTTT.Managers
         // in the ALWTTTCore scene — a cross-scene serialized ref is impossible.
         // The driver is resolved at runtime via UIManager.GigCanvas below.
 
+        [Header("S11: zoom de cámara (D3=B)")]
+        [SerializeField] private S11ZoomSettings zoomSettings = new S11ZoomSettings();
+        private S11CameraZoom _zoom;
+
+        /// <summary>[S11 / D3=B] Pull the gig camera onto <paramref name="target"/> for a
+        /// key moment, if that moment and the F12 master switch are on.</summary>
+        public void RequestZoom(Transform target, S11ZoomMoment moment)
+        {
+            if (!S11CameraZoom.Enabled || zoomSettings == null || !zoomSettings.Wants(moment)) return;
+            var cam = mainCamera != null ? mainCamera : Camera.main;
+            if (cam == null || target == null) return;
+            if (_zoom == null)
+            {
+                // Not «??»: in the editor GetComponent can return Unity's fake null.
+                _zoom = cam.GetComponent<S11CameraZoom>();
+                if (_zoom == null) _zoom = cam.gameObject.AddComponent<S11CameraZoom>();
+            }
+            _zoom.Play(target, moment, zoomSettings);
+        }
+
         [Header("References")]
         [SerializeField] private BackgroundContainer backgroundContainer;
         [SerializeField] private List<Transform> musicianPosList;
@@ -1140,7 +1160,10 @@ namespace ALWTTT.Managers
             TickComboTable();   // [COMBOS-1] C abre la tabla de combos
 
             // toggle instrument picker + volume debug with D
-            if (Input.GetKeyDown(KeyCode.D) && dev != null && !ALWTTT.UI.TextEntryGate.IsTyping) // [FEEDBACK-2]
+            // [S11] Hotkey removed at Claudio's request (28-nov): it wrote the GigDevSettings asset at
+            // runtime, so the pickers stayed on. Toggle «Debug Instrument Picker» / «Debug Musician
+            // Volume» in the asset instead.
+            if (false && Input.GetKeyDown(KeyCode.D) && dev != null && !ALWTTT.UI.TextEntryGate.IsTyping) // [FEEDBACK-2]
             {
                 dev.DebugInstrumentPicker = !dev.DebugInstrumentPicker;
                 dev.DebugMusicianVolume = !dev.DebugMusicianVolume;
@@ -1220,7 +1243,7 @@ namespace ALWTTT.Managers
                 && GameManager.PersistentGameplayData != null
                 && GameManager.PersistentGameplayData.AnySfxUnlocked;
             if (UIManager != null && UIManager.GigCanvas != null &&
-                (presentation == null || presentation.ShowSongHypeBar || sfxEquipped))
+                (presentation == null || presentation.ShowSongHypeBar)) // [S11] no longer «|| sfxEquipped»: Claudio 26-nov, the bar is a plain colour block; the asset switch alone decides
             {
                 UIManager.GigCanvas.SetSongHypeVisible(true);
                 UIManager.GigCanvas.SetSongHype(SongHype01);
@@ -1411,6 +1434,16 @@ namespace ALWTTT.Managers
 
                     if (!pd.KeepInspirationBetweenTurns)
                         pd.CurrentInspiration = pd.TurnStartingInspiration;
+
+                    if (_s11InspirationDrain > 0 && pd.CurrentInspiration > 0)   // [S11 / Trompa]
+                    {
+                        int before = pd.CurrentInspiration;
+                        int eaten = Mathf.Min(before, _s11InspirationDrain);
+                        pd.CurrentInspiration = before - eaten;
+                        _s11InspirationDrain -= eaten;
+                        Debug.Log($"[S11] Inspiración: el turno empieza con {pd.CurrentInspiration} " +
+                                  $"en vez de {before} (aspirada {eaten}; quedan {_s11InspirationDrain} por aspirar).");
+                    }
 
 #if ALWTTT_DEV
                     // [DEV-TEST-1] Test cards go in BEFORE the turn draw, so
@@ -1970,6 +2003,15 @@ namespace ALWTTT.Managers
                 UIManager.RewardCanvas.PrepareCanvas();
                 UIManager.RewardCanvas.OnRewardFinished = () =>
                 {
+                    // [S11 / D5=B] Map run: back to the map, which shows Asteroide City
+                    // pollinated, with its own «Volver al menú». Other runs keep the WinPanel.
+                    if (IsMapRun && sceneChanger != null)
+                    {
+                        GameManager.PersistentGameplayData.MapTourWon = true;
+                        Debug.Log("[S11] Reina vencida en la gira → mapa polinizado.");
+                        sceneChanger.OpenMapScene();
+                        return;
+                    }
                     UIManager.GigCanvas.gameObject.SetActive(true);
                     // [COH-1 / D2] Map run: no Retry after the Queen; Exit
                     // reads "Volver al menú" (HandleExit → menu, where Start
@@ -2517,6 +2559,7 @@ namespace ALWTTT.Managers
             _songHype = 0f;
             _songHypeStage = 0; // [B2 / #6] reset stage on song boundary
             _pendingSfxVibe = 0; // [S5a/T1] banked SFX is song-scoped; clear with the stage
+            _s11VibePaid.Clear(); // [S11 / D23=A] installments are song-scoped too
             UpdateAudienceBeatIntensity();
             OnSongHypeChanged01?.Invoke(SongHype01);
 
@@ -2538,6 +2581,8 @@ namespace ALWTTT.Managers
 
             // [S5a/T8+T11] Loop-boundary refresh of the Vibe projection (runs before
             // the F-3 early-return below, so it is independent of per-loop draw config).
+            S11TickStatusesAtLoopEnd(loopCtx);   // [S11 / D24] statuses that count loops
+            S11PayLoopVibe(loopCtx);   // [S11 / D23=A] before the refresh, so the telegraph shows what is left
             RefreshVibeProjection("loop");
 
             // [S4 D-S4-BUS=B] beat 3 bridge of CompositionSession.LoopFinished.
@@ -2584,6 +2629,8 @@ namespace ALWTTT.Managers
             }
 
             int inspirationDelta = 0;
+            if (inspN > 0 && _session != null)
+                inspN = S11EatInspirationGain(inspN, "fin de loop");
             if (inspN > 0 && _session != null)
             {
                 // Canonical path: AddCurrentInspiration clamps to MaxInspiration,
@@ -3350,6 +3397,9 @@ namespace ALWTTT.Managers
                 _audienceLoopImpressionsByPart[partIndex] = perAudience;
             }
 
+            AudienceCharacterBase s11Shouter = null;   // [S11]
+            int s11ShoutImpression = 0;
+            float s11BestScore = float.MinValue;
             for (int i = 0; i < CurrentAudienceCharacterList.Count; i++)
             {
                 var audience = CurrentAudienceCharacterList[i];
@@ -3377,10 +3427,19 @@ namespace ALWTTT.Managers
                 SensoryEventBus.Instance?.Publish(new AudienceReactionEvent(
                     audience, i, audience.CharacterId, raw, clamped, loopCtx));
 
-                // TODO plug things like:
-                // audience.Stats.AddVibe(clamped);
-                // trigger VFX/SFX, etc.
+                // [S11] The member reacts with its body to every loop.
+                audience.S11ReactToLoop(clamped);
+                // Strongest opinion wins; whoever shouted last loop yields on a tie, so the
+                // same member does not take every loop.
+                float s11Score = Mathf.Abs(clamped) - (audience == _s11LastShouter ? 0.5f : 0f)
+                                 + UnityEngine.Random.value * 0.1f;
+                if (!audience.AudienceStats.IsConvinced && clamped != 0 && s11Score > s11BestScore)
+                { s11Shouter = audience; s11ShoutImpression = clamped; s11BestScore = s11Score; }
             }
+
+            // [S11] One member per loop says it out loud (the strongest opinion).
+            s11Shouter?.S11LoopShout(s11ShoutImpression);
+            if (s11Shouter != null) _s11LastShouter = s11Shouter;
         }
 
         internal void OnCompositionSessionEnded()
@@ -3708,8 +3767,116 @@ namespace ALWTTT.Managers
         /// closure of the comp-card / per-loop-gain dual-siting. See
         /// SSoT_Dev_Mode §13.4.
         /// </summary>
+        // [S11 / Trompa] Inspiration the audience sucks away: a debt paid first from what the
+        // next PlayerTurn starts with, then from the next Inspiration gained (cards or loops).
+        // In the demo formations the turn often starts at 0, so the gain is where it bites.
+        private int _s11InspirationDrain;
+        private AudienceCharacterBase _s11LastShouter;   // [S11] loop shouts rotate
+
+        // [S11 / D23=A] Vibe per loop as a REDISTRIBUTION of the song-end payout
+        // (Claudio, 2026-11-28): after loop k of N the member has received
+        // share·k/N of what the song would pay if it ended now; the song end pays
+        // the rest. Tracked in pre-gate units (before Indifference/Captivated), so
+        // the gate runs once per installment exactly as it runs once at song end.
+        [SerializeField, Range(0f, 1f), Tooltip("[S11] Parte de la Vibe de la canción que se paga " +
+            "loop a loop (0 = todo al final, como antes; 1 = repartida entre los loops).")]
+        private float s11LoopVibeShare = 1f;
+        private readonly Dictionary<AudienceCharacterBase, int> _s11VibePaid = new();
+
+        // [S11 / D24] Statuses whose TickTiming is EndOfLoop decay at every loop
+        // boundary (bonus loops included: they are song time). With LinearStacks the
+        // stack number on the icon is the countdown. Safe for the current catalogue:
+        // every status with TickTiming.None also has DecayMode.None (checked 2026-11-28).
+        private void S11TickStatusesAtLoopEnd(LoopFeedbackContext loopCtx)
+        {
+            int n = 0;
+            if (CurrentMusicianCharacterList != null)
+                foreach (var m in CurrentMusicianCharacterList)
+                {
+                    if (m?.Statuses == null) continue;
+                    n += m.Statuses.CountWithTiming(TickTiming.EndOfLoop);
+                    m.Statuses.Tick(TickTiming.EndOfLoop);
+                }
+            if (CurrentAudienceCharacterList != null)
+                foreach (var a in CurrentAudienceCharacterList)
+                {
+                    if (a?.Statuses == null) continue;
+                    n += a.Statuses.CountWithTiming(TickTiming.EndOfLoop);
+                    a.Statuses.Tick(TickTiming.EndOfLoop);
+                }
+            if (n > 0)
+                Debug.Log($"[S11] Estados por loop: {n} estado(s) bajan un paso al terminar el loop " +
+                          $"{loopCtx.LoopIndexWithinPart + 1}/{loopCtx.LoopsInPart}.");
+        }
+
+        private int S11VibePaid(AudienceCharacterBase a)
+            => a != null && _s11VibePaid.TryGetValue(a, out var v) ? v : 0;
+
+        private void S11PayLoopVibe(LoopFeedbackContext loopCtx)
+        {
+            if (s11LoopVibeShare <= 0f || CurrentAudienceCharacterList == null) return;
+            if (_session != null && _session.LastFinishedLoopWasBonus) return;
+            int total = loopCtx.LoopsInPart;
+            int done = loopCtx.LoopIndexWithinPart + 1;
+            if (total <= 1 || done >= total) return;   // last loop: the song end pays the rest
+            var pd = GameManager != null ? GameManager.PersistentGameplayData : null;
+            if (pd != null && pd.TutorialRun) return;   // the tutorial teaches the song-end payout
+
+            int maxVibeFromHype = meters != null ? meters.MaxVibeFromSongHype : 0;
+            float baseVibe = SongHype01 * maxVibeFromHype;
+            int sfx = _pendingSfxVibe;
+            float frac = s11LoopVibeShare * done / total;
+            float flowMult = meters != null ? meters.FlowVibeMultiplier : 0f;
+
+            for (int i = 0; i < CurrentAudienceCharacterList.Count; i++)
+            {
+                var aud = CurrentAudienceCharacterList[i];
+                if (aud == null || aud.AudienceStats == null) continue;
+                if (aud.Stats != null && aud.Stats.IsConvinced) continue;
+                if (aud.IsBlocked) continue;   // same rule as the payout: a covered member gets nothing
+
+                // Same three steps as the song-end payout (§6.1, §7.1, flat SFX).
+                int l = Mathf.Max(0, ComputeLPart(baseVibe, GetLiveAvgImpression(i), out _));
+                int flowStacks = l > 0 ? GetTotalFlowStacks() : 0;
+                int songSoFar = ApplyFlowToLPart(l) + sfx;
+                int paid = S11VibePaid(aud);
+                int pay = Mathf.FloorToInt(songSoFar * frac) - paid;
+                if (pay <= 0) continue;
+
+                _s11VibePaid[aud] = paid + pay;
+                aud.AudienceCharacterCanvas?.ClearPredictedVibe();
+                int applied = aud.AudienceStats.ApplyIncomingVibe(aud.Statuses, pay, duration: 0.6f);
+                float displayMult = flowStacks > 0 ? 1f + flowStacks * flowMult : 1f;
+                SensoryEventBus.Instance?.Publish(new SongEndVibeEvent(
+                    aud, i, aud.CharacterId, l, pay, applied, flowStacks, displayMult,
+                    blockedByIndifference: applied <= 0 && pay > 0));
+                Debug.Log($"[S11] Vibe por loop: '{aud.CharacterId}' recibe {applied} (de {pay}) " +
+                          $"al terminar el loop {done}/{total}; lleva {paid + pay} de {songSoFar} " +
+                          $"que pagaría la canción ahora.");
+            }
+        }
+
+        private int S11EatInspirationGain(int gain, string source)
+        {
+            if (gain <= 0 || _s11InspirationDrain <= 0) return gain;
+            int eaten = Mathf.Min(gain, _s11InspirationDrain);
+            _s11InspirationDrain -= eaten;
+            Debug.Log($"[S11] Inspiración: el público se come {eaten} de {gain} ({source}); " +
+                      $"quedan {_s11InspirationDrain} por aspirar.");
+            return gain - eaten;
+        }
+
+        public void QueueInspirationDrain(int amount, string who)
+        {
+            if (amount <= 0) return;
+            _s11InspirationDrain += amount;
+            Debug.Log($"[S11] Inspiración: {who} aspira {amount}; te comerá los próximos " +
+                      $"{_s11InspirationDrain} que tengas o ganes.");
+        }
+
         public int AdjustInspiration(int delta)
         {
+            if (delta > 0) delta = S11EatInspirationGain(delta, "carta");
             if (delta == 0) return 0;
 
             if (_session != null && _session.IsActive)
@@ -4565,6 +4732,15 @@ namespace ALWTTT.Managers
                 // [S5a/T3] Single combined delta = Flow(L) + flat SFX (D1=A: one cyan number).
                 int finalDelta = lAfterFlow + sfx;
 
+                // [S11 / D23=A] The loops already paid part of it.
+                int s11Paid = S11VibePaid(audience);
+                if (s11Paid > 0)
+                {
+                    Debug.Log($"[S11] Vibe por loop: '{audience.CharacterId}' cobra al final {Mathf.Max(0, finalDelta - s11Paid)} " +
+                              $"(la canción paga {finalDelta}; ya recibió {s11Paid} durante los loops).");
+                    finalDelta -= s11Paid;
+                }
+
                 // [S5a/T4] Zero-total suppression (was inside ComputeSongVibeDeltas).
                 // Preserves event<->FT parity: no event/FT when nothing lands.
                 if (finalDelta <= 0)
@@ -4701,7 +4877,7 @@ namespace ALWTTT.Managers
             p.FlowStacks = p.LAfterImpression > 0 ? GetTotalFlowStacks() : 0;
             p.FlowMult = p.FlowStacks > 0 ? 1f + p.FlowStacks * FlowVibeMultiplier : 1f;
             p.LAfterFlow = ApplyFlowToLPart(p.LAfterImpression);
-            p.Subtotal = p.LAfterFlow + sfxPart;
+            p.Subtotal = Mathf.Max(0, p.LAfterFlow + sfxPart - S11VibePaid(aud));   // [S11 / D23=A] what is left
 
             // The gate — same code path as the payout, minus the AddVibe.
             var stats = aud.Stats;
@@ -5195,6 +5371,9 @@ namespace ALWTTT.Managers
                         SpawnFinisherBanner(f.Musician, f.Def);
                         if (atStart) RunFinisherEffects(f.Def, f.Musician, "loop final");
                     }
+                    // [S11 / D3=B] The Gran Final's solo starts: the camera goes to its musician.
+                    if (finishers[0].Musician != null)
+                        RequestZoom(finishers[0].Musician.transform, S11ZoomMoment.GranFinal);
                 }
             }
         }

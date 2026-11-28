@@ -562,6 +562,12 @@ namespace ALWTTT.UI
         private void WriteReadout(string text)
         {
             if (vibeReadoutLabel == null) return;
+            text = DrawnDigits.ForBigNum(text);   // [S11 / D9=A] Matías's digits
+            // [S11] The drawn digits are wider than the font's: «14 → 16» wrapped at the
+            // arrow's space and «16» landed under «14» (smoke 3). One line always; the
+            // label's auto-size shrinks it if it does not fit.
+            if (vibeReadoutLabel.textWrappingMode != TextWrappingModes.NoWrap)
+                vibeReadoutLabel.textWrappingMode = TextWrappingModes.NoWrap;
             if (_absorbHold) { _absorbPendingText = text; return; }
             vibeReadoutLabel.text = text;
         }

@@ -82,6 +82,11 @@ namespace ALWTTT.Data
         // [MAP-DEMO-1] Linear demo map: index of the next playable node.
         // Advanced at launch (a node is consumed win or lose, D-MAP-DEMO-2=A).
         [SerializeField] private int linearMapNextNode;
+        // [S11 MAPA-2] Nodes played this run, in order (the map is a graph now: the next
+        // node is no longer index + 1). LinearMapNextNode stays = gigs played.
+        [SerializeField] private List<int> linearMapPath = new List<int>();
+        // [S11 / D5=B] The Queen was won in a map run: the map shows pollinated.
+        [SerializeField] private bool mapTourWon;
 
         // [MAP-DEMO-1] The tutorial opt-in is asked once per run, not per gig.
         [SerializeField] private bool tutorialOptInAnswered;
@@ -266,6 +271,12 @@ namespace ALWTTT.Data
             set => linearMapNextNode = value;
         }
 
+        /// <summary>[S11 MAPA-2] Map nodes played this run, in play order.</summary>
+        public List<int> LinearMapPath => linearMapPath ??= new List<int>();
+
+        /// <summary>[S11 / D5=B] The tour ended with the Queen won (map shows pollinated).</summary>
+        public bool MapTourWon { get => mapTourWon; set => mapTourWon = value; }
+
         public bool TutorialOptInAnswered
         {
             get => tutorialOptInAnswered;
@@ -409,6 +420,8 @@ namespace ALWTTT.Data
             CurrentEncounterId = 0;
             IsFinalEncounter = false;
             LinearMapNextNode = 0;          // [MAP-DEMO-1]
+            LinearMapPath.Clear();          // [S11 MAPA-2]
+            MapTourWon = false;             // [S11 / D5=B]
             TutorialOptInAnswered = false;  // [MAP-DEMO-1]
             RunSeed = 0;                    // [S10]
             TutorialRun = false;            // [S10]

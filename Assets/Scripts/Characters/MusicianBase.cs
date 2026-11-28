@@ -134,6 +134,7 @@ namespace ALWTTT.Characters.Band
             // which fires StatusEffectContainer events → CharacterCanvas icon display.
 
             IsStunned = true;
+            GigManager.Instance?.RequestZoom(transform, S11ZoomMoment.Collapse); // [S11 / D3=B]
 
             // Decision C: Cohesion−1
             var pd = GameManager.PersistentGameplayData;

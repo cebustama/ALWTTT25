@@ -67,6 +67,15 @@ namespace ALWTTT.Sensory
         /// Returns false when no FT is due (cannot happen for published
         /// events, kept defensive).
         /// </summary>
+        // [S11 / D26=A] Vibe numbers in Matías's drawn digits (Assets/Art/UI/Numeros) plus the
+        // Vibe glyph. The sign stays in the font (no drawn sign yet); the digits keep the art's
+        // own colours, the sign and glyph take the colour passed to the floating text.
+        public static string VibeNumber(int n, string sign = "-")
+            => $"<b>{sign}</b>{ALWTTT.UI.DrawnDigits.Wrap(n.ToString())}{ALWTTT.Tooltips.GameSymbols.Tag("kw_vibe")}";
+
+        /// <summary>[S11 / D26=A] Bigger hits, bigger numbers: 1 → ×1,15 … 13+ → ×2,1.</summary>
+        public static float VibeNumberSize(int n) => Mathf.Lerp(1.15f, 2.1f, Mathf.Clamp01((n - 1) / 12f));
+
         public static bool TryBuildSongEndVibeFt(
             in SongEndVibeEvent e, out string text, out Color color)
         {
@@ -74,8 +83,8 @@ namespace ALWTTT.Sensory
             {
                 // [S5e] enemy loses persuasion HP -- damage-number convention
                 text = e.FlowStacks > 0
-                    ? $"-{e.AppliedDelta} Vibe (Flow ×{e.FlowMultiplier:F2})"
-                    : $"-{e.AppliedDelta} Vibe";
+                    ? VibeNumber(e.AppliedDelta) + $"<size=45%> Flow ×{e.FlowMultiplier:F2}</size>"   // [S11 / D26=A]
+                    : VibeNumber(e.AppliedDelta);
                 color = Color.cyan;
                 return true;
             }
@@ -120,7 +129,7 @@ namespace ALWTTT.Sensory
         {
             if (e.AppliedDelta > 0)
             {
-                text = $"-{e.AppliedDelta}";
+                text = VibeNumber(e.AppliedDelta);   // [S11 / D26=A]
                 color = Color.cyan;
                 return true;
             }
@@ -135,7 +144,7 @@ namespace ALWTTT.Sensory
             if (e.FinalDelta < 0)
             {
                 // Anti-player: the member REGAINS resistance.
-                text = $"+{-e.FinalDelta}";
+                text = VibeNumber(-e.FinalDelta, "+");   // [S11 / D26=A]
                 color = new Color(1.0f, 0.45f, 0.35f);
                 return true;
             }

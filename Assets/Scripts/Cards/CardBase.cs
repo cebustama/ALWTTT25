@@ -116,6 +116,16 @@ namespace ALWTTT
             CachedWaitFrame = new WaitForEndOfFrame();
         }
 
+        // [S11 / D9=B] The cost last written, so F12 can redraw it drawn/plain on the spot.
+        private int _shownCost;
+
+        /// <summary>[S11] Rewrites the cost with the current <see cref="ALWTTT.UI.DrawnDigits.CardCost"/> switch.</summary>
+        public void RefreshDrawnDigits()
+        {
+            if (inspirationCostTextField != null && _shownCost > 0)
+                inspirationCostTextField.text = ALWTTT.UI.DrawnDigits.ForCardCost(_shownCost.ToString());
+        }
+
         public virtual void SetCard(CardDefinition targetProfile, bool isPlayable = true)
         {
             CardDefinition = targetProfile;
@@ -152,8 +162,9 @@ namespace ALWTTT
                 inspirationCostBadgeRoot.SetActive(showCost);
             else if (inspirationCostTextField != null)
                 inspirationCostTextField.gameObject.SetActive(showCost);
+            _shownCost = effCost;
             if (inspirationCostTextField != null && showCost)
-                inspirationCostTextField.text = effCost.ToString();
+                inspirationCostTextField.text = ALWTTT.UI.DrawnDigits.ForCardCost(effCost.ToString()); // [S11 / D9=B]
 
             // [S5e-ext] Post-D3 all content authors gen=0; hide the dead badge.
             // Symmetric toggle so pooled/reused hand cards recover if gen>0 returns.
@@ -1080,8 +1091,9 @@ namespace ALWTTT
             // [GIG-UI-1] Why a card with the red overlay cannot be played, as the FIRST panel of
             // the stack. Same single source as the overlay (EvaluateCardPlayability, CARD-UX-1):
             // display only, nothing re-derived here. No GigManager (inventory, ship) => no panel.
+            // [S11] A reward card is not in the hand: "no tienes Inspiracion" makes no sense there.
             var gigForReason = GigManager.Instance;
-            if (gigForReason != null && CardDefinition != null)
+            if (gigForReason != null && CardDefinition != null && GetComponent<ChoiceCard>() == null)
             {
                 var reason = gigForReason.EvaluateCardPlayability(CardDefinition);
                 if (reason != UnplayableReason.None)

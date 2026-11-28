@@ -170,6 +170,27 @@ namespace ALWTTT.Sensory
             }
         }
 
+        // [S11] Vibe numbers pop at head height, not at the feet (TextSpawnRoot): the largest
+        // visible sprite of the member, three quarters of the way up.
+        [SerializeField, Range(0f, 1f), Tooltip("[S11] Altura de los números de Vibe sobre el sprite (0 = centro, 1 = coronilla).")]
+        private float s11VibeNumberHeight = 0.75f;
+
+        private Vector3 S11HeadPoint(ALWTTT.Characters.Audience.AudienceCharacterBase a)
+        {
+            Vector3 root = a.TextSpawnRoot.position;
+            SpriteRenderer best = null;
+            float bestArea = 0f;
+            foreach (var sr in a.GetComponentsInChildren<SpriteRenderer>())
+            {
+                if (!sr.enabled || sr.sprite == null) continue;
+                float area = sr.bounds.size.x * sr.bounds.size.y;
+                if (area > bestArea) { bestArea = area; best = sr; }
+            }
+            if (best == null) return root;
+            var b = best.bounds;
+            return new Vector3(b.center.x, Mathf.Lerp(b.center.y, b.max.y, s11VibeNumberHeight), root.z);
+        }
+
         private void OnSongEndVibe(SongEndVibeEvent e)
         {
             VibeEventsHandled++;
@@ -187,8 +208,12 @@ namespace ALWTTT.Sensory
                     // [S3 D-S3-5=A] Int overload (xDir=0 → FxManager randomizes ±1)
                     // reproduces the S1 song-end random-diagonal drift; the Vector2
                     // overload would force straight-up and break ST-S2-3 parity.
-                    FxManager.Instance.SpawnFloatingText(
-                        e.Audience.TextSpawnRoot, text, 0, 1, color);
+                    // [S11 / D26=A] Drawn-digit punch; keeps the random diagonal of S1.
+                    var dir = new Vector2(Random.value < 0.5f ? -0.6f : 0.6f, 1f);
+                    FxManager.Instance.SpawnVibeNumberAt(S11HeadPoint(e.Audience), text, dir, color,
+                        e.AppliedDelta > 0 ? SensoryFtPresentation.VibeNumberSize(e.AppliedDelta) : 1f);
+                    if (e.AppliedDelta > 0 && e.Audience.CharacterAnimator != null)
+                        e.Audience.CharacterAnimator.PlayImpactKick(impactKickIntensity);
                 }
             }
             else if (logVerification)
@@ -256,9 +281,11 @@ namespace ALWTTT.Sensory
                 && e.Audience.TextSpawnRoot != null
                 && FxManager.Instance != null)
             {
-                FxManager.Instance.SpawnFloatingText(
-                    e.Audience.TextSpawnRoot, text,
-                    SensoryFtPresentation.VibeImpactDrift, color);
+                int n = e.AppliedDelta > 0 ? e.AppliedDelta : Mathf.Max(0, -e.FinalDelta);
+                FxManager.Instance.SpawnVibeNumberAt(   // [S11 / D26=A]
+                    S11HeadPoint(e.Audience), text,
+                    SensoryFtPresentation.VibeImpactDrift, color,
+                    n > 0 ? SensoryFtPresentation.VibeNumberSize(n) : 1f);
             }
 
             // Target kick + burst — only when the vibe actually landed;
