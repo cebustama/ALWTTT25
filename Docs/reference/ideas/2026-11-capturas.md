@@ -1,5 +1,16 @@
 # Capturas — noviembre de 2026
 
+## 2026-11-28 · «Modo foto» de ALWTTT: guardar y compartir la canción del gig
+- **Tipo y origen:** idea de Claudio, a partir del video GDC 2019 «Marvel's Spider-Man: A Technical Postmortem», Elan Ruskin (Insomniac), https://youtu.be/KDhKyIZd3O8, min. 45:36–48:30. Entrada principal en [`Islands/Documentation~/research/2026-11-capturas.md`](../../../../Islands/Documentation~/research/2026-11-capturas.md).
+- **Lo que dijo Claudio:** «Me parece interesante la idea de "modo foto" pero adaptada a ALWTTT, podría ser una canción completa que puedas guardar y compartir.»
+- **Qué cuenta el video:** el modo foto de *Spider-Man* empezó mínimo (cámara y unas pegatinas) y creció como una sopa de piedra: cada equipo aportó lo suyo (caras, luz para selfies, filtros). Salió desde el primer día y, como la gente lo compartía en redes justo cuando empezaba la publicidad, fue un gran impulso para el lanzamiento. Ruskin: los programadores lo infravaloran; «no es una historia técnica, es una historia social».
+- 💡 agent · **Uso posible aquí:**
+  - Al acabar un gig, guardar la canción que sonó (generada por las cartas jugadas) y poder escucharla o compartirla.
+  - Dos caminos que ya tienen base: **(a)** como receta (semilla + cartas + ajustes), porque MidiGenPlay es determinista y la misma entrada da la misma canción: pesa poco, pero solo se oye dentro del juego; **(b)** como archivo `.mid`/audio, a partir del volcado `DevDumpMidi` que ya existe (`Docs/reference/Herramientas_de_prueba.md`): se comparte fuera del juego.
+  - Sopa de piedra: empezar con lo mínimo (el MIDI) y dejar que crezca la «portada» del single: nombre de la canción con el generador de texto, la banda y el local del gig.
+- **Te cuestiono:** compartir audio pide renderizar el soundfont, algo que la build todavía no hace; la receta es barata pero se rompe si cambia el generador (cualquier cambio de MidiGenPlay que no sea byte-idéntico cambia las canciones guardadas).
+- **Estado:** semilla, después de la demo del 11-dic.
+
 ## 2026-11-28 · Lemmings: el tutorial hecho de niveles difíciles y el exceso de habilidades
 - **Tipo y origen:** video, GDC 2019, «Classic Game Postmortem: Lemmings», Mike Dailly (DMA Design), https://youtu.be/ybs5FR-uUNI (52 min). Transcripción leída entera.
 - **Lo que dijo Claudio:** «Perfecto. Guarda en todas tus recomendaciones».
