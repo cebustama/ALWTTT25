@@ -86,12 +86,25 @@ namespace ALWTTT.Music.EditorTools
             // -1 = the card; 0 off; 1 on; 2 on + anchor on top; 3 on + doubled anchor;
             // 4 on, no seconds; 5 on + root kept.
             public int lineMode = -1;
+            // [WH-1b, MidiGenPlay harmonic rhythm] chord cards: the harmonic-rhythm
+            // block for this render (recipe «push=8 restrike=on breath=16 pushdens=0.5»).
+            // -1 = the card. hrPush / hrBreath: HarmonicRhythmSettings enum values.
+            public int hrPush = -1;              // Anticipation: 0 Off, 1 Eighth, 2 Sixteenth
+            public int hrRestrike = -1;          // 0 / 1
+            public int hrBreath = -1;            // Breath: 0 Off, 1 Sixteenth, 2 Eighth
+            public float hrDensity = -1f;        // 0..1
+            // bass cards: followHarmonicRhythm (recipe «hrfollow=on|off»). -1 = the card.
+            public int hrFollow = -1;
             public bool showAccentBlock;
             public bool accentCustom;
             public AccentFollowSettings accentBlock;
         }
         // [WH-1a] Slot.lineMode + 1 → popup label and recipe token (lines=…).
         // «on» = defaults (no seconds since 2026-11-27); «seconds» allows them; «low» plans an octave lower.
+        // [WH-1b] recipe tokens: push=off|8|16 (Anticipation order), breath=off|16|8 (Breath order).
+        private static readonly string[] PushTokens = { "off", "8", "16" };
+        private static readonly string[] BreathTokens = { "off", "16", "8" };
+        private static readonly string[] OnOff = { "off", "on" };
         private static readonly string[] LineNames = { "(la carta)", "off", "on", "top", "double", "seconds", "root", "low" };
 
         [Serializable]
@@ -817,6 +830,10 @@ namespace ALWTTT.Music.EditorTools
                 slot.arpeggioRate = -1; slot.forcedProgressionGuid = ""; slot.lineMode = -1;
                 slot.chordExpression = EnumRow("Chord Expression", slot.chordExpression, bass.chordExpression);
                 slot.bassTone = EnumRow("Arpeggio Tone Mode", slot.bassTone, bass.arpeggioToneMode);
+                // [WH-1b] follow the chords' harmonic-rhythm plan (recipe hrfollow=on|off).
+                slot.hrPush = -1; slot.hrRestrike = -1; slot.hrBreath = -1; slot.hrDensity = -1f;
+                slot.hrFollow = TokenRow("Sigue ritmo arm.", slot.hrFollow, OnOff, bass.followHarmonicRhythm ? 1 : 0,
+                    "Sigue el plan de ritmo armónico de la carta de acordes (WH-1b). off = el bajo en el 1 mientras los acordes empujan. Receta: hrfollow=on|off.");
                 // [MUSICA-1b, MGP-ARTIC-SCHED-3] the bass reads the same schedule.
                 var bassFigure = slot.chordExpression >= 0 ? (ChordExpressionType)slot.chordExpression : bass.chordExpression;
                 if (bassFigure == ChordExpressionType.Random)
@@ -826,6 +843,7 @@ namespace ALWTTT.Music.EditorTools
                 return;
             }
             slot.bassTone = -1;
+            slot.hrFollow = -1;
 
             // Chord Expression
             using (new EditorGUILayout.HorizontalScope())
@@ -871,6 +889,7 @@ namespace ALWTTT.Music.EditorTools
                     "Receta: lines=off | on | top | double | seconds | root | low."), slot.lineMode + 1, labels);
                 slot.lineMode = nsel - 1;
             }
+            DrawHarmonicRhythmRows(slot, backing.harmonicRhythm);
 
             // [MUSICA-1b] Articulation Schedule: only the Random figure reads it.
             if (figure == ChordExpressionType.Random)
@@ -965,6 +984,42 @@ namespace ALWTTT.Music.EditorTools
         }
 
         // One "(la carta: X)" + enum popup row; returns -1 for the card's value.
+        // [WH-1b] one popup over recipe tokens; -1 = the card.
+        private static int TokenRow(string label, int current, string[] tokens, int cardIndex, string tip)
+        {
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                GUILayout.Space(94);
+                EditorGUILayout.LabelField(label, EditorStyles.miniLabel, GUILayout.Width(100));
+                var labels = new List<string> { $"(la carta: {tokens[Mathf.Clamp(cardIndex, 0, tokens.Length - 1)]})" };
+                labels.AddRange(tokens);
+                int nsel = EditorGUILayout.Popup(new GUIContent("", tip), current + 1, labels.ToArray());
+                return nsel - 1;
+            }
+        }
+
+        // [WH-1b] Harmonic rhythm (MidiGenPlay): push / re-strike / breath / density, only for this render.
+        private static void DrawHarmonicRhythmRows(Slot slot, HarmonicRhythmSettings card)
+        {
+            card ??= new HarmonicRhythmSettings();
+            slot.hrPush = TokenRow("Empuje", slot.hrPush, PushTokens, (int)card.anticipation,
+                "Ritmo armónico (WH-1b): cada cambio menos el primero suena una corchea (8) o semicorchea (16) antes. Receta: push=off|8|16.");
+            slot.hrRestrike = TokenRow("Re-ataque", slot.hrRestrike, OnOff, card.restrike ? 1 : 0,
+                "Re-ataque en el & del 3 (WH-1b). Receta: restrike=on|off.");
+            slot.hrBreath = TokenRow("Silencio antes", slot.hrBreath, BreathTokens, (int)card.breath,
+                "Silencio justo antes del cambio (WH-1b). Receta: breath=off|16|8.");
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                GUILayout.Space(94);
+                EditorGUILayout.LabelField("Densidad empuje", EditorStyles.miniLabel, GUILayout.Width(100));
+                bool own = slot.hrDensity >= 0f;
+                bool nown = EditorGUILayout.ToggleLeft(own ? "" : $"(la carta: {card.density:0.##})", own, GUILayout.Width(own ? 18 : 120));
+                if (nown && !own) slot.hrDensity = card.density;
+                if (!nown) slot.hrDensity = -1f;
+                else slot.hrDensity = EditorGUILayout.Slider(slot.hrDensity, 0f, 1f);
+            }
+        }
+
         private static int EnumRow<TEnum>(string label, int current, TEnum cardValue) where TEnum : struct, Enum
         {
             using (new EditorGUILayout.HorizontalScope())
@@ -1139,6 +1194,21 @@ namespace ALWTTT.Music.EditorTools
                             parts.Add($"líneas {LineNames[slot.lineMode + 1]}");
                         }
                     }
+                    // [WH-1b] harmonic rhythm on a fresh copy of the card's block.
+                    if (slot.hrPush >= 0 || slot.hrRestrike >= 0 || slot.hrBreath >= 0 || slot.hrDensity >= 0f)
+                    {
+                        var src = bc.harmonicRhythm ?? new HarmonicRhythmSettings();
+                        var hr = new HarmonicRhythmSettings
+                        {
+                            anticipation = slot.hrPush >= 0 ? (HarmonicRhythmSettings.Anticipation)slot.hrPush : src.anticipation,
+                            restrike = slot.hrRestrike >= 0 ? slot.hrRestrike == 1 : src.restrike,
+                            breath = slot.hrBreath >= 0 ? (HarmonicRhythmSettings.Breath)slot.hrBreath : src.breath,
+                            density = slot.hrDensity >= 0f ? Mathf.Clamp01(slot.hrDensity) : src.density,
+                        };
+                        bc.harmonicRhythm = hr;
+                        parts.Add($"ritmo armónico push={PushTokens[(int)hr.anticipation]} restrike={OnOff[hr.restrike ? 1 : 0]} " +
+                                  $"breath={BreathTokens[(int)hr.breath]} pushdens={hr.density:0.##}");
+                    }
                     // [MUSICA-1b] bar-plan schedule (the package only reads it under Random)
                     if (slot.articSchedule >= 0)
                     {
@@ -1173,6 +1243,12 @@ namespace ALWTTT.Music.EditorTools
                     {
                         bt.arpeggioToneMode = (BasslineCardConfigSO.BassArpeggioToneMode)slot.bassTone;
                         parts.Add($"Arpeggio Tone Mode {bt.arpeggioToneMode}");
+                    }
+                    // [WH-1b] follow the chords' harmonic-rhythm plan or not.
+                    if (slot.hrFollow >= 0)
+                    {
+                        bt.followHarmonicRhythm = slot.hrFollow == 1;
+                        parts.Add($"hrfollow={OnOff[slot.hrFollow]}");
                     }
                     // [MUSICA-1b, MGP-ARTIC-SCHED-3] the bass's bar-plan schedule
                     if (slot.articSchedule >= 0)
@@ -1296,6 +1372,12 @@ namespace ALWTTT.Music.EditorTools
                     sb.Append(" lines=").Append(vl.lineAnchorOnTop ? "top" : vl.lineDoubleAnchor ? "double"
                         : vl.lineAllowSeconds ? "seconds" : vl.lineKeepRoot ? "root"
                         : vl.lineLowRegister ? "low" : "on");
+                // [WH-1b] only when the harmonic-rhythm block is on.
+                var hrc = bc.harmonicRhythm;
+                if (hrc != null && hrc.IsActive)
+                    sb.Append(string.Format(inv, " push={0} restrike={1} breath={2} pushdens={3:0.##}",
+                        PushTokens[(int)hrc.anticipation], OnOff[hrc.restrike ? 1 : 0],
+                        BreathTokens[(int)hrc.breath], hrc.density));
                 if (bc.chordExpression == ChordExpressionType.Random)
                 {
                     sb.Append($" sched={bc.articulationSchedule}");
@@ -1307,6 +1389,7 @@ namespace ALWTTT.Music.EditorTools
             else if (style is BasslineCardConfigSO bb)
             {
                 sb.Append($" expr={bb.chordExpression} tone={bb.arpeggioToneMode}");
+                if (!bb.followHarmonicRhythm) sb.Append(" hrfollow=off");   // [WH-1b]
                 if (bb.chordExpression == ChordExpressionType.Random)
                 {
                     sb.Append($" sched={bb.articulationSchedule}");
@@ -1476,6 +1559,28 @@ namespace ALWTTT.Music.EditorTools
                     else if (k > 0) target.lineMode = k - 1;
                     else bad.Add("lines");
                 }
+                // [WH-1b] push=off|8|16 restrike=on|off breath=off|16|8 pushdens=0..1 (chords) · hrfollow=on|off (bass); «card» = the card's value
+                int Tok(string k, string[] toks, ref int field)
+                {
+                    if (!(Get(k) is string tv)) return 0;
+                    if (tv.Equals("card", StringComparison.OrdinalIgnoreCase)) { field = -1; return 0; }
+                    int ix = Array.FindIndex(toks, tx => tx.Equals(tv, StringComparison.OrdinalIgnoreCase));
+                    if (ix < 0) { bad.Add(k); return 0; }
+                    field = ix; return 1;
+                }
+                if (chords)
+                {
+                    Tok("push", PushTokens, ref target.hrPush);
+                    Tok("restrike", OnOff, ref target.hrRestrike);
+                    Tok("breath", BreathTokens, ref target.hrBreath);
+                    if (Get("pushdens") is string pd)
+                    {
+                        if (pd.Equals("card", StringComparison.OrdinalIgnoreCase)) target.hrDensity = -1f;
+                        else if (float.TryParse(pd, System.Globalization.NumberStyles.Float, inv, out var dv) && dv >= 0f && dv <= 1f) target.hrDensity = dv;
+                        else bad.Add("pushdens");
+                    }
+                }
+                else Tok("hrfollow", OnOff, ref target.hrFollow);
                 if (chords && Get("rate") is string ra)
                 { if (Enum.TryParse<ArpeggioRate>(ra, true, out var r)) target.arpeggioRate = (int)r; else bad.Add("rate"); }
                 // [MUSICA-1b] sched=HoldThenTurn phrase=4 | sched=AlternateBars every=2
