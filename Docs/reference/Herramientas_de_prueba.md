@@ -20,7 +20,7 @@ Rutas cortas: `ALW` = `D:\Projects\ALWTTT25`, `MGP` = `D:\Projects\MidiGenPlay\M
 | Qué controlas | Dos columnas **A/B**: semilla, BPM (0 = el de la semilla), formación, cartas en orden y quién toca cada una; por carta: patrón, progresión, Chord Expression, Arpeggio Rate, schedule, líneas (WH-1a), ritmo armónico (WH-1b), Accent Follow y su bloque, instrumento. Solo de batería (forma, variante, half-time). Mazo JSON (formato DEV-HAND-1) o el de `GigDevSettings`. «B uses A's seed», metrónomo, paleta/mezcla/glosario. |
 | Qué produce | Reproducción en el editor (Maestro), «⇄ Toggle A/B», **▶ with voice** (Zig cantando, render offline), **.wav** (solo la voz), **Export .mid** (`bench_<id>_s<seed>_<hash>.mid`), hash y notas por pista, tabla de batería, log `[CardBench]`, `[MUSICA-1] Bench`, `[VOZ-3] Bench`. |
 | Paridad | «Compare with gig dump…»: compara byte a byte con un `.mid` de `persistentDataPath/MidiDumps/` → IDENTICAL o DIFFERENT con el diff. Verificado IDÉNTICO por Claudio (MGP-BENCH-1, semilla 12345). |
-| Automatizable | A medias: **recetas** por portapapeles («📥 Paste recipe») y 📋 por pista (copia la receta de lo oído, `Recipe()`). No hay menú ni batchmode; hay que pulsar Render y escuchar. |
+| Automatizable | A medias: **recetas** por portapapeles («📥 Paste recipe»), 📋 por pista (copia la receta de lo oído, `Recipe()`) y la **batería de pruebas** (abajo), que carga las dos columnas y renderiza sola. No hay batchmode; hay que escuchar. |
 | Docs | `ALW/Docs/systems/SSoT_Editor_Authoring_Tools.md` §24 (voz) y §25 (recetas); `MGP/Documentation~/CURRENT_STATE.md` (MGP-BENCH-1); `MGP/Documentation~/reference/receta-pruebas-de-oido.md` §«Segunda fase» |
 
 **Claves de receta que acepta `PasteRecipe`** (comprobadas en el código). Una línea por tipo, `#` = comentario,
@@ -38,8 +38,30 @@ una línea que empieza con `clave=` continúa la anterior. Todo es solo para ese
 `card` como valor (`push=card`, `lines=card`…) vuelve al de la carta. Una clave mal escrita sale como «⚠ not understood».
 Una línea desconocida, como «⚠ unknown line».
 
-**Planeado, no existe aún:** «batería de pruebas» en el Card Bench: cargar una lista JSON de pruebas (título, qué
-escuchar, receta A y B), anterior/siguiente, veredicto ✓ ~ ✗ con nota, y «copiar resultados».
+**Batería de pruebas** (sección plegable «Test battery», arriba de todo; código en `CardBenchBattery.cs`, clase parcial
+de la ventana). Carga un JSON de pruebas A/B que genera MidiGenPlay:
+
+```json
+{ "id": "WH1B-JUEGO", "title": "WH-1b · Harmonic rhythm in game",
+  "setup":  [ { "label": "Prepare WH-1b test material", "menu": "ALWTTT/Sesiones/WH-1b ▸ …" } ],
+  "before": [ "líneas de checklist" ],
+  "tests":  [ { "n": 1, "group": "The push", "title": "Semitone", "case": "A",
+                "listen": "qué escuchar (admite **negrita**)", "a": "clear\nbench …", "b": "clear\nbench …" } ] }
+```
+
+- **Load battery…** elige el archivo (recuerda la ruta en EditorPrefs y lo recarga al abrir la ventana).
+  «Run setup: …» lanza cada `menu` con `EditorApplication.ExecuteMenuItem` (aviso en el log si falla); debajo, la
+  checklist `before`.
+- **◀ Prev / Next ▶**, un desplegable para saltar a cualquier prueba (con su marca) y **↻** para reaplicar.
+  PageDown / PageUp hacen lo mismo con la ventana enfocada (fuera de un campo de texto). Cambiar de prueba aplica la
+  receta `a` a la columna A y `b` a la B con el mismo `PasteRecipe` del portapapeles (mismo log «Recipe applied: …»).
+- **Auto-render** (por defecto sí, se recuerda): tras aplicar, renderiza las dos columnas por el camino de «Render
+  both». No reproduce solo. Sin auto-render, los resultados anteriores se borran.
+- «What to listen for» muestra `listen`. **Veredicto** ✓ ~ ✗ (pulsar el activo lo quita) y una nota de una línea.
+- Los veredictos se guardan al cambiar en `<nombre de la batería>.results.json`, junto a la batería (sobrevive a
+  recargas y reinicios; si su `id` no coincide con el de la batería, se empieza de cero). «N/M answered».
+- **Copy results** copia el mismo bloque que las páginas HTML: la primera línea es el `id`; después, una por prueba,
+  `n <✓|~|✗|·> título — nota` (sin « — nota» si está vacía; `·` = sin responder). **Clear results** pide confirmación.
 
 ### Otras herramientas de oído
 
@@ -154,7 +176,7 @@ sonido (MGP-REPRO-1, verificado por Claudio). El log dice el origen: `[Session] 
 | Cambiar reglas o números sin tocar assets | F5 ▸ Ajustes, F12 ▸ Inspiración |
 | Revisar qué assets existen y su salud | Composition Inventory |
 | Una pista sale distinta a lo esperado | Editor.log por etiqueta (`[ChordTrackComposer]`…) + F12 ▸ Composition (resuelto `*`) |
-| Pasar una tanda de pruebas de oído | Página de pruebas + script de sesión + Card Bench (y, cuando exista, la batería de pruebas) |
+| Pasar una tanda de pruebas de oído | Página de pruebas + script de sesión + Card Bench ▸ Test battery (JSON de la tanda, «Copy results») |
 
 ---
 
@@ -169,7 +191,7 @@ sonido (MGP-REPRO-1, verificado por Claudio). El log dice el origen: `[Session] 
 | 5 | Ventanas sin entrada en el inventario §3: Voice Style Importer (solo §24), Tour Editor (`S11_TourEditorWindow`), Audience Vibe Scaler (en Dev_Mode §24), Symbol Metrics Tuner | `SSoT_Editor_Authoring_Tools.md` §3 |
 | 6 | El volcado `DevDumpMidi` (`debugDumpMidi`, carpeta `MidiDumps/`) no tiene sección propia, aunque es la base de la paridad | `SSoT_Dev_Mode.md` §20 (junto a GigDevSettings) |
 | 7 | Composition Smoke sin gobernar (decisión tomada, D-SMOKE-DOC-1=A); LLM Drum harness sin doc | `MGP SSoT_Authoring_Tools.md` §F (solo si se revisa la decisión) |
-| 8 | No se puede automatizar: el Card Bench no tiene menú ni modo por lotes, y no hay script de batchmode para los tests | Planeado: «batería de pruebas» (doc nuevo en §25 cuando exista); `Tests_Authoring_HowTo.md` §5 si se añade `-runTests` |
+| 8 | Automatización parcial: la batería de pruebas del Card Bench carga y renderiza cada prueba, pero no hay batchmode ni script de batchmode para los tests | Documentar la batería en `SSoT_Editor_Authoring_Tools.md` §25; `Tests_Authoring_HowTo.md` §5 si se añade `-runTests` |
 | 9 | El Card Bench solo renderiza la parte A, primer loop, sin mezcla en vivo; F5 (compases por loop) no se aplica fuera de Play | `SSoT_Editor_Authoring_Tools.md` §25 (límites) |
 | 10 | La suite de ALWTTT solo cubre el LLM de cartas: nada del gig, la economía o la composición del lado del juego | Decisión pendiente; `SSoT_Dev_Mode.md` §9 (cobertura) |
 | 11 | El filtro de logs puede ocultar etiquetas que una prueba usa como evidencia | `SSoT_Dev_Mode.md` §19 (aviso) |

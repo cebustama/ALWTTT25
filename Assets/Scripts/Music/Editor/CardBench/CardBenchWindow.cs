@@ -38,7 +38,7 @@ using UnityEngine;
 
 namespace ALWTTT.Music.EditorTools
 {
-    public class CardBenchWindow : EditorWindow
+    public partial class CardBenchWindow : EditorWindow   // + CardBenchBattery.cs (test battery)
     {
         private const string Tag = "<color=#7fd7ff>[CardBench]</color>";
         private const string PrefsKey = "ALWTTT.CardBench.State.v1";
@@ -203,6 +203,7 @@ namespace ALWTTT.Music.EditorTools
         {
             LoadState();
             ResolveAssets();
+            BatteryOnEnable();
         }
 
         private void OnDisable()
@@ -254,9 +255,12 @@ namespace ALWTTT.Music.EditorTools
                 return;
             }
 
+            BatteryKeys();
             _scroll = EditorGUILayout.BeginScrollView(_scroll);
             EditorGUI.BeginChangeCheck();
 
+            DrawBattery();
+            EditorGUILayout.Space(4);
             DrawShared();
             EditorGUILayout.Space(6);
 
@@ -301,10 +305,7 @@ namespace ALWTTT.Music.EditorTools
                 if (GUILayout.Button("Copy A → B")) { _s.b = Clone(_s.a, "B"); _rb = null; }
                 if (GUILayout.Button("Copy B → A")) { _s.a = Clone(_s.b, "A"); _ra = null; }
                 if (GUILayout.Button("Render both"))
-                {
-                    _ra = Render(_s.a, _s.a.seed);
-                    _rb = Render(_s.b, SeedOf(_s.b));
-                }
+                    RenderBoth();
             }
             using (new EditorGUILayout.HorizontalScope())
             {
