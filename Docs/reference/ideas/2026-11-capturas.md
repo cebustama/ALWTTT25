@@ -43,3 +43,9 @@
 - 💡 **Uso posible aquí (criterio de pulido, S11 o después):** que cada jugada del gig se lea como una réplica. La banda juega, el público responde de forma visible, y el siguiente movimiento contesta a esa respuesta.
 - **Nota principal:** [videojuego-colonizacion](../../../../videojuego-colonizacion/historia/2026-11-capturas.md) (entrada «Los objetos que cambian de manos»).
 - **Estado:** semilla.
+
+## 2026-11-28 · Vientos funk y wah (*Marvel vs Capcom 2*)
+- **Tipo y origen:** video de Charles Cornell (https://youtu.be/E1cR1V7PRyU).
+- 💡 **Uso posible aquí (después de la demo):** un instrumento de vientos funk en el soundfont del juego, por ejemplo para la carta Jazz Funk. Los sonidos del juego original son de Capcom, así que la demo no puede usarlos.
+- **Nota principal:** [Music Lab, Tonos](../../../../Music%20Lab/Tonos/funk-wah-y-vientos.md).
+- **Estado:** semilla.
