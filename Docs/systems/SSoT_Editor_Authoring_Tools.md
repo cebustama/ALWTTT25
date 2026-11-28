@@ -52,13 +52,19 @@ It does not duplicate the data representation rules in `SSoT_Card_Authoring_Cont
 | Audience Member Wizard | `AudienceMemberWizard` | ALWTTT → Characters → Audience Member Wizard | Authoring surface for `AudienceCharacterData`: inventory with derived columns, filters, inline editing via `SerializedObject`, ability-list editor, taste block with prose reading, Create (default `Data/Characters/Audience/`, optional duplicate-as-template), Duplicate/Delete, cached usage column, validation badges, Export JSON (AMW-1, 2026-09-05; see §21) |
 | Gig Encounter Wizard | `GigEncounterWizard` | ALWTTT → Encounters → Gig Encounter Wizard | Authoring surface for `GigEncounterSO`: inventory with derived columns (venue, songs, audience size, distinct archetypes, Vibe sum, in-roster, is-demo, error count), filters, full editing via `SerializedObject`, audience-list editor with per-row archetype data and cross-link to §21, prose restatement of the composition, Create/Duplicate/Delete, validation badges, Export JSON (GEW-1, 2026-09-06; see §22) |
 | Character Lineup | `CharacterLineupWindow` | ALWTTT → Art → Character Lineup | Musicians and audience side by side («En fila», scene `Scenes/Tools/Lineup.unity`) or on the gig stage («En el escenario», any band size and encounter, sorted by y); one height per character written to the prefab, «Ajustar UI» per audience row (S7, 2026-11-12; see §23) |
+| Card Bench | `CardBenchWindow` | ALWTTT → Card Bench | Hear a combination of cards without playing a gig: part A, first loop, rendered with the gig's own chain outside Play; two A/B columns with per-card overrides, recipes, ▶ with voice, .wav / .mid export and byte parity against a gig MIDI dump (MGP-BENCH-1; see §26) |
+| Voice Style Importer | `VoiceStyleImporterWindow` | ALWTTT → Voz → Importar estilo (TV1, TM1, JSON) | Turns a voice style from the Taller de melodías into a `VoiceProfileSO` (engine V8) + its `SyllableBankSO`, new or overwriting one with «usado por» and Undo (VOZ-3, 2026-11-16; see §24) |
+| Tour Editor | `S11_TourEditorWindow` | ALWTTT → S11 ▸ Editor de giras | Edits the `LinearMapController` of the open map scene: one row per node (title, gig, next nodes; two or more = a fork), add/remove nodes, graph drawn in the Scene view; `SerializedObject` + Undo, saving the scene is manual (S11 MAPA-2) |
+| Audience Vibe Scaler | `AudienceVibeScaler` | ALWTTT → Balance → Multiplicar vida del público (MaxVibe) | Multiplies `AudienceCharacterData.maxVibe` by a factor and rounds to a multiple, with preview and per-member toggles; **writes the assets** with Undo (MUSICA-1; documented in `SSoT_Dev_Mode.md` §24) |
+| Symbol Metrics Tuner | `SymbolMetricsTuner` | ALWTTT → Game Text → Tune symbol metrics | Writes uniform size, vertical and horizontal placement to every sprite of the game-symbol atlas (CARD-FACE-1; see §20.14) |
 
 **Game-symbol menu items (CARD-FACE-1/2, 2026-09-18/21; see §20.14)** — not windows:
-`ALWTTT ▸ Game Text ▸ Dump sprite names (GameSymbols)`, `ALWTTT ▸ Game Text ▸ Tune symbol metrics`,
-`ALWTTT ▸ Game Text ▸ Check symbol coverage`. **There is no «Slice symbol sheet» menu**: the CARD-FACE-1
+`ALWTTT ▸ Game Text ▸ Dump sprite names (GameSymbols)`, `ALWTTT ▸ Game Text ▸ Check symbol coverage`
+(`ALWTTT ▸ Game Text ▸ Tune symbol metrics` opens the `SymbolMetricsTuner` window listed above). **There is no «Slice symbol sheet» menu**: the CARD-FACE-1
 record named one and it never existed — the sheet is sliced in the Sprite Editor.
 
-All ten are `#if UNITY_EDITOR` gated `EditorWindow` subclasses. None ship in builds. `CompositionInventoryWindow` additionally requires `ALWTTT_DEV` (D-CSV-10=A).
+All of them are editor-only `EditorWindow` subclasses (`#if UNITY_EDITOR` or an `Editor/` folder). None ship in builds.
+Session-test scripts (*ALWTTT ▸ Sesiones ▸ …*, §25) are menu items, not windows, and are not listed here. `CompositionInventoryWindow` additionally requires `ALWTTT_DEV` (D-CSV-10=A).
 
 ---
 
@@ -2374,21 +2380,36 @@ from the legacy slots' bounds), assigns `GigManager.bandStageLayout`, Undo-able.
 - **ALWTTT ▸ Voz ▸ Importar estilo (TV1, TM1, JSON)** (`Assets/Scripts/Music/Voice/Editor/VoiceStyleImporterWindow.cs`):
   paste the code from the Taller de melodías → «Leer» (or «Pegar del portapapeles y leer») → preview → «Aplicar».
   Creates `VoiceProfile_<slug>` (engine V8, gain from TV1) and `Banco_<slug>` (zigués / list / text), or overwrites a
-  chosen profile with «usado por» and Undo. «Oír en el Banco de cartas» opens the bench with that voice. Format,
+  chosen profile with «usado por» and Undo. «Oír en el Banco de cartas» (the importer's UI is still in Spanish) opens the
+  Card Bench with that voice. Format,
   parity and rules: `SSoT_Singer_Voice.md` §5.2. The window wraps the long code and never exceeds its width.
-- **Card Bench (ALWTTT ▸ Banco de cartas, MGP-BENCH-1)** gains the voice: field «Voz (▶ con voz)» (empty = the gig's
-  choice: the melody card's palette, else the profile on `Zig_SingerVoice.prefab`), **«▶ con voz»** (the MIDI without the
+- **Card Bench (ALWTTT ▸ Card Bench, MGP-BENCH-1)** gains the voice: field «Voice (▶ with voice)» (empty = the gig's
+  choice: the melody card's palette, else the profile on `Zig_SingerVoice.prefab`), **«▶ with voice»** (the MIDI without the
   singer's channel + the v8 voice rendered offline with `SingerVoice.RenderV8Offline`, started where Maestro is; sync
-  within an editor frame) and **«.wav»** (the voice alone, 32-bit float). Log `[VOZ-3] Banco ▶ con voz: …`.
-  The bench itself (render of part A with the gig's chain, A/B columns, byte parity with a gig dump) is documented on the
-  MidiGenPlay side (MGP-BENCH-1); this SSoT only records the ALWTTT voice layer.
+  within an editor frame) and **«.wav»** (the voice alone, 32-bit float). Log `[VOZ-3] Bench ▶ with voice: …`.
+  The bench as a whole is documented in §26.
 
 ## 25. Card Bench recipes and the Line Planner row (WH-1a, 2026-11-27)
 
-- **Recipes («📥 Pegar receta», `CardBenchWindow.PasteRecipe`)** are the way an A/B test is set up in the bench: one recipe
-  per column, pasted, then «Renderizar las dos» and «⇄ Alternar A/B». Lines in any order, `#` starts a comment:
-  `clear` (empties the column: cards, lineup, BPM) · `bench seed= bpm= pattern= progression=` · `chords …` · `bass …` ·
-  `melody card= who=`. A `chords` / `bass` line adds TEST_Chords to Sibi / TEST_Bass to Conito when the column has no card of
+- **Recipes («📥 Paste recipe», `CardBenchWindow.PasteRecipe`)** are the way an A/B test is set up in the bench: one recipe
+  per column, pasted, then «Render both» and «⇄ Toggle A/B». Lines in any order, `#` starts a comment, and a line that
+  starts with `key=` continues the previous one (a terminal copy may wrap). Line kinds and keys, as parsed by `PasteRecipe`:
+  - `clear` — empties the column: cards, lineup, BPM.
+  - `bench` — `seed=` (the column's seed; with «B uses A's seed» on, B follows A) · `bpm=` · `pattern=<DrumPatternData>` or `-`
+    (on the rhythm card; `card=` picks it, default TEST_Rhythm on Robot C2) · `progression=<ChordProgressionData>` or `-`
+    (on the chord card).
+  - `melody` — `card=` (default `starter_rise_up`) · `who=` (default Ziggy). No per-render overrides.
+  - `chords` — `card=` (default TEST_Chords) · `who=` (default Sibi) · `expr` · `rate` · `sched` · `phrase` (≥ 2) · `every` (≥ 1) ·
+    `inst` (`_` = space) · `lines=…` (below) · WH-1b harmonic rhythm: `push=off|8|16` · `restrike=on|off` · `breath=off|16|8` ·
+    `pushdens=0..1`.
+  - `bass` — `card=` (default TEST_Bass) · `who=` (default Conito) · `expr` · `sched` · `phrase` · `every` · `inst` · `tone` ·
+    Phrases: `pstyle` · `ptech` · `psnare` · `pdead` · `pseed` · `variant` · WH-1b: `hrfollow=on|off`.
+  - `chords` and `bass`, Accent Follow block: `mode` · `thr` · `max` · `stab` · `boost` · `cut` · `entry` · `close` · `fullChord` ·
+    `fullBoost` · `avoid` · `fill` · `lanes` (only a recipe that carries block keys marks the block as changed).
+  - `card` as a value (`lines=card`, `push=card`, `pushdens=card`, …) returns that setting to the card's own value. A key with a
+    bad value is reported as «⚠ not understood»; an unknown line kind as «⚠ unknown line».
+
+  A `chords` / `bass` line adds TEST_Chords to Sibi / TEST_Bass to Conito when the column has no card of
   that role (`card=` and `who=` override). Everything a recipe sets is a per-render override on a clone of the card's bundle
   (`ApplyBundleOverrides`); the card assets are never written. The 📋 next to each track copies the recipe of what was heard
   (`Recipe()`).
@@ -2404,3 +2425,44 @@ from the legacy slots' bounds), assigns `GigManager.bandStageLayout`, Undo-able.
   `Assets/Scripts/Editor/WH1a_LineasTool.cs`, 7 progressions + Adopt Progression Tonality on TEST Chords). The test sheet
   (one card per test with the A and B recipes, what to listen for, ✓ ~ ✗) follows
   `MidiGenPlay/Documentation~/reference/receta-pruebas-de-oido.md` §«Segunda fase».
+
+## 26. Card Bench (`CardBenchWindow`) — MGP-BENCH-1
+
+**Menu:** `ALWTTT/Card Bench`. **Code:** `Assets/Scripts/Music/Editor/CardBench/CardBenchWindow.cs` + `CardBenchModel.cs`.
+**UI language:** English only (Claudio, 2026-11-28). The few Spanish strings left (e.g. the render note «y líneas on (solo
+este render)») are leftovers, not a second language.
+
+### 26.1 What it does
+
+Hears a combination of cards **without playing a gig**, outside Play, with the gig's own chain: cards → `CardBenchModel`
+(mirror of the composition UI's model mutation) → `SongConfigBuilder.FromModel` → `MidiMusicManager.RenderSinglePart`
+(an offline instance wired from the Core prefabs) → the metronome transform that `PlayRaw` applies
+(`MidiMusicManager.ApplyMetronomeVolumeForPlayback`). The bytes are what the gig plays on **the first loop of part A** with the
+same seed and the same plays.
+
+- **Two columns, A and B.** Each has a seed, a BPM («BPM (0 = seed)»), a lineup and an ordered list of cards with who plays
+  each one. «Render both» renders the two; «⇄ Toggle A/B» switches between them; «B uses A's seed» makes B follow A's seed so
+  only the cards differ. «Clear» / «Clear both» empty one column or both. Shared settings: default palette, Mix (BAL-1 gains
+  baked into the bytes), Glossary (game language; the part name goes into the bytes), Metronome.
+- **Per-card overrides** in collapsible categories, highlighted when they differ from the other column: pattern, progression,
+  Chord Expression, Arpeggio Rate, articulation schedule, instrument, **Figure**, **Lines** (WH-1a, §25), **Harmonic Rhythm**
+  (WH-1b), **Accent Follow** and its block. Every override applies to a clone of the card's bundle for that render only
+  (`ApplyBundleOverrides`); card assets are never written.
+- **Drum solo:** the rhythm tracks play as C2's Finisher solo (shape and variant toolbars).
+- **JSON deck** (DEV-HAND-1 format, `SSoT_Dev_Mode.md` §20.2) to fill a column's cards in one go.
+- **Recipes:** «📥 Paste recipe» per column and 📋 per track (copies the recipe of what was heard, `Recipe()`). Format in §25.
+- **Playback** in the editor with Maestro (`MidiFileEditorPlayer`); **▶ with voice** and **.wav** (Zig's v8 voice, offline, §24);
+  **Export .mid** to `persistentDataPath/CardBench/` as `bench_<A|B>_s<seed>_<hash>.mid`. Per track: hash, note count, a drum
+  lanes table and what the accent follow did. Logs `[CardBench]`, `[MUSICA-1] Bench`, `[VOZ-3] Bench`.
+- **Parity:** «Compare with gig dump…» opens a `.mid` from `persistentDataPath/MidiDumps/` (the gig MIDI dump,
+  `SSoT_Dev_Mode.md` §25) and compares the bytes: IDENTICAL, or DIFFERENT with a per-track diff of timed events (first
+  differing event). Checked IDENTICAL by Claudio at MGP-BENCH-1 (seed 12345).
+- **Test battery:** added 2026-11-28 (see `Docs/reference/Herramientas_de_prueba.md`).
+
+### 26.2 Limits
+
+- Only **part A, first loop**: no later parts, no loop-to-loop evolution and no live mix (only the gains baked into the bytes).
+- No Dev Mode tuning outside Play: **F5 «Compases por loop» is not applied**; the bench stays at the model's 8 measures, which
+  keeps parity with the factory gig (`SSoT_Dev_Mode.md` §24).
+- ▶ with voice is synced approximately (within one editor frame).
+- Apart from recipes there is no menu-driven or batch mode: each render is pressed and listened to.

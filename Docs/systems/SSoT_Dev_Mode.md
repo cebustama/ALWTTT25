@@ -1468,3 +1468,21 @@ https://claude.ai/artifact/VCSqZeSsWnZvCFUHgUoxgv (fuente `reference/tester-wrap
   (`AudienceCharacterData.maxVibe`) con Undo; log `[MUSICA-1] MaxVibe ×F (múltiplos de S): A n→m, …`.
   Aplicado el 2026-11-20 con ×1,5: Reina 75, Tentáculos 60, Big Guy 55, Cool Dude 40, Influencer y Rayas 30,
   Ranas 25, Kid 25, Kid-TestTaster 15 (con los combos se ganaba casi siempre en el primer turno).
+
+## 25. Volcado MIDI del gig (`DevDumpMidi`) — base de la paridad del Card Bench
+
+- **Interruptor:** `MidiGenPlayConfig.debugDumpMidi` (sección «Dev / QA» del config de MidiGenPlay; en ALWTTT,
+  `Assets/Resources/Data/Settings/MGP_Config.asset`, hoy **encendido**). No es un ajuste de `GigDevSettingsSO` ni va bajo
+  `ALWTTT_DEV`: el volcado también ocurre en builds si el config lo tiene encendido.
+- **Qué vuelca:** `MidiMusicManager.PlayBytes` llama a `DevDumpMidi(key, data, label)` justo antes de dar los bytes al
+  reproductor, así que el archivo es **exactamente lo que suena** (ya con la transformación del metrónomo de `PlayRaw`).
+  Un archivo por reproducción: cada loop, la cola de la canción y los `PlayRaw` del jam.
+- **Dónde:** `Application.persistentDataPath/MidiDumps/` (con Company Name «ALWTTT Team» desde S9c, la ruta nueva).
+- **Nombre:** `yyyyMMdd_HHmmss_<label>_<key>.mid`, con `label` y `key` saneados (todo lo que no sea letra, dígito, `_` o `-`
+  pasa a `_`). `label` es el título entre comillas de la canción (`SongTail #n` en la cola); `key` es la clave de la parte (`jam-raw::<guid>` en los jams).
+- **Log:** `DevDumpMidi -> <ruta>` solo con `logDebug && logVerbose` del manager (verbose, §19); los fallos salen siempre
+  como warning `DevDumpMidi failed: …`.
+- **Paridad del Card Bench** (`SSoT_Editor_Authoring_Tools.md` §26): «Compare with gig dump…» abre un `.mid` de esta
+  carpeta y lo compara **byte a byte** con el render del Banco (parte A, primer loop, misma semilla y mismas jugadas). Para que
+  coincida hay que elegir el volcado del **primer loop de la parte A** de ese gig. Resultado IDENTICAL, o DIFFERENT con el
+  primer evento distinto por pista.

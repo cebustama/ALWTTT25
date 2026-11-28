@@ -14,6 +14,26 @@ doc updates). Cosmetic / grammar / formatting-only edits are not logged here.
 
 ---
 
+## 2026-11-28 — Card Bench en el SSoT de herramientas, ventanas que faltaban y volcado MIDI del gig (huecos del mapa de herramientas de prueba)
+
+**Qué cambió (documental; sin cambios de código).** Cierra los huecos 1–6 y 9 de `reference/Herramientas_de_prueba.md` §7,
+comprobados contra el código.
+- **`systems/SSoT_Editor_Authoring_Tools.md` §3:** filas nuevas para Card Bench (`CardBenchWindow`, `ALWTTT/Card Bench`),
+  Voice Style Importer (`VoiceStyleImporterWindow`), Tour Editor (`S11_TourEditorWindow`), Audience Vibe Scaler
+  (`AudienceVibeScaler`) y Symbol Metrics Tuner (`SymbolMetricsTuner`, que es una ventana y no un simple menú).
+- **§26 nuevo, Card Bench:** qué hace (cadena del gig fuera de Play, columnas A/B, semilla y BPM, ajustes por carta en
+  categorías plegables, solo de batería, mazo JSON, reproducción, ▶ with voice, .wav, .mid, paridad con el volcado del gig),
+  sus límites (solo parte A y primer loop, sin mezcla en vivo, F5 «Compases por loop» no se aplica fuera de Play) y que la UI
+  es solo en inglés (Claudio, 2026-11-28). La batería de pruebas (2026-11-28) solo se menciona.
+- **§24–25:** nombres de la UI al inglés actual («📥 Paste recipe», «Render both», «⇄ Toggle A/B», «B uses A's seed»,
+  «▶ with voice», menú `ALWTTT/Card Bench`) y lista completa de claves de receta según `PasteRecipe`, con las de WH-1b
+  (`push`, `restrike`, `breath`, `pushdens`, `hrfollow`) y `bench seed=`.
+- **`systems/SSoT_Dev_Mode.md` §25 nuevo:** el volcado `DevDumpMidi` (`MidiGenPlayConfig.debugDumpMidi`,
+  `persistentDataPath/MidiDumps/`, nombre de archivo, qué bytes vuelca) y contra qué compara la paridad del Banco.
+- **`CURRENT_STATE.md`:** el Card Bench en la línea de herramientas de autoría.
+
+---
+
 ## 2026-11-27 — WH-1a en el Banco de cartas: fila Line Planner, receta `lines=` y material de prueba por script
 
 **Qué cambió (editor, operacional).**
