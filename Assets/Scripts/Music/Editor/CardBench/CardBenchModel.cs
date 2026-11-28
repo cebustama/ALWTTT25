@@ -55,7 +55,7 @@ namespace ALWTTT.Music.EditorTools
 
                 if (!def.IsComposition || def.CompositionPayload == null)
                 {
-                    notes.Add($"«{name}»: no es de composición; en el banco no suena (se ignora).");
+                    notes.Add($"«{name}»: not a composition card; silent in the bench (ignored).");
                     continue;
                 }
                 ApplyCardDefinitionToPart(model, def, play.target, 0, notes);
@@ -100,23 +100,23 @@ namespace ALWTTT.Music.EditorTools
 
             if (comp.RequiresMusicianTarget && target == null)
             {
-                notes.Add($"«{name}»: pide un músico y no hay ninguno (el gig la rechaza).");
+                notes.Add($"«{name}»: needs a musician and there is none (the gig rejects it).");
                 return false;
             }
 
             if (comp.PrimaryKind == CardPrimaryKind.Track)
             {
                 var desc = comp.TrackAction;
-                if (desc == null) { notes.Add($"«{name}»: carta de pista sin TrackAction."); return false; }
-                if (target == null) { notes.Add($"«{name}»: carta de pista sin músico."); return false; }
+                if (desc == null) { notes.Add($"«{name}»: track card without TrackAction."); return false; }
+                if (target == null) { notes.Add($"«{name}»: track card without a musician."); return false; }
 
                 // [R6 / D-R6-4=A] mirror of TryGetHarmonyDenial
                 if (desc.role == TrackRole.Harmony
                     && !part.tracks.Any(t => t.musicianId == target.CharacterId
                                           && t.role == TrackRole.Melody))
                 {
-                    notes.Add($"«{name}»: Harmony sin melodía propia de {target.CharacterName} " +
-                              "en la parte (el gig la rechaza).");
+                    notes.Add($"«{name}»: Harmony without {target.CharacterName}'s own melody " +
+                              "in the part (the gig rejects it).");
                     return false;
                 }
 
@@ -125,16 +125,16 @@ namespace ALWTTT.Music.EditorTools
             else if (comp.PrimaryKind == CardPrimaryKind.Part)
             {
                 var pa = comp.PartAction;
-                if (pa == null) { notes.Add($"«{name}»: carta de parte sin PartAction."); return false; }
+                if (pa == null) { notes.Add($"«{name}»: part card without PartAction."); return false; }
                 if (pa.action == PartActionKind.MarkFinal)
                     part.isFinal = true;
                 else
-                    notes.Add($"«{name}»: {pa.action} crea o marca otra parte; el banco " +
-                              "solo renderiza la parte A (no cambia lo que suena aquí).");
+                    notes.Add($"«{name}»: {pa.action} creates or marks another part; the bench " +
+                              "only renders part A (no change to what plays here).");
             }
             else
             {
-                notes.Add($"«{name}»: PrimaryKind {comp.PrimaryKind} sin soporte.");
+                notes.Add($"«{name}»: PrimaryKind {comp.PrimaryKind} not supported.");
                 return false;
             }
 
@@ -168,8 +168,8 @@ namespace ALWTTT.Music.EditorTools
 
             if (styleBundle == null)
             {
-                notes.Add($"«{sourceCard.DisplayName}»: sin bundle y sin pista {role} de " +
-                          $"{target.CharacterName} que modificar; solo aplica sus efectos.");
+                notes.Add($"«{sourceCard.DisplayName}»: no bundle and no {role} track of " +
+                          $"{target.CharacterName} to modify; only its effects apply.");
                 return;
             }
 
@@ -194,8 +194,8 @@ namespace ALWTTT.Music.EditorTools
             int idx = fx.timing == ApplyTiming.OnNextPartStart ? partIndex + 1 : partIndex;
             var part = EnsurePartAt(model, idx);
             if (idx != partIndex)
-                notes.Add($"«{cardName}»: {fx.GetType().Name} actúa en la parte siguiente; " +
-                          "no cambia la parte A.");
+                notes.Add($"«{cardName}»: {fx.GetType().Name} acts on the next part; " +
+                          "part A doesn't change.");
 
             switch (fx)
             {
@@ -285,8 +285,8 @@ namespace ALWTTT.Music.EditorTools
             }
 
             void WarnUnseeded() => notes.Add(
-                $"«{cardName}»: {fx.GetType().Name} elige al azar sin semilla (también en el gig): " +
-                "cada render puede sonar distinto.");
+                $"«{cardName}»: {fx.GetType().Name} picks at random without a seed (in the gig too): " +
+                "each render may sound different.");
         }
 
         // ── Mirror of SongCompositionUI.ApplyInstrumentEffect ───────────────
@@ -296,8 +296,8 @@ namespace ALWTTT.Music.EditorTools
         {
             if (fx.scope != EffectScope.TrackOnly || target == null)
             {
-                notes.Add($"«{cardName}»: InstrumentEffect fuera de TrackOnly no está " +
-                          "implementado (tampoco en el gig).");
+                notes.Add($"«{cardName}»: InstrumentEffect outside TrackOnly is not " +
+                          "implemented (nor in the gig).");
                 return;
             }
 
@@ -308,8 +308,8 @@ namespace ALWTTT.Music.EditorTools
                 && (percussionMode ? t.role == TrackRole.Rhythm : t.role != TrackRole.Rhythm)).ToList();
             if (matching.Count == 0)
             {
-                notes.Add($"«{cardName}»: el cambio de instrumento no encuentra pista de " +
-                          $"{target.CharacterName} en la parte.");
+                notes.Add($"«{cardName}»: the instrument change finds no track of " +
+                          $"{target.CharacterName} in the part.");
                 return;
             }
 
@@ -319,8 +319,8 @@ namespace ALWTTT.Music.EditorTools
                 var pool = fx.melodicInstrumentPool?.Where(i => i != null).Distinct().ToList();
                 if (pool == null || pool.Count == 0) return;
                 randomListPick = pool[UnityEngine.Random.Range(0, pool.Count)];
-                notes.Add($"«{cardName}»: instrumento al azar de una lista, sin semilla " +
-                          "(también en el gig).");
+                notes.Add($"«{cardName}»: random instrument from a list, without a seed " +
+                          "(in the gig too).");
             }
 
             foreach (var track in matching)

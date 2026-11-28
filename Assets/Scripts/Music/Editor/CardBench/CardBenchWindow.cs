@@ -105,7 +105,7 @@ namespace ALWTTT.Music.EditorTools
         private static readonly string[] PushTokens = { "off", "8", "16" };
         private static readonly string[] BreathTokens = { "off", "16", "8" };
         private static readonly string[] OnOff = { "off", "on" };
-        private static readonly string[] LineNames = { "(la carta)", "off", "on", "top", "double", "seconds", "root", "low" };
+        private static readonly string[] LineNames = { "(card)", "off", "on", "top", "double", "seconds", "root", "low" };
 
         [Serializable]
         private class Column
@@ -131,6 +131,8 @@ namespace ALWTTT.Music.EditorTools
             public string configGuid, paletteGuid, mixGuid, glossaryGuid;
             public bool followSeed = true;            // B uses A's seed
             public bool showDrumLanes = true;         // [Claudio 2026-11-20] tabla de batería plegable
+            // [Claudio 2026-11-28] open card-row categories («Backing/hr» …), shared by A and B.
+            public List<string> openGroups = new();
         }
 
         private State _s;
@@ -188,14 +190,14 @@ namespace ALWTTT.Music.EditorTools
         public static void OpenWithVoice(ALWTTT.Music.Voice.VoiceProfileSO profile)
         {
             _voiceOverride = profile;
-            var w = GetWindow<CardBenchWindow>("Banco de cartas");
+            var w = GetWindow<CardBenchWindow>("Card Bench");
             if (w._ra != null) { w._ra.voiceClip = null; w._ra.voiceSamples = null; }
             if (w._rb != null) { w._rb.voiceClip = null; w._rb.voiceSamples = null; }
             w.Repaint();
         }
 
-        [MenuItem("ALWTTT/Banco de cartas")]
-        public static void Open() => GetWindow<CardBenchWindow>("Banco de cartas");
+        [MenuItem("ALWTTT/Card Bench")]
+        public static void Open() => GetWindow<CardBenchWindow>("Card Bench");
 
         private void OnEnable()
         {
@@ -247,7 +249,7 @@ namespace ALWTTT.Music.EditorTools
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
             {
-                EditorGUILayout.HelpBox("El banco funciona fuera de Play. Sal de Play para usarlo.",
+                EditorGUILayout.HelpBox("The bench works outside Play mode. Exit Play to use it.",
                     MessageType.Info);
                 return;
             }
@@ -272,33 +274,33 @@ namespace ALWTTT.Music.EditorTools
 
         private void DrawShared()
         {
-            EditorGUILayout.LabelField("Banco de cartas", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField("Card Bench", EditorStyles.boldLabel);
             EditorGUILayout.HelpBox(
-                "Renderiza la parte A con la cadena del gig (modelo → SongConfigBuilder → " +
-                "RenderSinglePart) sin entrar en Play. Mismas cartas, mismo orden, mismos " +
-                "músicos y misma semilla = los bytes del primer loop del gig.", MessageType.None);
+                "Renders part A through the gig's own chain (model → SongConfigBuilder → " +
+                "RenderSinglePart) without entering Play. Same cards, same order, same " +
+                "musicians and same seed = the bytes of the gig's first loop.", MessageType.None);
 
             _config = (MidiGenPlayConfig)EditorGUILayout.ObjectField("MGP Config", _config, typeof(MidiGenPlayConfig), false);
             _palette = (ChordProgressionPaletteSO)EditorGUILayout.ObjectField(
-                new GUIContent("Paleta por defecto", "La de MidiMusicManager: armonía de las partes sin Backing."),
+                new GUIContent("Default palette", "MidiMusicManager's: harmony for parts without Backing."),
                 _palette, typeof(ChordProgressionPaletteSO), false);
             _mix = (MixGainProfileSO)EditorGUILayout.ObjectField(
-                new GUIContent("Mezcla (BAL-1)", "La de GigManager: ganancias que van en los bytes."),
+                new GUIContent("Mix (BAL-1)", "GigManager's: gains baked into the bytes."),
                 _mix, typeof(MixGainProfileSO), false);
             _glossary = (ConceptGlossarySO)EditorGUILayout.ObjectField(
-                new GUIContent("Glosario", "Idioma del juego: el nombre de la parte va en los bytes."),
+                new GUIContent("Glossary", "Game language: the part name goes into the bytes."),
                 _glossary, typeof(ConceptGlossarySO), false);
-            _s.metronome = EditorGUILayout.Toggle("Metrónomo", _s.metronome);
+            _s.metronome = EditorGUILayout.Toggle("Metronome", _s.metronome);
             _s.followSeed = EditorGUILayout.Toggle(
-                new GUIContent("B usa la semilla de A", "Para comparar solo las cartas."), _s.followSeed);
+                new GUIContent("B uses A's seed", "To compare only the cards."), _s.followSeed);
 
             using (new EditorGUILayout.HorizontalScope())
             {
-                if (GUILayout.Button("Valores del juego"))
+                if (GUILayout.Button("Game values"))
                     ResolveAssets(fromPrefabs: true);
-                if (GUILayout.Button("Copiar A → B")) { _s.b = Clone(_s.a, "B"); _rb = null; }
-                if (GUILayout.Button("Copiar B → A")) { _s.a = Clone(_s.b, "A"); _ra = null; }
-                if (GUILayout.Button("Renderizar las dos"))
+                if (GUILayout.Button("Copy A → B")) { _s.b = Clone(_s.a, "B"); _rb = null; }
+                if (GUILayout.Button("Copy B → A")) { _s.a = Clone(_s.b, "A"); _ra = null; }
+                if (GUILayout.Button("Render both"))
                 {
                     _ra = Render(_s.a, _s.a.seed);
                     _rb = Render(_s.b, SeedOf(_s.b));
@@ -307,13 +309,13 @@ namespace ALWTTT.Music.EditorTools
             using (new EditorGUILayout.HorizontalScope())
             {
                 GUI.enabled = _ra?.bytes != null && _rb?.bytes != null;
-                if (GUILayout.Button(new GUIContent("⇄ Alternar A/B",
-                        "Cambia a la otra columna en el mismo punto de la canción.")))
+                if (GUILayout.Button(new GUIContent("⇄ Toggle A/B",
+                        "Switches to the other column at the same point in the song.")))
                     Toggle();
                 GUI.enabled = true;
-                if (GUILayout.Button("■ Parar")) StopPlayback();
-                if (GUILayout.Button(new GUIContent("Limpiar las dos", "Cartas, mazo, solo y resultado de A y B; " +
-                        "semillas y formaciones se quedan.")))
+                if (GUILayout.Button("■ Stop")) StopPlayback();
+                if (GUILayout.Button(new GUIContent("Clear both", "Cards, deck, solo and result of A and B; " +
+                        "seeds and lineups stay.")))
                 {
                     StopPlayback();
                     ClearColumn(_s.a); ClearColumn(_s.b);
@@ -325,7 +327,7 @@ namespace ALWTTT.Music.EditorTools
             // [VOZ-3] Voice for «▶ con voz»
             var prevVoice = _voiceOverride;
             _voiceOverride = (ALWTTT.Music.Voice.VoiceProfileSO)EditorGUILayout.ObjectField(
-                new GUIContent("Voz (▶ con voz)", "Vacío = la del gig: la paleta de la carta de melodía, si tiene; si no, el perfil de Zig en el prefab."),
+                new GUIContent("Voice (▶ with voice)", "Empty = the gig's: the melody card's palette if it has one, else Zig's profile on the prefab."),
                 _voiceOverride, typeof(ALWTTT.Music.Voice.VoiceProfileSO), false);
             if (_voiceOverride != prevVoice)
             {
@@ -337,8 +339,8 @@ namespace ALWTTT.Music.EditorTools
             {
                 bool same = _ra.hash == _rb.hash;
                 EditorGUILayout.HelpBox(same
-                        ? "A y B dan exactamente los mismos bytes."
-                        : "A y B suenan distinto. En las columnas, en amarillo, lo que cambia.",
+                        ? "A and B give exactly the same bytes."
+                        : "A and B sound different. What changes is in yellow in the columns.",
                     same ? MessageType.Info : MessageType.None);
             }
         }
@@ -349,10 +351,10 @@ namespace ALWTTT.Music.EditorTools
         {
             using (new EditorGUILayout.HorizontalScope())
             {
-                EditorGUILayout.LabelField($"Columna {id}", EditorStyles.boldLabel);
+                EditorGUILayout.LabelField($"Column {id}", EditorStyles.boldLabel);
                 // [BATERIA-SOLO-1, pedido de Claudio] Limpiar: cartas, mazo, solo y resultado.
-                if (GUILayout.Button(new GUIContent("Limpiar", "Quita las cartas, el mazo JSON, el solo de batería " +
-                        "y el resultado. La semilla y la formación se quedan."), GUILayout.Width(70)))
+                if (GUILayout.Button(new GUIContent("Clear", "Removes the cards, the JSON deck, the drum solo " +
+                        "and the result. Seed and lineup stay."), GUILayout.Width(70)))
                 {
                     if (_playing == id) StopPlayback();
                     ClearColumn(c);
@@ -362,28 +364,28 @@ namespace ALWTTT.Music.EditorTools
             }
 
             using (new EditorGUI.DisabledScope(c == _s.b && _s.followSeed))
-                c.seed = EditorGUILayout.IntField("Semilla", SeedOf(c));
+                c.seed = EditorGUILayout.IntField("Seed", SeedOf(c));
             // [Claudio, 2026-11-17] BPM forzado (RenderSinglePart bpmOverride). 0 = el del gig.
-            c.bpm = Mathf.Clamp(EditorGUILayout.IntField(new GUIContent("BPM (0 = semilla)",
-                "0: el tempo que sortea la semilla, como en el gig. Otro valor lo fuerza " +
-                "(entonces los bytes ya no coinciden con el volcado del gig)."), c.bpm), 0, 300);
+            c.bpm = Mathf.Clamp(EditorGUILayout.IntField(new GUIContent("BPM (0 = seed)",
+                "0: the tempo the seed draws, as in the gig. Any other value forces it " +
+                "(then the bytes no longer match the gig dump)."), c.bpm), 0, 300);
 
             // [BATERIA-SOLO-1] ▶ Solo: the rhythm tracks play as a drum solo.
             c.drumSolo = EditorGUILayout.ToggleLeft(
-                new GUIContent("Solo de batería", "Las pistas de ritmo suenan como el solo del Finisher de C2 " +
-                    "(fills encadenados y cadencia). La banda no se agacha aquí: eso lo hace el gig."), c.drumSolo);
+                new GUIContent("Drum solo", "The rhythm tracks play as C2's Finisher solo " +
+                    "(chained fills and cadence). The band doesn't duck here: the gig does that."), c.drumSolo);
             if (c.drumSolo)
             {
-                c.drumSoloShape = GUILayout.Toolbar(c.drumSoloShape + 1, new[] { "Semilla", "Groove + fills", "Encadenados", "Trading" }) - 1;
+                c.drumSoloShape = GUILayout.Toolbar(c.drumSoloShape + 1, new[] { "Seed", "Groove + fills", "Chained", "Trading" }) - 1;
                 c.drumSoloVariant = GUILayout.Toolbar(c.drumSoloVariant + 1,
-                    new[] { "Semilla", "Toms 3", "Cascada", "Rudim.", "Rituales", "Máquina" }) - 1;
+                    new[] { "Seed", "Toms 3", "Cascade", "Rudim.", "Ritual", "Machine" }) - 1;
                 c.drumSoloHalfTimeAboveBpm = Mathf.Clamp(EditorGUILayout.IntField(new GUIContent(
-                    "Medio tiempo sobre (BPM)", "Por encima de este tempo el solo toca a media resolución " +
-                    "(semicorcheas → corcheas, seisillos → tresillos). 0 = nunca."), c.drumSoloHalfTimeAboveBpm), 0, 300);
+                    "Half time above (BPM)", "Above this tempo the solo plays at half resolution " +
+                    "(16ths → 8ths, sextuplets → triplets). 0 = never."), c.drumSoloHalfTimeAboveBpm), 0, 300);
             }
 
             // Lineup
-            EditorGUILayout.LabelField("Formación", EditorStyles.miniBoldLabel);
+            EditorGUILayout.LabelField("Lineup", EditorStyles.miniBoldLabel);
             using (new EditorGUILayout.HorizontalScope())
             {
                 foreach (var m in _musicians)
@@ -399,7 +401,7 @@ namespace ALWTTT.Music.EditorTools
             }
 
             // Cards
-            EditorGUILayout.LabelField("Cartas, en el orden en que se juegan", EditorStyles.miniBoldLabel);
+            EditorGUILayout.LabelField("Cards, in play order", EditorStyles.miniBoldLabel);
             var lineup = _musicians.Where(m => c.lineup.Contains(m.CharacterId)).ToList();
             var options = new[] { "(auto)" }.Concat(lineup.Select(m => m.CharacterName)).ToArray();
             for (int i = 0; i < c.slots.Count; i++)
@@ -420,7 +422,7 @@ namespace ALWTTT.Music.EditorTools
                         var pool = PoolFor(who);
                         var list = card != null && !pool.Contains(card)
                             ? new List<CardDefinition>(pool) { card } : pool;
-                        var labels = new[] { "(elige carta)" }
+                        var labels = new[] { "(pick a card)" }
                             .Concat(list.Select(cd => CardMenuPath(cd, !pool.Contains(cd)))).ToArray();
                         int ci = card == null ? 0 : list.IndexOf(card) + 1;
                         int nci = EditorGUILayout.Popup(ci, labels);
@@ -441,32 +443,32 @@ namespace ALWTTT.Music.EditorTools
                     { c.slots.RemoveAt(i); GUIUtility.ExitGUI(); }
                 }
                 DrawPatternRow(c, slot);
-                DrawFollowerRows(slot);   // [MGP-COMP-ACCENT-2]
+                DrawFollowerRows(c, i, slot);   // [MGP-COMP-ACCENT-2]
             }
             using (new EditorGUILayout.HorizontalScope())
             {
-                if (GUILayout.Button("+ Carta")) c.slots.Add(new Slot());
-                if (GUILayout.Button(new GUIContent("🎲 Cartas al azar",
-                        "Una carta de composición al azar por músico de la formación, sin repetir rol.")))
+                if (GUILayout.Button("+ Card")) c.slots.Add(new Slot());
+                if (GUILayout.Button(new GUIContent("🎲 Random cards",
+                        "One random composition card per lineup musician, no role repeated.")))
                     RandomizeCards(c, lineup);
                 using (new EditorGUI.DisabledScope(c == _s.b && _s.followSeed))
-                    if (GUILayout.Button(new GUIContent("🎲 Semilla", "Semilla nueva al azar."), GUILayout.Width(80)))
+                    if (GUILayout.Button(new GUIContent("🎲 Seed", "New random seed."), GUILayout.Width(80)))
                         c.seed = UnityEngine.Random.Range(1, 1_000_000);
             }
 
             // Fixed deck JSON (DEV-HAND-1 format)
-            EditorGUILayout.LabelField("Mazo JSON (formato DEV-HAND-1)", EditorStyles.miniBoldLabel);
+            EditorGUILayout.LabelField("JSON deck (DEV-HAND-1 format)", EditorStyles.miniBoldLabel);
             c.deckJson = EditorGUILayout.TextArea(c.deckJson ?? "", GUILayout.MinHeight(34));
             using (new EditorGUILayout.HorizontalScope())
             {
-                if (GUILayout.Button("Cargar mazo")) LoadDeck(c);
-                if (GUILayout.Button("Mazo de GigDevSettings")) LoadDeckFromDevSettings(c);
+                if (GUILayout.Button("Load deck")) LoadDeck(c);
+                if (GUILayout.Button("GigDevSettings deck")) LoadDeckFromDevSettings(c);
             }
             // [Claudio 2026-11-20] Receta de prueba desde el portapapeles (líneas bench / chords / bass).
-            if (GUILayout.Button(new GUIContent("📥 Pegar receta",
-                    "Aplica a esta columna la receta del portapapeles: BPM, patrón y progresión forzados, " +
-                    "y Accent Follow / Chord Expression / Arpeggio Rate / horario (sched, phrase, every) de las cartas de acordes y bajo " +
-                    "(solo para el render; las cartas no se tocan).")))
+            if (GUILayout.Button(new GUIContent("📥 Paste recipe",
+                    "Applies the clipboard recipe to this column: forced BPM, pattern and progression, " +
+                    "and the chord and bass cards' overrides (Accent Follow, Chord Expression, Arpeggio Rate, schedule, lines, harmonic rhythm…) " +
+                    "(this render only; the cards are not touched).")))
                 PasteRecipe(c, GUIUtility.systemCopyBuffer);
             if (_pasteMsgs.TryGetValue(c.label, out var pm))
                 EditorGUILayout.HelpBox(pm, pm.Contains("⚠") ? MessageType.Warning : MessageType.Info);
@@ -474,21 +476,21 @@ namespace ALWTTT.Music.EditorTools
             EditorGUILayout.Space(4);
             using (new EditorGUILayout.HorizontalScope())
             {
-                if (GUILayout.Button("Renderizar", GUILayout.Height(24)))
+                if (GUILayout.Button("Render", GUILayout.Height(24)))
                     r = Render(c, SeedOf(c));
                 GUI.enabled = r?.bytes != null;
                 if (GUILayout.Button("▶", GUILayout.Width(36), GUILayout.Height(24)))
                 { _withVoice = false; Play(id, 0); }
-                if (GUILayout.Button(new GUIContent("▶ con voz", "Zig canta la melodía con el cantante v8 (render offline)."), GUILayout.Width(80), GUILayout.Height(24)))
+                if (GUILayout.Button(new GUIContent("▶ with voice", "Zig sings the melody with the v8 singer (offline render)."), GUILayout.Width(80), GUILayout.Height(24)))
                 { _withVoice = true; Play(id, 0); }
-                if (GUILayout.Button(new GUIContent(".wav", "Solo la voz, renderizada offline."), GUILayout.Width(44), GUILayout.Height(24)))
+                if (GUILayout.Button(new GUIContent(".wav", "The voice alone, rendered offline."), GUILayout.Width(44), GUILayout.Height(24)))
                     ExportVoiceWav(r, id);
-                if (GUILayout.Button("Exportar .mid", GUILayout.Height(24)))
+                if (GUILayout.Button("Export .mid", GUILayout.Height(24)))
                     Export(r, id, SeedOf(c));
                 GUI.enabled = true;
             }
             GUI.enabled = r?.bytes != null;
-            if (GUILayout.Button("Comparar con volcado del gig…")) CompareWithDump(r);
+            if (GUILayout.Button("Compare with gig dump…")) CompareWithDump(r);
             GUI.enabled = true;
 
             DrawResult(r, other);
@@ -505,10 +507,10 @@ namespace ALWTTT.Music.EditorTools
 
             EditorGUILayout.LabelField($"{r.bpm} BPM · {r.ts} · {r.seconds:0.0} s",
                 St(cmp && (other.bpm != r.bpm || other.ts != r.ts)));
-            EditorGUILayout.LabelField($"Tonalidad: {r.key}", St(cmp && other.key != r.key));
-            EditorGUILayout.LabelField($"Armonía: {(r.harmony == "None" ? "ninguna (nadie toca acordes ni bajo)" : r.harmony)}", St(cmp && other.harmony != r.harmony));
-            EditorGUILayout.LabelField($"Huella: {r.hash}", EditorStyles.miniLabel);
-            if (r.voiceInfo != null) EditorGUILayout.LabelField($"Voz: {r.voiceInfo}", EditorStyles.wordWrappedMiniLabel);
+            EditorGUILayout.LabelField($"Key: {r.key}", St(cmp && other.key != r.key));
+            EditorGUILayout.LabelField($"Harmony: {(r.harmony == "None" ? "none (nobody plays chords or bass)" : r.harmony)}", St(cmp && other.harmony != r.harmony));
+            EditorGUILayout.LabelField($"Hash: {r.hash}", EditorStyles.miniLabel);
+            if (r.voiceInfo != null) EditorGUILayout.LabelField($"Voice: {r.voiceInfo}", EditorStyles.wordWrappedMiniLabel);
 
             foreach (var t in r.tracks)
             {
@@ -527,17 +529,17 @@ namespace ALWTTT.Music.EditorTools
                         EditorGUILayout.LabelField($"    ↳ {t.listen}",
                             differs ? warn : EditorStyles.wordWrappedMiniLabel);
                         if (!string.IsNullOrEmpty(t.recipe) &&
-                            GUILayout.Button(new GUIContent("📋", "Copia la receta de escucha:\n" + t.recipe),
+                            GUILayout.Button(new GUIContent("📋", "Copies the accent-follow recipe:\n" + t.recipe),
                                 GUILayout.Width(26)))
                         {
                             GUIUtility.systemCopyBuffer = t.recipe;
-                            Debug.Log($"{Tag} receta copiada: {t.recipe}");
+                            Debug.Log($"{Tag} recipe copied: {t.recipe}");
                         }
                     }
                 // [Claudio, 2026-11-17] Each drum of the rhythm stem: hits and velocity.
                 if (t.role == nameof(TrackRole.Rhythm) && r.drumLanes.TryGetValue(t.mus, out var lanes) &&
                     (_s.showDrumLanes = EditorGUILayout.Foldout(_s.showDrumLanes,
-                        $"tabla de batería ({lanes.Count} líneas)", true)))
+                        $"drum table ({lanes.Count} lines)", true)))
                     foreach (var l in lanes)
                         EditorGUILayout.LabelField("        " + l, _mono ??= new GUIStyle(EditorStyles.miniLabel) { font = Font.CreateDynamicFontFromOSFont("Consolas", 10) });
             }
@@ -555,7 +557,7 @@ namespace ALWTTT.Music.EditorTools
             var res = new Result();
             if (_config == null) ResolveAssets();
             var plays = ResolvePlays(c, res.notes);
-            if (plays.Count == 0) { res.error = "No hay cartas que jugar."; return res; }
+            if (plays.Count == 0) { res.error = "No cards to play."; return res; }
 
             var prevGlossary = GameText.Glossary;
             bool prevLog = SongConfigBuilder.LogEnabled;
@@ -569,7 +571,7 @@ namespace ALWTTT.Music.EditorTools
                 var model = CardBenchModel.Build(plays, res.notes);
                 var part0 = model.parts[0];
                 if (part0.tracks.Count == 0)
-                { res.error = "La parte A queda sin pistas: nada que sonar."; return res; }
+                { res.error = "Part A has no tracks: nothing to play."; return res; }
                 ApplyBundleOverrides(c, plays, part0, clones, res.info);   // [MGP-COMP-ACCENT-2]
 
                 var instruments = new InstrumentRepositoryResources(_config);
@@ -591,7 +593,7 @@ namespace ALWTTT.Music.EditorTools
                     log: null,
                     rng: new System.Random(seed),
                     songSeed: seed);
-                if (cfg == null) { res.error = "SongConfigBuilder no devolvió configuración."; return res; }
+                if (cfg == null) { res.error = "SongConfigBuilder returned no config."; return res; }
 
                 go = new GameObject("CardBench_OfflineRender") { hideFlags = HideFlags.HideAndDontSave };
                 var mm = go.AddComponent<MidiMusicManager>();
@@ -610,7 +612,7 @@ namespace ALWTTT.Music.EditorTools
                                 variant = c.drumSoloVariant,
                                 halfTimeAboveBpm = c.drumSoloHalfTimeAboveBpm,
                             };
-                            res.info.Add($"Solo de batería (pista de ritmo): {t.Parameters.DrumSolo}");
+                            res.info.Add($"Drum solo (rhythm track): {t.Parameters.DrumSolo}");
                         }
 
                 var forcedPatterns = ForcedPatterns(c, plays, res.info); // [PATRON-BPM-1]
@@ -618,7 +620,7 @@ namespace ALWTTT.Music.EditorTools
                     bpmOverride: c.bpm > 0 ? c.bpm : (int?)null, seedOverride: seed,
                     patternOverrides: forcedPatterns.Count > 0 ? forcedPatterns : null);
                 if (merged == null || merged.Length == 0)
-                { res.error = "El render falló: mira la consola."; return res; }
+                { res.error = "Render failed: see the console."; return res; }
 
                 res.bytes = MidiMusicManager.ApplyMetronomeVolumeForPlayback(merged, _s.metronome);
                 res.seconds = seconds;
@@ -647,7 +649,7 @@ namespace ALWTTT.Music.EditorTools
                     string cardName = entry?.sourceCardDefinition != null ? entry.sourceCardDefinition.DisplayName : "—";
                     res.tracks.Add((Mus(t.MusicianId)?.CharacterName ?? t.MusicianId, t.Role.ToString(),
                         cardName,
-                        t.Parameters?.Style != null ? t.Parameters.Style.name : "sin bundle", inst,
+                        t.Parameters?.Style != null ? t.Parameters.Style.name : "no bundle", inst,
                         Why(t.Role, choice),
                         ListenLine(choice?.accentFollow),
                         Recipe(choice?.accentFollow, t.Role, t.Parameters?.Style, cardName, seed, c.bpm)));
@@ -656,13 +658,13 @@ namespace ALWTTT.Music.EditorTools
                     {
                         var who = Mus(t.MusicianId)?.CharacterName ?? t.MusicianId;
                         if (choice.tempoFilter.status == TempoFilterStatus.FellBack)
-                            res.notes.Add($"{who}: ningún patrón de la paleta «{choice.paletteName}» " +
-                                          $"encaja a {choice.tempoFilter.partBpm} BPM; se sorteó entre todos " +
+                            res.notes.Add($"{who}: no pattern in palette «{choice.paletteName}» " +
+                                          $"fits {choice.tempoFilter.partBpm} BPM; drew from all of them " +
                                           $"({choice.sourceAssetName}, {BpmRange(choice.patternBpmMin, choice.patternBpmMax)}).");
                         else if (choice.patternOutOfRange)
-                            res.notes.Add($"{who}: {choice.sourceAssetName} está fuera de su tempo cómodo " +
-                                          $"({BpmRange(choice.patternBpmMin, choice.patternBpmMax)}) a {res.bpm} BPM; " +
-                                          "es un patrón fijo, no se filtra.");
+                            res.notes.Add($"{who}: {choice.sourceAssetName} is outside its comfortable tempo " +
+                                          $"({BpmRange(choice.patternBpmMin, choice.patternBpmMax)}) at {res.bpm} BPM; " +
+                                          "it's a fixed pattern, not filtered.");
                     }
                 }
 
@@ -738,34 +740,34 @@ namespace ALWTTT.Music.EditorTools
             using (new EditorGUILayout.HorizontalScope())
             {
                 GUILayout.Space(94);
-                string src = r.patternOverride != null ? "patrón fijo de la carta"
-                           : r.patternPalette != null ? $"paleta «{r.patternPalette.GetDisplayName()}»"
-                           : "sin paleta (procedural)";
+                string src = r.patternOverride != null ? "card's fixed pattern"
+                           : r.patternPalette != null ? $"palette «{r.patternPalette.GetDisplayName()}»"
+                           : "no palette (procedural)";
                 if (r.patternPalette != null)
                 {
-                    if (GUILayout.Button(new GUIContent(src, "Selecciona la paleta en el Project."),
+                    if (GUILayout.Button(new GUIContent(src, "Selects the palette in the Project."),
                             EditorStyles.linkLabel, GUILayout.ExpandWidth(false)))
                         EditorGUIUtility.PingObject(r.patternPalette);
                 }
                 else EditorGUILayout.LabelField(src, EditorStyles.miniLabel, GUILayout.ExpandWidth(false));
 
                 if (pats.Count == 0) return;
-                var labels = new List<string> { c.bpm > 0 ? $"(sorteo a {c.bpm} BPM)" : "(sorteo)" };
+                var labels = new List<string> { c.bpm > 0 ? $"(draw at {c.bpm} BPM)" : "(draw)" };
                 foreach (var (p, w) in pats)
                 {
                     string range = p.HasBpmRange ? $" · {BpmRange(p.bpmMin, p.bpmMax)}" : "";
                     string fit = c.bpm > 0 && p.HasBpmRange ? (p.FitsBpm(c.bpm) ? " ✓" : " ✗") : "";
-                    string weight = w == -1f ? " · fijo" : w < 0 ? "" : w <= 0f ? " · peso 0" : "";
-                    labels.Add($"{(w == -2f ? "otros/" : "")}{p.name}{range}{fit}{weight}");
+                    string weight = w == -1f ? " · fixed" : w < 0 ? "" : w <= 0f ? " · weight 0" : "";
+                    labels.Add($"{(w == -2f ? "others/" : "")}{p.name}{range}{fit}{weight}");
                 }
                 var forced = Load<DrumPatternData>(slot.forcedPatternGuid);
                 int sel = forced == null ? 0 : pats.FindIndex(x => x.p == forced) + 1;
                 if (forced != null && sel == 0) { slot.forcedPatternGuid = ""; }
-                int nsel = EditorGUILayout.Popup(new GUIContent("", "Fuerza un patrón para este render " +
-                    "(✓/✗ = encaja o no en el BPM de la columna)."), sel, labels.ToArray());
+                int nsel = EditorGUILayout.Popup(new GUIContent("", "Forces a pattern for this render " +
+                    "(✓/✗ = fits the column's BPM or not)."), sel, labels.ToArray());
                 if (nsel != sel) slot.forcedPatternGuid = nsel == 0 ? "" : GuidOf(pats[nsel - 1].p);
                 using (new EditorGUI.DisabledScope(nsel == 0))
-                    if (GUILayout.Button(new GUIContent("◎", "Selecciona el patrón en el Project."), GUILayout.Width(24)))
+                    if (GUILayout.Button(new GUIContent("◎", "Selects the pattern in the Project."), GUILayout.Width(24)))
                         EditorGUIUtility.PingObject(pats[nsel - 1].p);
             }
         }
@@ -789,7 +791,7 @@ namespace ALWTTT.Music.EditorTools
             (BasslineCardConfigSO.AccentFollowMode.Attacks, "Attacks"),
             (BasslineCardConfigSO.AccentFollowMode.AttacksAndGaps, "Attacks And Gaps"),
             (BasslineCardConfigSO.AccentFollowMode.Random, "🎲 Random"),
-            (BasslineCardConfigSO.AccentFollowMode.Phrases, "Phrases (solo bajo)"),
+            (BasslineCardConfigSO.AccentFollowMode.Phrases, "Phrases (bass only)"),
         };
 
         private static string ModeName(BasslineCardConfigSO.AccentFollowMode m)
@@ -798,113 +800,257 @@ namespace ALWTTT.Music.EditorTools
             return m.ToString();
         }
 
-        private void DrawFollowerRows(Slot slot)
+        // [Claudio 2026-11-28] The rows under a chord / bass card, in collapsible categories
+        // (Accent Follow, Figure, Lines, Harmonic Rhythm; Progression stays visible). The open
+        // state is window-level, keyed by role and category, so A and B open and close together.
+        // A header shows what this render overrides ("(card)" = nothing) and turns yellow when
+        // the other column's matching card differs in that category. Folded rows still
+        // normalize the slot exactly as the drawn rows do, so folding never changes a render.
+        private static GUIStyle _groupStyle, _groupDiffStyle;
+        private static readonly System.Globalization.CultureInfo InvC = System.Globalization.CultureInfo.InvariantCulture;
+
+        private bool Group(string key, string title, string summary, bool differs)
+        {
+            _s.openGroups ??= new List<string>();
+            if (_groupStyle == null || _groupDiffStyle == null)
+            {
+                _groupStyle = new GUIStyle(EditorStyles.foldout);
+                _groupDiffStyle = new GUIStyle(EditorStyles.foldout);
+                var y = new Color(1f, .8f, .2f);
+                foreach (var st in new[] { _groupDiffStyle.normal, _groupDiffStyle.onNormal, _groupDiffStyle.hover,
+                             _groupDiffStyle.onHover, _groupDiffStyle.focused, _groupDiffStyle.onFocused,
+                             _groupDiffStyle.active, _groupDiffStyle.onActive })
+                    st.textColor = y;
+            }
+            bool open = _s.openGroups.Contains(key);
+            bool now;
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                GUILayout.Space(94);
+                now = EditorGUILayout.Foldout(open,
+                    new GUIContent(string.IsNullOrEmpty(summary) ? $"{title}  (card)" : $"{title} · {summary}",
+                        differs ? "Differs from the other column." : ""),
+                    true, differs ? _groupDiffStyle : _groupStyle);
+            }
+            if (now != open)
+            {
+                if (now) _s.openGroups.Add(key);
+                else _s.openGroups.Remove(key);
+            }
+            return now;
+        }
+
+        // Header summaries: only what the slot overrides, in recipe tokens.
+        private static string AccentSummary(Slot s, bool full)
+        {
+            var p = new List<string>();
+            if (s.accentMode >= 0) p.Add("mode=" + (BasslineCardConfigSO.AccentFollowMode)s.accentMode);
+            if (s.accentCustom)
+                p.Add(full && s.accentBlock != null ? BlockTokens(s.accentBlock, InvC) : "settings changed");
+            return string.Join(" ", p);
+        }
+
+        private static string FigureSummary(Slot s, bool bass)
+        {
+            var p = new List<string>();
+            if (s.chordExpression >= 0) p.Add("expr=" + (ChordExpressionType)s.chordExpression);
+            if (!bass && s.arpeggioRate >= 0) p.Add("rate=" + (ArpeggioRate)s.arpeggioRate);
+            if (bass && s.bassTone >= 0) p.Add("tone=" + (BasslineCardConfigSO.BassArpeggioToneMode)s.bassTone);
+            if (s.articSchedule >= 0) p.Add("sched=" + (ArticulationSchedule)s.articSchedule);
+            if (s.articPhraseBars > 0) p.Add("phrase=" + s.articPhraseBars);
+            if (s.articAlternateEvery > 0) p.Add("every=" + s.articAlternateEvery);
+            return string.Join(" ", p);
+        }
+
+        private static string LinesSummary(Slot s) =>
+            s.lineMode >= 0 ? "lines=" + LineNames[Mathf.Clamp(s.lineMode + 1, 0, LineNames.Length - 1)] : "";
+
+        private static string HrSummary(Slot s, bool bass)
+        {
+            var p = new List<string>();
+            if (bass)
+            {
+                if (s.hrFollow >= 0) p.Add("hrfollow=" + OnOff[Mathf.Clamp(s.hrFollow, 0, 1)]);
+                return string.Join(" ", p);
+            }
+            if (s.hrPush >= 0) p.Add("push=" + PushTokens[Mathf.Clamp(s.hrPush, 0, PushTokens.Length - 1)]);
+            if (s.hrRestrike >= 0) p.Add("restrike=" + OnOff[Mathf.Clamp(s.hrRestrike, 0, 1)]);
+            if (s.hrBreath >= 0) p.Add("breath=" + BreathTokens[Mathf.Clamp(s.hrBreath, 0, BreathTokens.Length - 1)]);
+            if (s.hrDensity >= 0f) p.Add("pushdens=" + s.hrDensity.ToString("0.##", InvC));
+            return string.Join(" ", p);
+        }
+
+        // The other column's card of the same role: same position first, else the first one.
+        private Slot Counterpart(Column c, int index, TrackRole role)
+        {
+            var o = c == _s.a ? _s.b : _s.a;
+            bool Is(Slot sl)
+            {
+                var cd = LoadCard(sl.cardGuid);
+                return role == TrackRole.Backing
+                    ? BundleOf<BackingCardConfigSO>(cd, TrackRole.Backing) != null
+                    : BundleOf<BasslineCardConfigSO>(cd, TrackRole.Bassline) != null;
+            }
+            if (index < o.slots.Count && Is(o.slots[index])) return o.slots[index];
+            return o.slots.FirstOrDefault(Is);
+        }
+
+        // What DrawScheduleRows does to the slot, without drawing (folded category or no Random figure).
+        private static void NormalizeSchedule(Slot slot, ChordExpressionType figure, ArticulationSchedule cardSched)
+        {
+            if (figure != ChordExpressionType.Random)
+            { slot.articSchedule = -1; slot.articPhraseBars = 0; slot.articAlternateEvery = 0; return; }
+            var sched = slot.articSchedule >= 0 ? (ArticulationSchedule)slot.articSchedule : cardSched;
+            switch (sched)
+            {
+                case ArticulationSchedule.Random:
+                case ArticulationSchedule.HoldThenTurn:
+                    slot.articAlternateEvery = 0;
+                    break;
+                case ArticulationSchedule.AlternateBars:
+                    slot.articPhraseBars = 0;
+                    break;
+                default:
+                    slot.articPhraseBars = 0; slot.articAlternateEvery = 0;
+                    break;
+            }
+        }
+
+        private void DrawFollowerRows(Column c, int index, Slot slot)
         {
             var card = LoadCard(slot.cardGuid);
             var backing = BundleOf<BackingCardConfigSO>(card, TrackRole.Backing);
             var bass = backing == null ? BundleOf<BasslineCardConfigSO>(card, TrackRole.Bassline) : null;
             if (backing == null && bass == null)
             { slot.accentMode = -1; slot.chordExpression = -1; slot.forcedProgressionGuid = ""; slot.lineMode = -1; return; }
+            bool isBass = backing == null;
+            var role = isBass ? TrackRole.Bassline : TrackRole.Backing;
+            var other = Counterpart(c, index, role);
+            bool Differs(Func<Slot, string> key) => other != null && key(slot) != key(other);
 
-            // Escucha de acentos
-            var cardMode = backing != null
-                ? backing.accentFollowSettings?.mode ?? BasslineCardConfigSO.AccentFollowMode.Off
-                : bass.accentFollowSettings?.mode ?? BasslineCardConfigSO.AccentFollowMode.Off;
-            var modes = FollowModes.Where(f => bass != null || f.m != BasslineCardConfigSO.AccentFollowMode.Phrases).ToList();
-            using (new EditorGUILayout.HorizontalScope())
+            // Accent Follow: the mode, then the rest of the block (folded inside).
+            var cardBlock = isBass ? bass.accentFollowSettings : backing.accentFollowSettings;
+            var cardMode = cardBlock?.mode ?? BasslineCardConfigSO.AccentFollowMode.Off;
+            var modes = FollowModes.Where(f => isBass || f.m != BasslineCardConfigSO.AccentFollowMode.Phrases).ToList();
+            if (Group($"{role}/accent", "Accent Follow", AccentSummary(slot, false), Differs(s => AccentSummary(s, true))))
             {
-                GUILayout.Space(94);
-                EditorGUILayout.LabelField("Accent Follow", EditorStyles.miniLabel, GUILayout.Width(100));
-                var labels = new List<string> { $"(la carta: {ModeName(cardMode)})" };
-                labels.AddRange(modes.Select(f => f.name));
-                int sel = slot.accentMode < 0 ? 0
-                    : modes.FindIndex(f => (int)f.m == slot.accentMode) + 1;
-                int nsel = EditorGUILayout.Popup(new GUIContent("", "Modo de escucha de acentos " +
-                    "solo para este render; el resto del bloque sale de la carta."), Mathf.Max(0, sel), labels.ToArray());
-                slot.accentMode = nsel == 0 ? -1 : (int)modes[nsel - 1].m;
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    GUILayout.Space(94);
+                    EditorGUILayout.LabelField("Mode", EditorStyles.miniLabel, GUILayout.Width(100));
+                    var labels = new List<string> { $"(card: {ModeName(cardMode)})" };
+                    labels.AddRange(modes.Select(f => f.name));
+                    int sel = slot.accentMode < 0 ? 0
+                        : modes.FindIndex(f => (int)f.m == slot.accentMode) + 1;
+                    int nsel = EditorGUILayout.Popup(new GUIContent("", "Accent-follow mode for this render only; " +
+                        "the rest of the block comes from the card."), Mathf.Max(0, sel), labels.ToArray());
+                    slot.accentMode = nsel == 0 ? -1 : (int)modes[nsel - 1].m;
+                }
+                DrawAccentBlock(slot, cardBlock);
             }
-            DrawAccentBlock(slot, backing != null ? backing.accentFollowSettings : bass.accentFollowSettings);
-            if (backing == null)
+            else if (slot.accentMode >= 0 && !modes.Any(f => (int)f.m == slot.accentMode))
+                slot.accentMode = -1;
+
+            if (isBass)
             {
                 // [Claudio 2026-11-20] bass: Chord Expression and Arpeggio Tone Mode too.
                 slot.arpeggioRate = -1; slot.forcedProgressionGuid = ""; slot.lineMode = -1;
-                slot.chordExpression = EnumRow("Chord Expression", slot.chordExpression, bass.chordExpression);
-                slot.bassTone = EnumRow("Arpeggio Tone Mode", slot.bassTone, bass.arpeggioToneMode);
-                // [WH-1b] follow the chords' harmonic-rhythm plan (recipe hrfollow=on|off).
                 slot.hrPush = -1; slot.hrRestrike = -1; slot.hrBreath = -1; slot.hrDensity = -1f;
-                slot.hrFollow = TokenRow("Sigue ritmo arm.", slot.hrFollow, OnOff, bass.followHarmonicRhythm ? 1 : 0,
-                    "Sigue el plan de ritmo armónico de la carta de acordes (WH-1b). off = el bajo en el 1 mientras los acordes empujan. Receta: hrfollow=on|off.");
-                // [MUSICA-1b, MGP-ARTIC-SCHED-3] the bass reads the same schedule.
-                var bassFigure = slot.chordExpression >= 0 ? (ChordExpressionType)slot.chordExpression : bass.chordExpression;
-                if (bassFigure == ChordExpressionType.Random)
-                    DrawScheduleRows(slot, bass.articulationSchedule, bass.articulationPhraseBars,
-                                     bass.articulationAlternateEvery, bass.randomRerollChance);
-                else { slot.articSchedule = -1; slot.articPhraseBars = 0; slot.articAlternateEvery = 0; }
+                if (Group($"{role}/figure", "Figure", FigureSummary(slot, true), Differs(s => FigureSummary(s, true))))
+                {
+                    slot.chordExpression = EnumRow("Chord Expression", slot.chordExpression, bass.chordExpression);
+                    slot.bassTone = EnumRow("Arpeggio Tone Mode", slot.bassTone, bass.arpeggioToneMode);
+                    // [MUSICA-1b, MGP-ARTIC-SCHED-3] the bass reads the same schedule.
+                    var bassFigure = slot.chordExpression >= 0 ? (ChordExpressionType)slot.chordExpression : bass.chordExpression;
+                    if (bassFigure == ChordExpressionType.Random)
+                        DrawScheduleRows(slot, bass.articulationSchedule, bass.articulationPhraseBars,
+                                         bass.articulationAlternateEvery, bass.randomRerollChance);
+                    else NormalizeSchedule(slot, bassFigure, bass.articulationSchedule);
+                }
+                else NormalizeSchedule(slot,
+                    slot.chordExpression >= 0 ? (ChordExpressionType)slot.chordExpression : bass.chordExpression,
+                    bass.articulationSchedule);
+                // [WH-1b] follow the chords' harmonic-rhythm plan (recipe hrfollow=on|off).
+                if (Group($"{role}/hr", "Harmonic Rhythm", HrSummary(slot, true), Differs(s => HrSummary(s, true))))
+                    slot.hrFollow = TokenRow("Follow", slot.hrFollow, OnOff, bass.followHarmonicRhythm ? 1 : 0,
+                        "Follows the chord card's harmonic-rhythm plan (WH-1b). off = the bass stays on the beat while the chords push. Recipe: hrfollow=on|off.");
                 return;
             }
             slot.bassTone = -1;
             slot.hrFollow = -1;
 
-            // Chord Expression
-            using (new EditorGUILayout.HorizontalScope())
-            {
-                GUILayout.Space(94);
-                EditorGUILayout.LabelField("Chord Expression", EditorStyles.miniLabel, GUILayout.Width(100));
-                var names = Enum.GetNames(typeof(ChordExpressionType));
-                var values = (int[])Enum.GetValues(typeof(ChordExpressionType));
-                var labels = new List<string> { $"(la carta: {backing.chordExpression})" };
-                labels.AddRange(names);
-                int sel = slot.chordExpression < 0 ? 0 : Array.IndexOf(values, slot.chordExpression) + 1;
-                int nsel = EditorGUILayout.Popup(new GUIContent("", "Chord Expression solo para este render."),
-                    Mathf.Max(0, sel), labels.ToArray());
-                slot.chordExpression = nsel == 0 ? -1 : values[nsel - 1];
-            }
+            // Figure: Chord Expression, Arpeggio Rate, and the schedule (Random only).
             var figure = slot.chordExpression >= 0 ? (ChordExpressionType)slot.chordExpression : backing.chordExpression;
-            if (figure.ToString().StartsWith("Arpeggio"))
+            if (Group($"{role}/figure", "Figure", FigureSummary(slot, false), Differs(s => FigureSummary(s, false))))
+            {
                 using (new EditorGUILayout.HorizontalScope())
                 {
                     GUILayout.Space(94);
-                    EditorGUILayout.LabelField("Arpeggio Rate", EditorStyles.miniLabel, GUILayout.Width(100));
-                    var names = Enum.GetNames(typeof(ArpeggioRate));
-                    var values = (int[])Enum.GetValues(typeof(ArpeggioRate));
-                    var labels = new List<string> { $"(la carta: {backing.arpeggioRate})" };
+                    EditorGUILayout.LabelField("Chord Expression", EditorStyles.miniLabel, GUILayout.Width(100));
+                    var names = Enum.GetNames(typeof(ChordExpressionType));
+                    var values = (int[])Enum.GetValues(typeof(ChordExpressionType));
+                    var labels = new List<string> { $"(card: {backing.chordExpression})" };
                     labels.AddRange(names);
-                    int sel = slot.arpeggioRate < 0 ? 0 : Array.IndexOf(values, slot.arpeggioRate) + 1;
-                    int nsel = EditorGUILayout.Popup(new GUIContent("", "Arpeggio Rate solo para este render."),
+                    int sel = slot.chordExpression < 0 ? 0 : Array.IndexOf(values, slot.chordExpression) + 1;
+                    int nsel = EditorGUILayout.Popup(new GUIContent("", "Chord Expression for this render only."),
                         Mathf.Max(0, sel), labels.ToArray());
-                    slot.arpeggioRate = nsel == 0 ? -1 : values[nsel - 1];
+                    slot.chordExpression = nsel == 0 ? -1 : values[nsel - 1];
                 }
-            else slot.arpeggioRate = -1;
+                figure = slot.chordExpression >= 0 ? (ChordExpressionType)slot.chordExpression : backing.chordExpression;
+                if (figure.ToString().StartsWith("Arpeggio"))
+                    using (new EditorGUILayout.HorizontalScope())
+                    {
+                        GUILayout.Space(94);
+                        EditorGUILayout.LabelField("Arpeggio Rate", EditorStyles.miniLabel, GUILayout.Width(100));
+                        var names = Enum.GetNames(typeof(ArpeggioRate));
+                        var values = (int[])Enum.GetValues(typeof(ArpeggioRate));
+                        var labels = new List<string> { $"(card: {backing.arpeggioRate})" };
+                        labels.AddRange(names);
+                        int sel = slot.arpeggioRate < 0 ? 0 : Array.IndexOf(values, slot.arpeggioRate) + 1;
+                        int nsel = EditorGUILayout.Popup(new GUIContent("", "Arpeggio Rate for this render only."),
+                            Mathf.Max(0, sel), labels.ToArray());
+                        slot.arpeggioRate = nsel == 0 ? -1 : values[nsel - 1];
+                    }
+                else slot.arpeggioRate = -1;
+                // [MUSICA-1b] Articulation Schedule: only the Random figure reads it.
+                if (figure == ChordExpressionType.Random)
+                    DrawScheduleRows(slot, backing.articulationSchedule, backing.articulationPhraseBars,
+                                     backing.articulationAlternateEvery, backing.randomRerollChance);
+                else NormalizeSchedule(slot, figure, backing.articulationSchedule);
+            }
+            else
+            {
+                if (!figure.ToString().StartsWith("Arpeggio")) slot.arpeggioRate = -1;
+                NormalizeSchedule(slot, figure, backing.articulationSchedule);
+            }
 
             // [WH-1a] Line Planner (MidiGenPlay): off / on / variants, only for this render.
-            using (new EditorGUILayout.HorizontalScope())
-            {
-                GUILayout.Space(94);
-                EditorGUILayout.LabelField("Line Planner", EditorStyles.miniLabel, GUILayout.Width(100));
-                var cardVl = backing.voiceLeadingOverride != null ? backing.voiceLeadingOverride
-                           : _config != null ? _config.voiceLeading : null;
-                var labels = LineNames.ToArray();
-                labels[0] = $"(la carta: {(cardVl != null && cardVl.enableVoiceLeading && cardVl.lineMode ? "on" : "off")})";
-                int nsel = EditorGUILayout.Popup(new GUIContent("", "Planificador de líneas (WH-1a) solo para este render. " +
-                    "Receta: lines=off | on | top | double | seconds | root | low."), slot.lineMode + 1, labels);
-                slot.lineMode = nsel - 1;
-            }
-            DrawHarmonicRhythmRows(slot, backing.harmonicRhythm);
+            if (Group($"{role}/lines", "Lines", LinesSummary(slot), Differs(LinesSummary)))
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    GUILayout.Space(94);
+                    EditorGUILayout.LabelField("Line Planner", EditorStyles.miniLabel, GUILayout.Width(100));
+                    var cardVl = backing.voiceLeadingOverride != null ? backing.voiceLeadingOverride
+                               : _config != null ? _config.voiceLeading : null;
+                    var labels = LineNames.ToArray();
+                    labels[0] = $"(card: {(cardVl != null && cardVl.enableVoiceLeading && cardVl.lineMode ? "on" : "off")})";
+                    int nsel = EditorGUILayout.Popup(new GUIContent("", "Line planner (WH-1a) for this render only. " +
+                        "Recipe: lines=off | on | top | double | seconds | root | low."), slot.lineMode + 1, labels);
+                    slot.lineMode = nsel - 1;
+                }
 
-            // [MUSICA-1b] Articulation Schedule: only the Random figure reads it.
-            if (figure == ChordExpressionType.Random)
-                DrawScheduleRows(slot, backing.articulationSchedule, backing.articulationPhraseBars,
-                                 backing.articulationAlternateEvery, backing.randomRerollChance);
-            else { slot.articSchedule = -1; slot.articPhraseBars = 0; slot.articAlternateEvery = 0; }
+            // [WH-1b] Harmonic rhythm: push / re-strike / breath / density.
+            if (Group($"{role}/hr", "Harmonic Rhythm", HrSummary(slot, false), Differs(s => HrSummary(s, false))))
+                DrawHarmonicRhythmRows(slot, backing.harmonicRhythm);
 
-            // Progresión fija (D13): la de la carta y las de su paleta.
+            // Forced progression (D13): the card's and its palette's. Always visible.
             var progs = new List<(ChordProgressionData p, float w)>();
             if (backing.progressionOverride != null) progs.Add((backing.progressionOverride, -1f));
             if (backing.progressionPalette?.entries != null)
                 foreach (var e in backing.progressionPalette.entries)
                     if (e?.progression != null && !progs.Any(x => x.p == e.progression)) progs.Add((e.progression, e.weight));
             foreach (var p in AllAssets<ChordProgressionData>())
-                if (!progs.Any(x => x.p == p)) progs.Add((p, -2f));   // [Claudio 2026-11-20] «otras/»
+                if (!progs.Any(x => x.p == p)) progs.Add((p, -2f));   // [Claudio 2026-11-20] «others/»
             using (new EditorGUILayout.HorizontalScope())
             {
                 GUILayout.Space(94);
@@ -912,24 +1058,24 @@ namespace ALWTTT.Music.EditorTools
                 if (progs.Count == 0)
                 {
                     slot.forcedProgressionGuid = "";
-                    EditorGUILayout.LabelField("sin progresión ni paleta (procedural)", EditorStyles.miniLabel);
+                    EditorGUILayout.LabelField("no progression or palette (procedural)", EditorStyles.miniLabel);
                     return;
                 }
-                string src = backing.progressionOverride != null ? "fija de la carta"
+                string src = backing.progressionOverride != null ? "card's fixed one"
                            : backing.progressionPalette != null
-                               ? $"sorteo en «{backing.progressionPalette.GetDisplayName()}»"
-                               : "procedural o compartida";
+                               ? $"draw from «{backing.progressionPalette.GetDisplayName()}»"
+                               : "procedural or shared";
                 var labels = new List<string> { $"({src})" };
                 foreach (var (p, w) in progs)
-                    labels.Add($"{(w == -2f ? "otras/" : "")}{p.name}{(w == -1f ? " · fija" : w < 0 ? "" : w <= 0f ? " · peso 0" : "")}");
+                    labels.Add($"{(w == -2f ? "others/" : "")}{p.name}{(w == -1f ? " · fixed" : w < 0 ? "" : w <= 0f ? " · weight 0" : "")}");
                 var forced = Load<ChordProgressionData>(slot.forcedProgressionGuid);
                 int sel = forced == null ? 0 : progs.FindIndex(x => x.p == forced) + 1;
                 if (forced != null && sel == 0) slot.forcedProgressionGuid = "";
-                int nsel = EditorGUILayout.Popup(new GUIContent("", "Fuerza una progresión para este render."),
+                int nsel = EditorGUILayout.Popup(new GUIContent("", "Forces a progression for this render."),
                     Mathf.Max(0, sel), labels.ToArray());
                 if (nsel != sel) slot.forcedProgressionGuid = nsel == 0 ? "" : GuidOf(progs[nsel - 1].p);
                 using (new EditorGUI.DisabledScope(nsel == 0))
-                    if (GUILayout.Button(new GUIContent("◎", "Selecciona la progresión en el Project."), GUILayout.Width(24)))
+                    if (GUILayout.Button(new GUIContent("◎", "Selects the progression in the Project."), GUILayout.Width(24)))
                         EditorGUIUtility.PingObject(progs[nsel - 1].p);
             }
         }
@@ -949,13 +1095,13 @@ namespace ALWTTT.Music.EditorTools
                     case ArticulationSchedule.Random:
                         slot.articAlternateEvery = 0;
                         slot.articPhraseBars = IntRow("Phrase Bars", slot.articPhraseBars, cardPhrase, 2,
-                            "🎲 Cada render sortea PerEvent o HoldThenTurn (50/50). Este N es el de HoldThenTurn.");
+                            "🎲 Each render draws PerEvent or HoldThenTurn (50/50). This N is HoldThenTurn's.");
                         break;
                     case ArticulationSchedule.HoldThenTurn:
                         slot.articAlternateEvery = 0;
                         slot.articPhraseBars = IntRow("Phrase Bars", slot.articPhraseBars, cardPhrase, 2,
-                            "Figura A los N−1 primeros compases de cada frase y B en el último. " +
-                            "Igual a Fill Every N Measures del ritmo = el giro cae en el fill.");
+                            "Figure A for the first N−1 bars of each phrase and B on the last. " +
+                            "Equal to the rhythm's Fill Every N Measures = the turn lands on the fill.");
                         break;
                     case ArticulationSchedule.AlternateBars:
                         slot.articPhraseBars = 0;
@@ -964,26 +1110,25 @@ namespace ALWTTT.Music.EditorTools
                         break;
                     default:
                         slot.articPhraseBars = 0; slot.articAlternateEvery = 0;
-                        EditorGUILayout.LabelField("", $"por acorde, con Reroll Chance {cardReroll:0.##} (la carta)",
+                        EditorGUILayout.LabelField("", $"per chord, Reroll Chance {cardReroll:0.##} (card)",
                             EditorStyles.miniLabel);
                         break;
                 }
             }
         }
 
-        // «0 = la carta» int field; returns 0 for the card's value.
+        // «0 = the card» int field; returns 0 for the card's value.
         private static int IntRow(string label, int current, int cardValue, int min, string tip)
         {
             EditorGUILayout.LabelField(label, EditorStyles.miniLabel, GUILayout.Width(100));
             bool custom = current > 0;
-            bool nc = EditorGUILayout.ToggleLeft(new GUIContent(custom ? "cambiar:" : $"(la carta: {cardValue})", tip),
+            bool nc = EditorGUILayout.ToggleLeft(new GUIContent(custom ? "override:" : $"(card: {cardValue})", tip),
                 custom, GUILayout.Width(custom ? 70 : 140));
             if (!nc) return 0;
             int v = custom ? current : Mathf.Max(min, cardValue);
             return Mathf.Max(min, EditorGUILayout.IntField(v, GUILayout.Width(50)));
         }
 
-        // One "(la carta: X)" + enum popup row; returns -1 for the card's value.
         // [WH-1b] one popup over recipe tokens; -1 = the card.
         private static int TokenRow(string label, int current, string[] tokens, int cardIndex, string tip)
         {
@@ -991,7 +1136,7 @@ namespace ALWTTT.Music.EditorTools
             {
                 GUILayout.Space(94);
                 EditorGUILayout.LabelField(label, EditorStyles.miniLabel, GUILayout.Width(100));
-                var labels = new List<string> { $"(la carta: {tokens[Mathf.Clamp(cardIndex, 0, tokens.Length - 1)]})" };
+                var labels = new List<string> { $"(card: {tokens[Mathf.Clamp(cardIndex, 0, tokens.Length - 1)]})" };
                 labels.AddRange(tokens);
                 int nsel = EditorGUILayout.Popup(new GUIContent("", tip), current + 1, labels.ToArray());
                 return nsel - 1;
@@ -1002,24 +1147,25 @@ namespace ALWTTT.Music.EditorTools
         private static void DrawHarmonicRhythmRows(Slot slot, HarmonicRhythmSettings card)
         {
             card ??= new HarmonicRhythmSettings();
-            slot.hrPush = TokenRow("Empuje", slot.hrPush, PushTokens, (int)card.anticipation,
-                "Ritmo armónico (WH-1b): cada cambio menos el primero suena una corchea (8) o semicorchea (16) antes. Receta: push=off|8|16.");
-            slot.hrRestrike = TokenRow("Re-ataque", slot.hrRestrike, OnOff, card.restrike ? 1 : 0,
-                "Re-ataque en el & del 3 (WH-1b). Receta: restrike=on|off.");
-            slot.hrBreath = TokenRow("Silencio antes", slot.hrBreath, BreathTokens, (int)card.breath,
-                "Silencio justo antes del cambio (WH-1b). Receta: breath=off|16|8.");
+            slot.hrPush = TokenRow("Push", slot.hrPush, PushTokens, (int)card.anticipation,
+                "Harmonic rhythm (WH-1b): every change but the first sounds an eighth (8) or sixteenth (16) early. Recipe: push=off|8|16.");
+            slot.hrRestrike = TokenRow("Re-strike", slot.hrRestrike, OnOff, card.restrike ? 1 : 0,
+                "Re-strike on the & of 3 (WH-1b). Recipe: restrike=on|off.");
+            slot.hrBreath = TokenRow("Breath", slot.hrBreath, BreathTokens, (int)card.breath,
+                "Silence just before the change (WH-1b). Recipe: breath=off|16|8.");
             using (new EditorGUILayout.HorizontalScope())
             {
                 GUILayout.Space(94);
-                EditorGUILayout.LabelField("Densidad empuje", EditorStyles.miniLabel, GUILayout.Width(100));
+                EditorGUILayout.LabelField("Push density", EditorStyles.miniLabel, GUILayout.Width(100));
                 bool own = slot.hrDensity >= 0f;
-                bool nown = EditorGUILayout.ToggleLeft(own ? "" : $"(la carta: {card.density:0.##})", own, GUILayout.Width(own ? 18 : 120));
+                bool nown = EditorGUILayout.ToggleLeft(own ? "" : $"(card: {card.density:0.##})", own, GUILayout.Width(own ? 18 : 120));
                 if (nown && !own) slot.hrDensity = card.density;
                 if (!nown) slot.hrDensity = -1f;
                 else slot.hrDensity = EditorGUILayout.Slider(slot.hrDensity, 0f, 1f);
             }
         }
 
+        // One "(card: X)" + enum popup row; returns -1 for the card's value.
         private static int EnumRow<TEnum>(string label, int current, TEnum cardValue) where TEnum : struct, Enum
         {
             using (new EditorGUILayout.HorizontalScope())
@@ -1028,21 +1174,20 @@ namespace ALWTTT.Music.EditorTools
                 EditorGUILayout.LabelField(label, EditorStyles.miniLabel, GUILayout.Width(100));
                 var names = Enum.GetNames(typeof(TEnum));
                 var values = (int[])Enum.GetValues(typeof(TEnum));
-                var labels = new List<string> { $"(la carta: {cardValue})" };
+                var labels = new List<string> { $"(card: {cardValue})" };
                 labels.AddRange(names);
                 int sel = current < 0 ? 0 : Array.IndexOf(values, current) + 1;
-                int nsel = EditorGUILayout.Popup(new GUIContent("", label + " solo para este render."),
+                int nsel = EditorGUILayout.Popup(new GUIContent("", label + " for this render only."),
                     Mathf.Max(0, sel), labels.ToArray());
                 return nsel == 0 ? -1 : values[nsel - 1];
             }
         }
 
         private static readonly float[] StabValues = { 0f, .25f, .5f, 1f };
-        private static readonly string[] StabLabels = { "0 (hasta el siguiente golpe)", "0.25", "0.5", "1" };
+        private static readonly string[] StabLabels = { "0 (until the next hit)", "0.25", "0.5", "1" };
 
-        // [Claudio 2026-11-20] The rest of the accent block, folded. «Cambiar para
-        // este render» copies the card's block into the slot; the mode stays on
-        // the «escucha» row.
+        // [Claudio 2026-11-20] The rest of the accent block, folded. «Override for this
+        // render» copies the card's block into the slot; the mode stays on the Mode row.
         private static void DrawAccentBlock(Slot slot, AccentFollowSettings card)
         {
             card ??= new AccentFollowSettings();
@@ -1050,18 +1195,18 @@ namespace ALWTTT.Music.EditorTools
             {
                 GUILayout.Space(94);
                 slot.showAccentBlock = EditorGUILayout.Foldout(slot.showAccentBlock,
-                    slot.accentCustom ? "Accent Follow Settings (cambiados para este render)"
-                                      : "Accent Follow Settings (los de la carta)", true);
+                    slot.accentCustom ? "Accent Follow Settings (changed for this render)"
+                                      : "Accent Follow Settings (card's)", true);
             }
             if (!slot.showAccentBlock) return;
             using (new EditorGUILayout.HorizontalScope())
             {
                 GUILayout.Space(108);
-                bool custom = EditorGUILayout.ToggleLeft("cambiar para este render", slot.accentCustom);
+                bool custom = EditorGUILayout.ToggleLeft("override for this render", slot.accentCustom);
                 if (custom && (!slot.accentCustom || slot.accentBlock == null)) slot.accentBlock = card.Clone();
                 slot.accentCustom = custom;
                 using (new EditorGUI.DisabledScope(!custom))
-                    if (GUILayout.Button("volver a la carta", GUILayout.Width(110))) slot.accentBlock = card.Clone();
+                    if (GUILayout.Button("reset to card", GUILayout.Width(110))) slot.accentBlock = card.Clone();
             }
             var b = slot.accentCustom && slot.accentBlock != null ? slot.accentBlock : card;
             using (new EditorGUI.DisabledScope(!slot.accentCustom))
@@ -1070,21 +1215,21 @@ namespace ALWTTT.Music.EditorTools
                 float lw = EditorGUIUtility.labelWidth;
                 EditorGUIUtility.labelWidth = 250;
                 b.threshold = EditorGUILayout.Slider(new GUIContent("Threshold",
-                    "Peso desde el que un acento cuenta como fuerte. Bossa suave ≈ 0,35."), b.threshold, .05f, 1f);
-                b.maxAttacksPerBar = EditorGUILayout.IntSlider(new GUIContent("Max Attacks Per Bar", "Golpes nuevos por compás."), b.maxAttacksPerBar, 0, 16);
+                    "Weight from which an accent counts as strong. Soft bossa ≈ 0.35."), b.threshold, .05f, 1f);
+                b.maxAttacksPerBar = EditorGUILayout.IntSlider(new GUIContent("Max Attacks Per Bar", "New hits per bar."), b.maxAttacksPerBar, 0, 16);
                 int si = Array.FindIndex(StabValues, v => Mathf.Approximately(v, b.stabBeats));
-                var stabLabels = si >= 0 ? StabLabels : StabLabels.Append($"{b.stabBeats:0.##} (de la carta)").ToArray();
-                int ns = EditorGUILayout.Popup(new GUIContent("Stab Beats", "Largo de cada golpe nuevo."), si >= 0 ? si : StabLabels.Length, stabLabels);
+                var stabLabels = si >= 0 ? StabLabels : StabLabels.Append($"{b.stabBeats:0.##} (card's)").ToArray();
+                int ns = EditorGUILayout.Popup(new GUIContent("Stab Beats", "Length of each new hit."), si >= 0 ? si : StabLabels.Length, stabLabels);
                 if (ns < StabValues.Length) b.stabBeats = StabValues[ns];
-                b.lanes = (AccentLanes)EditorGUILayout.EnumFlagsField(new GUIContent("Lanes", "Qué partes de la batería escucha."), b.lanes);
-                b.velocityBoost = EditorGUILayout.IntSlider(new GUIContent("Velocity Boost", "+velocidad en el acento."), b.velocityBoost, 0, 64);
-                b.offVelocityCut = EditorGUILayout.IntSlider(new GUIContent("Off Velocity Cut", "−velocidad fuera del acento."), b.offVelocityCut, 0, 64);
-                b.fillMode = (BasslineCardConfigSO.AccentFillMode)EditorGUILayout.EnumPopup(new GUIContent("Fill Mode", "Qué hace dentro de un fill."), b.fillMode);
-                b.fillEntryHit = EditorGUILayout.Toggle(new GUIContent("Fill Entry Hit", "Golpe donde empieza el fill."), b.fillEntryHit);
-                b.fillCloseHit = EditorGUILayout.Toggle(new GUIContent("Fill Close Hit", "Golpe con el último golpe del fill."), b.fillCloseHit);
-                b.fullChordOnAccent = EditorGUILayout.Toggle(new GUIContent("Full Chord On Accent", "Arpegios: acorde entero en el acento."), b.fullChordOnAccent);
-                b.fullChordBoost = EditorGUILayout.IntSlider(new GUIContent("Full Chord Boost", "Refuerzo de esos acordes enteros."), b.fullChordBoost, 0, 64);
-                b.avoidClaimedAccents = EditorGUILayout.Toggle(new GUIContent("Avoid Claimed Accents", "No pisar a otro que ya escucha."), b.avoidClaimedAccents);
+                b.lanes = (AccentLanes)EditorGUILayout.EnumFlagsField(new GUIContent("Lanes", "Which drum parts it listens to."), b.lanes);
+                b.velocityBoost = EditorGUILayout.IntSlider(new GUIContent("Velocity Boost", "+velocity on the accent."), b.velocityBoost, 0, 64);
+                b.offVelocityCut = EditorGUILayout.IntSlider(new GUIContent("Off Velocity Cut", "−velocity off the accent."), b.offVelocityCut, 0, 64);
+                b.fillMode = (BasslineCardConfigSO.AccentFillMode)EditorGUILayout.EnumPopup(new GUIContent("Fill Mode", "What it does inside a fill."), b.fillMode);
+                b.fillEntryHit = EditorGUILayout.Toggle(new GUIContent("Fill Entry Hit", "Hit where the fill starts."), b.fillEntryHit);
+                b.fillCloseHit = EditorGUILayout.Toggle(new GUIContent("Fill Close Hit", "Hit with the fill's last hit."), b.fillCloseHit);
+                b.fullChordOnAccent = EditorGUILayout.Toggle(new GUIContent("Full Chord On Accent", "Arpeggios: full chord on the accent."), b.fullChordOnAccent);
+                b.fullChordBoost = EditorGUILayout.IntSlider(new GUIContent("Full Chord Boost", "Boost for those full chords."), b.fullChordBoost, 0, 64);
+                b.avoidClaimedAccents = EditorGUILayout.Toggle(new GUIContent("Avoid Claimed Accents", "Don't step on another track that already listens."), b.avoidClaimedAccents);
                 EditorGUIUtility.labelWidth = lw;
             }
         }
@@ -1111,7 +1256,8 @@ namespace ALWTTT.Music.EditorTools
                                        slot.phraseDead < 0 && slot.phraseSeed < 0 &&
                                        string.IsNullOrEmpty(slot.paletteVariant) &&
                                        string.IsNullOrEmpty(slot.forcedInstrument) &&
-                                       slot.lineMode < 0)) continue;
+                                       slot.lineMode < 0 && slot.hrPush < 0 && slot.hrRestrike < 0 &&
+                                       slot.hrBreath < 0 && slot.hrDensity < 0f && slot.hrFollow < 0)) continue;
 
                 TrackRole role;
                 if (BundleOf<BackingCardConfigSO>(card, TrackRole.Backing) != null) role = TrackRole.Backing;
@@ -1131,10 +1277,10 @@ namespace ALWTTT.Music.EditorTools
                     if (fi != null)
                     {
                         entry.overrideMelodicInstrument = fi;
-                        info.Add($"{target.CharacterName}: «{card.DisplayName}» con {fi.name} (solo este render).");
-                        Debug.Log($"[MUSICA-1] Banco: «{card.DisplayName}» con el instrumento {fi.name}.");
+                        info.Add($"{target.CharacterName}: «{card.DisplayName}» with {fi.name} (this render only).");
+                        Debug.Log($"[MUSICA-1] Bench: «{card.DisplayName}» with instrument {fi.name}.");
                     }
-                    else info.Add($"⚠ no encuentro el instrumento «{slot.forcedInstrument}».");
+                    else info.Add($"⚠ instrument «{slot.forcedInstrument}» not found.");
                 }
 
                 var copy = UnityEngine.Object.Instantiate(bundle);
@@ -1150,25 +1296,25 @@ namespace ALWTTT.Music.EditorTools
                     { blk.mode = b1.accentFollowSettings?.mode ?? blk.mode; b1.accentFollowSettings = blk; }
                     else if (copy is BasslineCardConfigSO b2)
                     { blk.mode = b2.accentFollowSettings?.mode ?? blk.mode; b2.accentFollowSettings = blk; }
-                    parts.Add("ajustes de escucha cambiados");
+                    parts.Add("accent settings changed");
                 }
                 if (copy is BackingCardConfigSO bc)
                 {
                     if (slot.arpeggioRate >= 0)
                     {
                         bc.arpeggioRate = (ArpeggioRate)slot.arpeggioRate;
-                        parts.Add($"arpegio {bc.arpeggioRate}");
+                        parts.Add($"arpeggio {bc.arpeggioRate}");
                     }
                     if (slot.accentMode >= 0)
                     {
                         bc.accentFollowSettings ??= new AccentFollowSettings();
                         bc.accentFollowSettings.mode = (BasslineCardConfigSO.AccentFollowMode)slot.accentMode;
-                        parts.Add($"escucha {ModeName(bc.accentFollowSettings.mode)}");
+                        parts.Add($"accent follow {ModeName(bc.accentFollowSettings.mode)}");
                     }
                     if (slot.chordExpression >= 0)
                     {
                         bc.chordExpression = (ChordExpressionType)slot.chordExpression;
-                        parts.Add($"figura {bc.chordExpression}");
+                        parts.Add($"figure {bc.chordExpression}");
                     }
                     // [WH-1a] line planner on a copy of the card's voicing preset
                     // (or the MGP Config's when the card has none).
@@ -1176,7 +1322,7 @@ namespace ALWTTT.Music.EditorTools
                     {
                         var baseVl = bc.voiceLeadingOverride != null ? bc.voiceLeadingOverride
                                    : _config != null ? _config.voiceLeading : null;
-                        if (baseVl == null) info.Add($"⚠ «{card.DisplayName}»: sin VoiceLeadingConfig, Line Planner ignorado.");
+                        if (baseVl == null) info.Add($"⚠ «{card.DisplayName}»: no VoiceLeadingConfig, Line Planner ignored.");
                         else
                         {
                             var vl = UnityEngine.Object.Instantiate(baseVl);
@@ -1191,7 +1337,7 @@ namespace ALWTTT.Music.EditorTools
                             vl.lineKeepRoot = slot.lineMode == 5;
                             vl.lineLowRegister = slot.lineMode == 6;
                             bc.voiceLeadingOverride = vl;
-                            parts.Add($"líneas {LineNames[slot.lineMode + 1]}");
+                            parts.Add($"lines {LineNames[slot.lineMode + 1]}");
                         }
                     }
                     // [WH-1b] harmonic rhythm on a fresh copy of the card's block.
@@ -1206,31 +1352,31 @@ namespace ALWTTT.Music.EditorTools
                             density = slot.hrDensity >= 0f ? Mathf.Clamp01(slot.hrDensity) : src.density,
                         };
                         bc.harmonicRhythm = hr;
-                        parts.Add($"ritmo armónico push={PushTokens[(int)hr.anticipation]} restrike={OnOff[hr.restrike ? 1 : 0]} " +
+                        parts.Add($"harmonic rhythm push={PushTokens[(int)hr.anticipation]} restrike={OnOff[hr.restrike ? 1 : 0]} " +
                                   $"breath={BreathTokens[(int)hr.breath]} pushdens={hr.density:0.##}");
                     }
                     // [MUSICA-1b] bar-plan schedule (the package only reads it under Random)
                     if (slot.articSchedule >= 0)
                     {
                         bc.articulationSchedule = (ArticulationSchedule)slot.articSchedule;
-                        parts.Add($"horario {bc.articulationSchedule}");
+                        parts.Add($"schedule {bc.articulationSchedule}");
                     }
                     if (slot.articPhraseBars > 0)
                     {
                         bc.articulationPhraseBars = slot.articPhraseBars;
-                        parts.Add($"frase de {bc.articulationPhraseBars} compases");
+                        parts.Add($"phrase of {bc.articulationPhraseBars} bars");
                     }
                     if (slot.articAlternateEvery > 0)
                     {
                         bc.articulationAlternateEvery = slot.articAlternateEvery;
-                        parts.Add($"alterna cada {bc.articulationAlternateEvery}");
+                        parts.Add($"alternate every {bc.articulationAlternateEvery}");
                     }
                     if (bc.articulationSchedule != ArticulationSchedule.PerEvent)
-                        Debug.Log($"[MUSICA-1] Banco: «{card.DisplayName}» {bc.articulationSchedule} " +
+                        Debug.Log($"[MUSICA-1] Bench: «{card.DisplayName}» {bc.articulationSchedule} " +
                                   (bc.articulationSchedule == ArticulationSchedule.HoldThenTurn
-                                      ? $"N={bc.articulationPhraseBars}" : $"cada {bc.articulationAlternateEvery}") +
-                                  $", figura {bc.chordExpression}" +
-                                  (bc.chordExpression != ChordExpressionType.Random ? " (fija: el horario no actúa)" : ""));
+                                      ? $"N={bc.articulationPhraseBars}" : $"every {bc.articulationAlternateEvery}") +
+                                  $", figure {bc.chordExpression}" +
+                                  (bc.chordExpression != ChordExpressionType.Random ? " (fixed: the schedule does nothing)" : ""));
                 }
                 if (copy is BasslineCardConfigSO bt)
                 {
@@ -1254,17 +1400,17 @@ namespace ALWTTT.Music.EditorTools
                     if (slot.articSchedule >= 0)
                     {
                         bt.articulationSchedule = (ArticulationSchedule)slot.articSchedule;
-                        parts.Add($"horario {bt.articulationSchedule}");
+                        parts.Add($"schedule {bt.articulationSchedule}");
                     }
                     if (slot.articPhraseBars > 0)
                     {
                         bt.articulationPhraseBars = slot.articPhraseBars;
-                        parts.Add($"frase de {bt.articulationPhraseBars} compases");
+                        parts.Add($"phrase of {bt.articulationPhraseBars} bars");
                     }
                     if (slot.articAlternateEvery > 0)
                     {
                         bt.articulationAlternateEvery = slot.articAlternateEvery;
-                        parts.Add($"alterna cada {bt.articulationAlternateEvery}");
+                        parts.Add($"alternate every {bt.articulationAlternateEvery}");
                     }
                     // [MUSICA-1b, MGP-BASS-PALETTE-1] keep only the forced variant
                     if (!string.IsNullOrEmpty(slot.paletteVariant) && bt.variants != null && bt.variants.Count > 0)
@@ -1279,41 +1425,41 @@ namespace ALWTTT.Music.EditorTools
                             // (out of the game's draw); forced here it must play.
                             foreach (var v in keep) if (v.weight <= 0f) v.weight = 1f;
                             bt.variants = keep;
-                            parts.Add($"variante forzada {keep[0].label}");
+                            parts.Add($"forced variant {keep[0].label}");
                         }
-                        else info.Add($"⚠ «{card.DisplayName}» no tiene la variante «{slot.paletteVariant}». " +
-                                      $"Hay: {string.Join(", ", bt.variants.Where(v => v != null).Select(v => Key(v.label)))}.");
+                        else info.Add($"⚠ «{card.DisplayName}» has no variant «{slot.paletteVariant}». " +
+                                      $"Available: {string.Join(", ", bt.variants.Where(v => v != null).Select(v => Key(v.label)))}.");
                     }
                     // [MUSICA-1b, PHRASE-SLAP-1] Phrases fields
                     if (slot.phraseStyle >= 0)
-                    { bt.phraseStyle = (BasslineCardConfigSO.PhraseStyle)slot.phraseStyle; parts.Add($"frases {bt.phraseStyle}"); }
+                    { bt.phraseStyle = (BasslineCardConfigSO.PhraseStyle)slot.phraseStyle; parts.Add($"phrases {bt.phraseStyle}"); }
                     if (slot.phraseTechnique >= 0)
-                    { bt.phraseTechnique = (BasslineCardConfigSO.PhraseTechnique)slot.phraseTechnique; parts.Add($"técnica {bt.phraseTechnique}"); }
+                    { bt.phraseTechnique = (BasslineCardConfigSO.PhraseTechnique)slot.phraseTechnique; parts.Add($"technique {bt.phraseTechnique}"); }
                     if (slot.phraseSnare >= 0)
-                    { bt.phraseFollowSnare = slot.phraseSnare == 1; parts.Add(bt.phraseFollowSnare ? "sigue la caja" : "no sigue la caja"); }
+                    { bt.phraseFollowSnare = slot.phraseSnare == 1; parts.Add(bt.phraseFollowSnare ? "follows the snare" : "ignores the snare"); }
                     if (slot.phraseDead >= 0)
-                    { bt.phraseDeadNotes = (BasslineCardConfigSO.PhraseDeadNotes)slot.phraseDead; parts.Add($"notas muertas {bt.phraseDeadNotes}"); }
+                    { bt.phraseDeadNotes = (BasslineCardConfigSO.PhraseDeadNotes)slot.phraseDead; parts.Add($"dead notes {bt.phraseDeadNotes}"); }
                     if (slot.phraseSeed >= 0)
-                    { bt.phraseSeed = slot.phraseSeed; parts.Add($"semilla de frase {bt.phraseSeed}"); }
+                    { bt.phraseSeed = slot.phraseSeed; parts.Add($"phrase seed {bt.phraseSeed}"); }
                     if (bt.accentFollowSettings?.mode == BasslineCardConfigSO.AccentFollowMode.Phrases ||
                         slot.accentMode == (int)BasslineCardConfigSO.AccentFollowMode.Phrases)
-                        Debug.Log($"[MUSICA-1] Banco: «{card.DisplayName}» (bajo) frases {bt.phraseStyle}, " +
-                                  $"técnica {bt.phraseTechnique}, caja {(bt.phraseFollowSnare ? "sí" : "no")}, " +
-                                  $"muertas {bt.phraseDeadNotes}, semilla {bt.phraseSeed}");
+                        Debug.Log($"[MUSICA-1] Bench: «{card.DisplayName}» (bass) phrases {bt.phraseStyle}, " +
+                                  $"technique {bt.phraseTechnique}, snare {(bt.phraseFollowSnare ? "yes" : "no")}, " +
+                                  $"dead {bt.phraseDeadNotes}, seed {bt.phraseSeed}");
                     if (bt.articulationSchedule != ArticulationSchedule.PerEvent)
-                        Debug.Log($"[MUSICA-1] Banco: «{card.DisplayName}» (bajo) {bt.articulationSchedule} " +
-                                  $"N={bt.articulationPhraseBars}, figura {bt.chordExpression}" +
-                                  (bt.chordExpression != ChordExpressionType.Random ? " (fija: el horario no actúa)" : ""));
+                        Debug.Log($"[MUSICA-1] Bench: «{card.DisplayName}» (bass) {bt.articulationSchedule} " +
+                                  $"N={bt.articulationPhraseBars}, figure {bt.chordExpression}" +
+                                  (bt.chordExpression != ChordExpressionType.Random ? " (fixed: the schedule does nothing)" : ""));
                 }
                 if (copy is BasslineCardConfigSO bs && slot.accentMode >= 0)
                 {
                     bs.accentFollowSettings ??= new AccentFollowSettings();
                     bs.accentFollowSettings.mode = (BasslineCardConfigSO.AccentFollowMode)slot.accentMode;
-                    parts.Add($"escucha {ModeName(bs.accentFollowSettings.mode)}");
+                    parts.Add($"accent follow {ModeName(bs.accentFollowSettings.mode)}");
                 }
                 entry.styleBundle = copy;
                 if (parts.Count > 0)
-                    info.Add($"{target.CharacterName}: «{card.DisplayName}» con {string.Join(" y ", parts)} (solo este render).");
+                    info.Add($"{target.CharacterName}: «{card.DisplayName}» with {string.Join(" and ", parts)} (this render only).");
             }
         }
 
@@ -1322,20 +1468,20 @@ namespace ALWTTT.Music.EditorTools
         {
             if (r == null || r.settings == null) return null;
             var s = r.settings;
-            var sb = new StringBuilder("escucha: ");
+            var sb = new StringBuilder("accent follow: ");
             if (r.fromRandom) sb.Append("🎲 ");
             sb.Append(ModeName(s.mode));
-            if (!r.heard) return sb.Append(", pero la batería no publica acentos (suena como Apagado)").ToString();
+            if (!r.heard) return sb.Append(", but the drums publish no accents (sounds like Off)").ToString();
             if (s.stabBeats > 0f) sb.Append($" · stab {Beats(s.stabBeats)}");
             if ((s.lanes & AccentLanes.All) != AccentLanes.All) sb.Append($" · {LanesName(s.lanes)}");
-            if (s.fullChordOnAccent) sb.Append(" · acorde entero");
+            if (s.fullChordOnAccent) sb.Append(" · full chord");
             if (s.fillEntryHit || s.fillCloseHit)
-                sb.Append(" · fill: ").Append(s.fillEntryHit && s.fillCloseHit ? "entrada + cierre"
-                                               : s.fillEntryHit ? "entrada" : "cierre");
-            sb.Append($" · {r.accents} acentos → {r.attacks} golpes nuevos");
-            if (r.gapHits > 0) sb.Append($" ({r.gapHits} en silencio)");
-            sb.Append($", {r.reinforced} reforzados");
-            if (r.claimed > 0) sb.Append($" · {r.claimed} ya tomados por otro");
+                sb.Append(" · fill: ").Append(s.fillEntryHit && s.fillCloseHit ? "entry + close"
+                                               : s.fillEntryHit ? "entry" : "close");
+            sb.Append($" · {r.accents} accents → {r.attacks} new hits");
+            if (r.gapHits > 0) sb.Append($" ({r.gapHits} in gaps)");
+            sb.Append($", {r.reinforced} reinforced");
+            if (r.claimed > 0) sb.Append($" · {r.claimed} already claimed by another track");
             return sb.ToString();
         }
 
@@ -1345,13 +1491,13 @@ namespace ALWTTT.Music.EditorTools
         private static string LanesName(AccentLanes l)
         {
             var n = new List<string>();
-            if ((l & AccentLanes.Kick) != 0) n.Add("bombo");
-            if ((l & AccentLanes.Snare) != 0) n.Add("caja");
+            if ((l & AccentLanes.Kick) != 0) n.Add("kick");
+            if ((l & AccentLanes.Snare) != 0) n.Add("snare");
             if ((l & AccentLanes.Toms) != 0) n.Add("toms");
-            if ((l & AccentLanes.Cymbals) != 0) n.Add("platos");
+            if ((l & AccentLanes.Cymbals) != 0) n.Add("cymbals");
             if ((l & AccentLanes.HiHat) != 0) n.Add("hi-hat");
-            if ((l & AccentLanes.Percussion) != 0) n.Add("percusión");
-            return n.Count == 0 ? "ningún carril" : string.Join(" + ", n);
+            if ((l & AccentLanes.Percussion) != 0) n.Add("percussion");
+            return n.Count == 0 ? "no lane" : string.Join(" + ", n);
         }
 
         // [D12] Receta para apuntar, en el mismo formato que «📥 Pegar receta» lee:
@@ -1399,7 +1545,7 @@ namespace ALWTTT.Music.EditorTools
                 }
             }
             sb.Append(" ").Append(BlockTokens(r.settings, inv));
-            sb.Append($"   # {card} · semilla {seed}{(bpm > 0 ? $" · {bpm} BPM" : "")}{(r.fromRandom ? " · salió de Random" : "")}");
+            sb.Append($"   # {card} · seed {seed}{(bpm > 0 ? $" · {bpm} BPM" : "")}{(r.fromRandom ? " · drawn by Random" : "")}");
             return sb.ToString();
         }
 
@@ -1433,15 +1579,15 @@ namespace ALWTTT.Music.EditorTools
                 .Select(AssetDatabase.GUIDToAssetPath)
                 .Select(AssetDatabase.LoadAssetAtPath<CardDefinition>)
                 .FirstOrDefault(cd => cd != null && cd.name == cardAsset && isRole(cd));
-            if (card == null) { log.Add($"⚠ no encuentro la carta «{cardAsset}»"); return null; }
+            if (card == null) { log.Add($"⚠ card «{cardAsset}» not found"); return null; }
             var who = _musicians.FirstOrDefault(m => m.CharacterName == musicianName)
                    ?? _musicians.FirstOrDefault(m => c.lineup.Contains(m.CharacterId) &&
                           c.slots.All(sl => sl.musicianId != m.CharacterId));
             if (who != null && !c.lineup.Contains(who.CharacterId))
-            { c.lineup.Add(who.CharacterId); log.Add($"{who.CharacterName} entra en la formación"); }
+            { c.lineup.Add(who.CharacterId); log.Add($"{who.CharacterName} joins the lineup"); }
             var slot = new Slot { cardGuid = GuidOf(card), musicianId = who != null ? who.CharacterId : "" };
             c.slots.Add(slot);
-            log.Add($"carta «{card.DisplayName}» agregada{(who != null ? $" a {who.CharacterName}" : "")}");
+            log.Add($"card «{card.DisplayName}» added{(who != null ? $" to {who.CharacterName}" : "")}");
             return slot;
         }
 
@@ -1479,29 +1625,29 @@ namespace ALWTTT.Music.EditorTools
                 if (kind == "clear")
                 {
                     c.slots.Clear(); c.lineup.Clear(); c.bpm = 0;
-                    log.Add("columna vaciada");
+                    log.Add("column cleared");
                     continue;
                 }
                 if (kind == "bench")
                 {
                     if (Get("bpm") is string bpm && int.TryParse(bpm, out var b)) { c.bpm = b; log.Add($"BPM {b}"); }
                     // [MUSICA-1c] «seed=N»: the column's seed (with «B usa la semilla de A», B follows A).
-                    if (Get("seed") is string sd && int.TryParse(sd, out var sv)) { c.seed = sv; log.Add($"semilla {sv}"); }
+                    if (Get("seed") is string sd && int.TryParse(sd, out var sv)) { c.seed = sv; log.Add($"seed {sv}"); }
                     if (Get("pattern") is string pn)
                     {
                         var slot = EnsureSlot(c, cd => RhythmBundleOf(cd) != null, Get("card") ?? "TEST_Rhythm", "Robot C2", log);
                         var pat = pn == "-" ? null : AllAssets<DrumPatternData>().FirstOrDefault(x => x.name == pn);
-                        if (slot == null) log.Add("⚠ no hay carta de ritmo en la columna");
-                        else if (pn != "-" && pat == null) log.Add($"⚠ no encuentro el patrón «{pn}»");
-                        else { slot.forcedPatternGuid = pat == null ? "" : GuidOf(pat); log.Add($"patrón {pn}"); }
+                        if (slot == null) log.Add("⚠ no rhythm card in the column");
+                        else if (pn != "-" && pat == null) log.Add($"⚠ pattern «{pn}» not found");
+                        else { slot.forcedPatternGuid = pat == null ? "" : GuidOf(pat); log.Add($"pattern {pn}"); }
                     }
                     if (Get("progression") is string gn)
                     {
                         var slot = EnsureSlot(c, cd => BundleOf<BackingCardConfigSO>(cd, TrackRole.Backing) != null, "TEST_Chords", "Sibi", log);
                         var prog = gn == "-" ? null : AllAssets<ChordProgressionData>().FirstOrDefault(x => x.name == gn);
-                        if (slot == null) log.Add("⚠ no hay carta de acordes en la columna");
-                        else if (gn != "-" && prog == null) log.Add($"⚠ no encuentro la progresión «{gn}»");
-                        else { slot.forcedProgressionGuid = prog == null ? "" : GuidOf(prog); log.Add($"progresión {gn}"); }
+                        if (slot == null) log.Add("⚠ no chord card in the column");
+                        else if (gn != "-" && prog == null) log.Add($"⚠ progression «{gn}» not found (run its ALWTTT ▸ Sesiones tool?)");
+                        else { slot.forcedProgressionGuid = prog == null ? "" : GuidOf(prog); log.Add($"progression {gn}"); }
                     }
                     continue;
                 }
@@ -1511,10 +1657,10 @@ namespace ALWTTT.Music.EditorTools
                 {
                     var ms = EnsureSlot(c, cd => BundleOf<MelodyCardConfigSO>(cd, TrackRole.Melody) != null,
                         Get("card") ?? "starter_rise_up", Get("who") ?? "Ziggy", log);
-                    if (ms == null) log.Add("⚠ no hay carta de melodía en la columna");
+                    if (ms == null) log.Add("⚠ no melody card in the column");
                     continue;
                 }
-                if (kind != "chords" && kind != "bass") { log.Add($"⚠ línea desconocida: «{parts[0]}»"); continue; }
+                if (kind != "chords" && kind != "bass") { log.Add($"⚠ unknown line: «{parts[0]}»"); continue; }
 
                 bool chords = kind == "chords";
                 var target = chords
@@ -1522,7 +1668,7 @@ namespace ALWTTT.Music.EditorTools
                         Get("card") ?? "TEST_Chords", Get("who") ?? "Sibi", log)
                     : EnsureSlot(c, cd => BundleOf<BasslineCardConfigSO>(cd, TrackRole.Bassline) != null,
                         Get("card") ?? "TEST_Bass", Get("who") ?? "Conito", log);
-                if (target == null) { log.Add($"⚠ no hay carta de {(chords ? "acordes" : "bajo")} en la columna"); continue; }
+                if (target == null) { log.Add($"⚠ no {(chords ? "chord" : "bass")} card in the column"); continue; }
                 var card = LoadCard(target.cardGuid);
                 var cardBlock = chords
                     ? BundleOf<BackingCardConfigSO>(card, TrackRole.Backing).accentFollowSettings
@@ -1623,11 +1769,11 @@ namespace ALWTTT.Music.EditorTools
                     target.accentBlock = blk;
                     target.accentCustom = true;
                 }
-                log.Add($"{(chords ? "acordes" : "bajo")} «{card.DisplayName}»" +
-                        (bad.Count > 0 ? $" (⚠ no entendí: {string.Join(", ", bad)})" : ""));
+                log.Add($"{(chords ? "chords" : "bass")} «{card.DisplayName}»" +
+                        (bad.Count > 0 ? $" (⚠ not understood: {string.Join(", ", bad)})" : ""));
             }
-            var msg = log.Count == 0 ? "El portapapeles no tiene una receta (líneas bench / chords / bass)."
-                                       : "Receta aplicada: " + string.Join(" · ", log);
+            var msg = log.Count == 0 ? "The clipboard holds no recipe (bench / chords / bass lines)."
+                                       : "Recipe applied: " + string.Join(" · ", log);
             _pasteMsgs[c.label] = msg;
             Debug.Log($"{Tag} {c.label}: {msg}");
         }
@@ -1657,7 +1803,7 @@ namespace ALWTTT.Music.EditorTools
                     if (prog != null)
                     {
                         dict[bkey] = prog;
-                        info.Add($"{target.CharacterName}: progresión forzada {prog.name} (sin sorteo).");
+                        info.Add($"{target.CharacterName}: forced progression {prog.name} (no draw).");
                     }
                     else dict.Remove(bkey);
                     continue;
@@ -1668,7 +1814,7 @@ namespace ALWTTT.Music.EditorTools
                 if (forced != null)
                 {
                     dict[key] = forced;
-                    info.Add($"{target.CharacterName}: patrón forzado {forced.name} (sin sorteo).");
+                    info.Add($"{target.CharacterName}: forced pattern {forced.name} (no draw).");
                 }
                 else dict.Remove(key);
             }
@@ -1691,12 +1837,12 @@ namespace ALWTTT.Music.EditorTools
                     target = lineup.FirstOrDefault(m => m.CharacterType == card.FixedPerformerType);
                     if (target == null)
                     {
-                        notes.Add($"«{card.DisplayName}»: la toca {card.FixedPerformerType}, que no está " +
-                                  "en la formación (en el gig no se puede jugar).");
+                        notes.Add($"«{card.DisplayName}»: played by {card.FixedPerformerType}, who is not " +
+                                  "in the lineup (unplayable in the gig).");
                         continue;
                     }
                     if (!string.IsNullOrEmpty(slot.musicianId) && slot.musicianId != target.CharacterId)
-                        notes.Add($"«{card.DisplayName}»: tiene intérprete fijo, {target.CharacterName}.");
+                        notes.Add($"«{card.DisplayName}»: has a fixed performer, {target.CharacterName}.");
                 }
                 else if (comp != null && comp.RequiresMusicianTarget)
                 {
@@ -1705,7 +1851,7 @@ namespace ALWTTT.Music.EditorTools
                     {
                         target = lineup.FirstOrDefault();
                         if (target != null)
-                            notes.Add($"«{card.DisplayName}»: sin músico elegido; la toca {target.CharacterName}.");
+                            notes.Add($"«{card.DisplayName}»: no musician chosen; {target.CharacterName} plays it.");
                     }
                 }
                 plays.Add(new CardBenchModel.Play(card, target));
@@ -1731,7 +1877,7 @@ namespace ALWTTT.Music.EditorTools
                 if (r.voiceClip == null) RenderVoice(r);
                 if (r.voiceClip == null)
                 {
-                    ShowNotification(new GUIContent("Sin voz: " + (r.voiceInfo ?? "mira la consola")));
+                    ShowNotification(new GUIContent("No voice: " + (r.voiceInfo ?? "see the console")));
                     _withVoice = false;
                 }
                 else
@@ -1749,7 +1895,7 @@ namespace ALWTTT.Music.EditorTools
                 var mp = _lib.MidiPlayer;
                 if (!mp.MPTK_SoundFont.IsReady)
                 {
-                    ShowNotification(new GUIContent("Cargando el soundfont… pulsa ▶ otra vez en un momento."));
+                    ShowNotification(new GUIContent("Loading the soundfont… press ▶ again in a moment."));
                     return;
                 }
                 mp.MPTK_Stop();
@@ -1768,8 +1914,8 @@ namespace ALWTTT.Music.EditorTools
             catch (Exception ex)
             {
                 Debug.LogException(ex);
-                EditorUtility.DisplayDialog("Banco de cartas",
-                    "Maestro no pudo reproducir en el editor. Usa «Exportar .mid».\n\n" + ex.Message, "OK");
+                EditorUtility.DisplayDialog("Card Bench",
+                    "Maestro couldn't play in the editor. Use «Export .mid».\n\n" + ex.Message, "OK");
             }
         }
 
@@ -1834,7 +1980,7 @@ namespace ALWTTT.Music.EditorTools
         {
             LoadSinger();
             r.voiceClip = null; r.voiceSamples = null;
-            if (string.IsNullOrEmpty(_singerId)) { r.voiceInfo = $"no encuentro el SingerVoiceDirector en {SingerPrefab}."; return; }
+            if (string.IsNullOrEmpty(_singerId)) { r.voiceInfo = $"SingerVoiceDirector not found in {SingerPrefab}."; return; }
             byte[] stem = null;
             if (r.stems != null)
                 foreach (var wanted in new[] { TrackRole.Melody, TrackRole.Lead })
@@ -1844,36 +1990,36 @@ namespace ALWTTT.Music.EditorTools
                         { stem = kv.Value; break; }
                     if (stem != null) break;
                 }
-            if (stem == null) { r.voiceInfo = $"la parte A no tiene melodía del cantante (musicianId {_singerId})."; return; }
+            if (stem == null) { r.voiceInfo = $"part A has no melody from the singer (musicianId {_singerId})."; return; }
 
             string source;
             ALWTTT.Music.Voice.VoiceProfileSO profile;
             var picked = r.singerPalette != null ? r.singerPalette.Pick(r.seed, 0) : null;
-            if (_voiceOverride != null) { profile = _voiceOverride; source = "elegida en el banco"; }
-            else if (picked != null) { profile = picked; source = "paleta " + r.singerPalette.name; }
-            else { profile = _singerProfile; source = "perfil del prefab"; }
-            if (profile == null) { r.voiceInfo = "sin perfil de voz."; return; }
+            if (_voiceOverride != null) { profile = _voiceOverride; source = "picked in the bench"; }
+            else if (picked != null) { profile = picked; source = "palette " + r.singerPalette.name; }
+            else { profile = _singerProfile; source = "prefab profile"; }
+            if (profile == null) { r.voiceInfo = "no voice profile."; return; }
             if (profile.engine != ALWTTT.Music.Voice.VoiceProfileSO.SingerEngine.V8_Workshop)
-            { r.voiceInfo = $"{profile.name} usa el motor V7: el banco solo canta V8."; return; }
+            { r.voiceInfo = $"{profile.name} uses the V7 engine: the bench only sings V8."; return; }
 
             int sr = AudioSettings.outputSampleRate > 0 ? AudioSettings.outputSampleRate : 48000;
             var sw = System.Diagnostics.Stopwatch.StartNew();
             var samples = ALWTTT.Music.Voice.SingerVoice.RenderV8Offline(stem, r.bpm, r.timeSig, profile, r.seed, 0, sr,
                 out var prep, out string err);
             sw.Stop();
-            if (samples == null) { r.voiceInfo = "el render falló: " + err; Debug.LogWarning($"[VOZ-3] Banco: {err}"); return; }
+            if (samples == null) { r.voiceInfo = "render failed: " + err; Debug.LogWarning($"[VOZ-3] Bench: {err}"); return; }
             float peak = 0f; foreach (var x in samples) peak = Mathf.Max(peak, Mathf.Abs(x));
-            var clip = AudioClip.Create($"voz_{profile.name}", samples.Length, 1, sr, false);
+            var clip = AudioClip.Create($"voice_{profile.name}", samples.Length, 1, sr, false);
             clip.SetData(samples, 0);
             r.voiceClip = clip; r.voiceSamples = samples; r.voiceProfile = profile;
             r.melodyChannel = FirstNoteChannel(stem);
             double audioSec = (double)samples.Length / sr;
-            r.voiceInfo = $"{profile.name} [{source}] · {prep.Notes.Length} notas · {audioSec:0.0} s en {sw.ElapsedMilliseconds} ms";
-            Debug.Log($"[VOZ-3] Banco ▶ con voz: profile={profile.name} [{source}], bank={prep.BankInfo}, seed={r.seed}, " +
+            r.voiceInfo = $"{profile.name} [{source}] · {prep.Notes.Length} notes · {audioSec:0.0} s in {sw.ElapsedMilliseconds} ms";
+            Debug.Log($"[VOZ-3] Bench ▶ with voice: profile={profile.name} [{source}], bank={prep.BankInfo}, seed={r.seed}, " +
                       $"bpm={r.bpm}, notes={prep.Notes.Length}, phraseEnds={prep.PhraseEnds}, sr={sr}, " +
-                      $"render {sw.ElapsedMilliseconds} ms para {audioSec:0.0} s ({100.0 * sw.Elapsed.TotalSeconds / audioSec:0.0} % de tiempo real), " +
-                      $"pico {peak:0.000}, canal mudo {r.melodyChannel}" +
-                      (prep.OctaveShift != 0 ? $", tesitura {(prep.OctaveShift > 0 ? "+" : "")}{12 * prep.OctaveShift}" : "") +
+                      $"render {sw.ElapsedMilliseconds} ms for {audioSec:0.0} s ({100.0 * sw.Elapsed.TotalSeconds / audioSec:0.0} % of real time), " +
+                      $"peak {peak:0.000}, muted channel {r.melodyChannel}" +
+                      (prep.OctaveShift != 0 ? $", range {(prep.OctaveShift > 0 ? "+" : "")}{12 * prep.OctaveShift}" : "") +
                       (prep.Lexicon != null ? $", lexicon=[{string.Join(" ", prep.Lexicon)}]" : "") + $"\n  sings: {prep.Sung()}");
         }
 
@@ -1886,7 +2032,7 @@ namespace ALWTTT.Music.EditorTools
                     foreach (var e in tc.Events)
                         if (e is NoteOnEvent on && on.Velocity > 0) return on.Channel;
             }
-            catch (Exception ex) { Debug.LogWarning("[VOZ-3] Banco: no pude leer el canal de la melodía: " + ex.Message); }
+            catch (Exception ex) { Debug.LogWarning("[VOZ-3] Bench: couldn't read the melody channel: " + ex.Message); }
             return -1;
         }
 
@@ -1904,21 +2050,21 @@ namespace ALWTTT.Music.EditorTools
                 f.Write(o);
                 return o.ToArray();
             }
-            catch (Exception ex) { Debug.LogWarning($"[VOZ-3] Banco: no pude quitar el canal {channel}: " + ex.Message); return bytes; }
+            catch (Exception ex) { Debug.LogWarning($"[VOZ-3] Bench: couldn't remove channel {channel}: " + ex.Message); return bytes; }
         }
 
         private void ExportVoiceWav(Result r, char id)
         {
             if (r?.bytes == null) return;
             if (r.voiceSamples == null) RenderVoice(r);
-            if (r.voiceSamples == null) { ShowNotification(new GUIContent("Sin voz: " + (r.voiceInfo ?? "mira la consola"))); return; }
+            if (r.voiceSamples == null) { ShowNotification(new GUIContent("No voice: " + (r.voiceInfo ?? "see the console"))); return; }
             var dir = Path.Combine(Application.persistentDataPath, "CardBench");
             Directory.CreateDirectory(dir);
-            var path = EditorUtility.SaveFilePanel("Exportar la voz (.wav)", dir,
-                $"voz_{id}_{r.voiceProfile.name}_s{r.seed}.wav", "wav");
+            var path = EditorUtility.SaveFilePanel("Export the voice (.wav)", dir,
+                $"voice_{id}_{r.voiceProfile.name}_s{r.seed}.wav", "wav");
             if (string.IsNullOrEmpty(path)) return;
             WriteWav(path, r.voiceSamples, r.voiceClip.frequency);
-            Debug.Log($"[VOZ-3] Banco: voz exportada {path} ({r.voiceSamples.Length} muestras @ {r.voiceClip.frequency} Hz, {r.voiceProfile.name}).");
+            Debug.Log($"[VOZ-3] Bench: voice exported {path} ({r.voiceSamples.Length} samples @ {r.voiceClip.frequency} Hz, {r.voiceProfile.name}).");
             EditorUtility.RevealInFinder(path);
         }
 
@@ -1943,26 +2089,26 @@ namespace ALWTTT.Music.EditorTools
             if (r?.bytes == null) return;
             var dir = Path.Combine(Application.persistentDataPath, "CardBench");
             Directory.CreateDirectory(dir);
-            var path = EditorUtility.SaveFilePanel("Exportar .mid", dir,
-                $"banco_{id}_s{seed}_{r.hash}.mid", "mid");
+            var path = EditorUtility.SaveFilePanel("Export .mid", dir,
+                $"bench_{id}_s{seed}_{r.hash}.mid", "mid");
             if (string.IsNullOrEmpty(path)) return;
             File.WriteAllBytes(path, r.bytes);
-            Debug.Log($"{Tag} Exportado {path}");
+            Debug.Log($"{Tag} Exported {path}");
             EditorUtility.RevealInFinder(path);
         }
 
         private void CompareWithDump(Result r)
         {
             var dir = Path.Combine(Application.persistentDataPath, "MidiDumps");
-            var path = EditorUtility.OpenFilePanel("Volcado del gig (DevDumpMidi)",
+            var path = EditorUtility.OpenFilePanel("Gig dump (DevDumpMidi)",
                 Directory.Exists(dir) ? dir : Application.persistentDataPath, "mid");
             if (string.IsNullOrEmpty(path)) return;
             var dump = File.ReadAllBytes(path);
             string msg = r.bytes.SequenceEqual(dump)
-                ? "IDÉNTICO: el banco da los mismos bytes que el gig."
-                : "DISTINTO.\n\n" + DescribeDiff(r.bytes, dump);
-            Debug.Log($"{Tag} Paridad con {Path.GetFileName(path)}: {msg}");
-            EditorUtility.DisplayDialog("Paridad con el gig", msg, "OK");
+                ? "IDENTICAL: the bench gives the same bytes as the gig."
+                : "DIFFERENT.\n\n" + DescribeDiff(r.bytes, dump);
+            Debug.Log($"{Tag} Parity with {Path.GetFileName(path)}: {msg}");
+            EditorUtility.DisplayDialog("Parity with the gig", msg, "OK");
         }
 
         /// <summary>Per-chunk comparison of timed events: where the two files part ways.</summary>
@@ -1979,7 +2125,7 @@ namespace ALWTTT.Music.EditorTools
                 }
                 var a = Events(bench); var g = Events(gig);
                 var sb = new StringBuilder();
-                sb.AppendLine($"Pistas: banco {a.Count}, gig {g.Count}.");
+                sb.AppendLine($"Tracks: bench {a.Count}, gig {g.Count}.");
                 int lines = 0;
                 for (int i = 0; i < Math.Max(a.Count, g.Count) && lines < 8; i++)
                 {
@@ -1988,15 +2134,15 @@ namespace ALWTTT.Music.EditorTools
                     if (ea.SequenceEqual(eg)) continue;
                     int k = 0;
                     while (k < ea.Count && k < eg.Count && ea[k] == eg[k]) k++;
-                    sb.AppendLine($"Pista {i}: {ea.Count} vs {eg.Count} eventos; primera diferencia en el {k}:");
-                    sb.AppendLine($"  banco: {(k < ea.Count ? ea[k] : "(fin)")}");
-                    sb.AppendLine($"  gig:   {(k < eg.Count ? eg[k] : "(fin)")}");
+                    sb.AppendLine($"Track {i}: {ea.Count} vs {eg.Count} events; first difference at {k}:");
+                    sb.AppendLine($"  bench: {(k < ea.Count ? ea[k] : "(end)")}");
+                    sb.AppendLine($"  gig:   {(k < eg.Count ? eg[k] : "(end)")}");
                     lines++;
                 }
-                if (lines == 0) sb.AppendLine("Los eventos coinciden; cambia solo la cabecera o el orden de las pistas.");
+                if (lines == 0) sb.AppendLine("The events match; only the header or the track order differs.");
                 return sb.ToString();
             }
-            catch (Exception ex) { return $"No se pudo leer un archivo: {ex.Message}"; }
+            catch (Exception ex) { return $"Couldn't read a file: {ex.Message}"; }
         }
 
         // ════════════════════════════════════════════════════════════════════
@@ -2009,7 +2155,7 @@ namespace ALWTTT.Music.EditorTools
             DeckJson parsed = null;
             try { parsed = JsonUtility.FromJson<DeckJson>(c.deckJson ?? ""); } catch { }
             if (parsed?.cards == null || parsed.cards.Length == 0)
-            { EditorUtility.DisplayDialog("Banco de cartas", "El JSON no tiene cartas.", "OK"); return; }
+            { EditorUtility.DisplayDialog("Card Bench", "The JSON has no cards.", "OK"); return; }
 
             // Same lookup as GigManager.ApplyDevFixedDeckIfConfigured: Id first, then name.
             var all = AssetDatabase.FindAssets("t:CardDefinition")
@@ -2028,8 +2174,8 @@ namespace ALWTTT.Music.EditorTools
             }
             SaveState();
             if (skipped.Count > 0)
-                EditorUtility.DisplayDialog("Banco de cartas",
-                    "No encontré: " + string.Join(", ", skipped), "OK");
+                EditorUtility.DisplayDialog("Card Bench",
+                    "Not found: " + string.Join(", ", skipped), "OK");
         }
 
         // ── Card pools and labels ─────────────────────────────────────────
@@ -2056,13 +2202,13 @@ namespace ALWTTT.Music.EditorTools
         private static string CardName(CardDefinition cd)
             => string.IsNullOrEmpty(cd.DisplayName) ? cd.name : cd.DisplayName;
 
-        private static string RoleEs(TrackRole r) => r switch
+        private static string RoleLabel(TrackRole r) => r switch
         {
-            TrackRole.Rhythm => "Ritmo",
-            TrackRole.Bassline => "Bajo",
-            TrackRole.Backing => "Acordes",
-            TrackRole.Melody => "Melodía",
-            TrackRole.Harmony => "Armonía",
+            TrackRole.Rhythm => "Rhythm",
+            TrackRole.Bassline => "Bass",
+            TrackRole.Backing => "Chords",
+            TrackRole.Melody => "Melody",
+            TrackRole.Harmony => "Harmony",
             _ => r.ToString()
         };
 
@@ -2075,8 +2221,8 @@ namespace ALWTTT.Music.EditorTools
             {
                 var cp = cd.CompositionPayload;
                 tag = cp.PrimaryKind == CardPrimaryKind.Track && cp.TrackAction != null
-                    ? "C·" + RoleEs(cp.TrackAction.role)
-                    : cp.PrimaryKind == CardPrimaryKind.Part ? "C·Parte" : "C";
+                    ? "C·" + RoleLabel(cp.TrackAction.role)
+                    : cp.PrimaryKind == CardPrimaryKind.Part ? "C·Part" : "C";
             }
             else tag = cd.IsAction ? "A" : "?";
             var sb = new StringBuilder($"[{tag}] {CardName(cd)}");
@@ -2088,9 +2234,9 @@ namespace ALWTTT.Music.EditorTools
         /// <summary>Popup path: submenu by kind ('/' in names would open submenus).</summary>
         private static string CardMenuPath(CardDefinition cd, bool foreign)
         {
-            string group = cd.IsComposition ? "Composición" : cd.IsAction ? "Acción" : "Otras";
+            string group = cd.IsComposition ? "Composition" : cd.IsAction ? "Action" : "Other";
             string label = CardLabel(cd).Replace('/', '∕');
-            return foreign ? $"(no es de este músico) {label}" : $"{group}/{label}";
+            return foreign ? $"(not this musician's) {label}" : $"{group}/{label}";
         }
 
         /// <summary>One random Track composition card per lineup musician, with
@@ -2122,7 +2268,7 @@ namespace ALWTTT.Music.EditorTools
             var guid = AssetDatabase.FindAssets("t:GigDevSettingsSO").FirstOrDefault();
             var dev = guid != null
                 ? AssetDatabase.LoadAssetAtPath<GigDevSettingsSO>(AssetDatabase.GUIDToAssetPath(guid)) : null;
-            if (dev == null) { EditorUtility.DisplayDialog("Banco de cartas", "No hay GigDevSettings.", "OK"); return; }
+            if (dev == null) { EditorUtility.DisplayDialog("Card Bench", "No GigDevSettings found.", "OK"); return; }
             c.deckJson = dev.FixedDeckJson;
             if (dev.UsePinnedSongSeed) c.seed = dev.PinnedSongSeed;
             LoadDeck(c);
@@ -2187,6 +2333,7 @@ namespace ALWTTT.Music.EditorTools
             _s ??= new State();
             _s.a ??= new Column { label = "A" };
             _s.b ??= new Column { label = "B" };
+            _s.openGroups ??= new List<string>();
         }
 
         private void SaveState()
@@ -2203,21 +2350,21 @@ namespace ALWTTT.Music.EditorTools
         // where the pattern / progression / melody of each track came from.
         private static string Why(TrackRole role, ResolvedTrackChoice c)
         {
-            if (c == null) return "el motor no informó qué eligió";
+            if (c == null) return "the engine didn't report its choice";
             string a = c.sourceAssetName;
             string s = c.source switch
             {
-                ResolvedSource.CardPalette => $"de la paleta «{c.paletteName}»: {a}",
-                ResolvedSource.CardOverride => $"patrón fijo de la carta: {a}",
-                ResolvedSource.TrackParameters => $"patrón de la pista (sin paleta en la carta): {a}",
-                ResolvedSource.RenderOverride => $"patrón forzado para este render: {a}",
-                ResolvedSource.SharedProgression => "progresión compartida de la parte",
-                ResolvedSource.HostDefault => "progresión por defecto del juego",
-                ResolvedSource.CardFigure => $"modo figura de la carta {a}",
+                ResolvedSource.CardPalette => $"from palette «{c.paletteName}»: {a}",
+                ResolvedSource.CardOverride => $"card's fixed pattern: {a}",
+                ResolvedSource.TrackParameters => $"track pattern (no palette on the card): {a}",
+                ResolvedSource.RenderOverride => $"pattern forced for this render: {a}",
+                ResolvedSource.SharedProgression => "the part's shared progression",
+                ResolvedSource.HostDefault => "the game's default progression",
+                ResolvedSource.CardFigure => $"card figure mode {a}",
                 ResolvedSource.Procedural => role == TrackRole.Rhythm && !string.IsNullOrEmpty(c.proceduralStyleId)
-                    ? $"procedural, estilo «{c.proceduralStyleId}» (la carta no tiene patrón ni paleta)"
+                    ? $"procedural, style «{c.proceduralStyleId}» (the card has no pattern or palette)"
                     : "procedural",
-                _ => "nada resuelto",
+                _ => "nothing resolved",
             };
             // [PATRON-BPM-1] Rango cómodo del patrón y qué hizo el filtro de tempo.
             if (role == TrackRole.Rhythm)
@@ -2226,55 +2373,55 @@ namespace ALWTTT.Music.EditorTools
                     s += $" · {BpmRange(c.patternBpmMin, c.patternBpmMax)} BPM";
                 var tf = c.tempoFilter;
                 if (tf.status == TempoFilterStatus.Filtered)
-                    s += $" · encajan {tf.fitCount} de {tf.totalCount} a {tf.partBpm} BPM";
+                    s += $" · {tf.fitCount} of {tf.totalCount} fit at {tf.partBpm} BPM";
                 else if (tf.status == TempoFilterStatus.FellBack)
-                    s += $" · ⚠ nada encaja a {tf.partBpm} BPM: sorteo entre todos";
+                    s += $" · ⚠ nothing fits at {tf.partBpm} BPM: drew from all";
                 else if (c.patternOutOfRange)
-                    s += " · ⚠ fuera de su tempo";
+                    s += " · ⚠ outside its tempo";
             }
             if (!string.IsNullOrEmpty(c.progressionRoman)) s += $" · {c.progressionRoman}";
-            if (role == TrackRole.Bassline) s += c.usesSharedProgression ? " · sobre la progresión compartida" : "";
+            if (role == TrackRole.Bassline) s += c.usesSharedProgression ? " · over the shared progression" : "";
             if (c.resolvedFigures != null && c.resolvedFigures.Count > 0)
-                s += $" · figuras: {string.Join(", ", c.resolvedFigures.Distinct())}";
+                s += $" · figures: {string.Join(", ", c.resolvedFigures.Distinct())}";
             // [MUSICA-1b, MGP-ARTIC-SCHED-3] which bar plan this render used.
             if (c.articulationSchedule.HasValue && c.articulationSchedule.Value != ArticulationSchedule.PerEvent ||
                 c.articulationScheduleFromRandom)
-                s += $" · horario: {(c.articulationScheduleFromRandom ? "🎲 " : "")}{c.articulationSchedule}";
+                s += $" · schedule: {(c.articulationScheduleFromRandom ? "🎲 " : "")}{c.articulationSchedule}";
             // [MUSICA-1b, MGP-BASS-PALETTE-1] the palette variant this bass played
             if (!string.IsNullOrEmpty(c.paletteVariant))
-                s += $" · variante: {c.paletteVariant} (" +
-                     (c.paletteLevel == 0 ? "básico" : c.paletteLevel == 1 ? "medio" : c.paletteLevel == 2 ? "avanzado" : "?") +
-                     $", {(c.palettePerSong ? "una por canción" : "una por loop")})";
+                s += $" · variant: {c.paletteVariant} (" +
+                     (c.paletteLevel == 0 ? "basic" : c.paletteLevel == 1 ? "medium" : c.paletteLevel == 2 ? "advanced" : "?") +
+                     $", {(c.palettePerSong ? "one per song" : "one per loop")})";
             if (c.melodyArchetypesBySpan != null && c.melodyArchetypesBySpan.Count > 0)
-                s += $" · arquetipos: {string.Join(", ", c.melodyArchetypesBySpan.Select(x => x ?? "—").Distinct())}";
+                s += $" · archetypes: {string.Join(", ", c.melodyArchetypesBySpan.Select(x => x ?? "—").Distinct())}";
             return s;
         }
 
         private static string BpmRange(int min, int max) =>
-            min > 0 && max > 0 ? $"{min}–{max}" : min > 0 ? $"≥ {min}" : max > 0 ? $"≤ {max}" : "sin rango";
+            min > 0 && max > 0 ? $"{min}–{max}" : min > 0 ? $"≥ {min}" : max > 0 ? $"≤ {max}" : "no range";
 
         private static GUIStyle _mono;
 
         private static readonly Dictionary<Melanchall.DryWetMidi.Standards.GeneralMidiPercussion, string> DrumNames = new()
         {
-            { Melanchall.DryWetMidi.Standards.GeneralMidiPercussion.AcousticBassDrum, "bombo" },
-            { Melanchall.DryWetMidi.Standards.GeneralMidiPercussion.BassDrum1, "bombo 2" },
-            { Melanchall.DryWetMidi.Standards.GeneralMidiPercussion.AcousticSnare, "caja" },
-            { Melanchall.DryWetMidi.Standards.GeneralMidiPercussion.ElectricSnare, "caja 2" },
-            { Melanchall.DryWetMidi.Standards.GeneralMidiPercussion.SideStick, "aro" },
-            { Melanchall.DryWetMidi.Standards.GeneralMidiPercussion.HandClap, "palmas" },
-            { Melanchall.DryWetMidi.Standards.GeneralMidiPercussion.ClosedHiHat, "hi-hat cerrado" },
-            { Melanchall.DryWetMidi.Standards.GeneralMidiPercussion.PedalHiHat, "hi-hat de pie" },
-            { Melanchall.DryWetMidi.Standards.GeneralMidiPercussion.OpenHiHat, "hi-hat abierto" },
+            { Melanchall.DryWetMidi.Standards.GeneralMidiPercussion.AcousticBassDrum, "kick" },
+            { Melanchall.DryWetMidi.Standards.GeneralMidiPercussion.BassDrum1, "kick 2" },
+            { Melanchall.DryWetMidi.Standards.GeneralMidiPercussion.AcousticSnare, "snare" },
+            { Melanchall.DryWetMidi.Standards.GeneralMidiPercussion.ElectricSnare, "snare 2" },
+            { Melanchall.DryWetMidi.Standards.GeneralMidiPercussion.SideStick, "side stick" },
+            { Melanchall.DryWetMidi.Standards.GeneralMidiPercussion.HandClap, "clap" },
+            { Melanchall.DryWetMidi.Standards.GeneralMidiPercussion.ClosedHiHat, "closed hi-hat" },
+            { Melanchall.DryWetMidi.Standards.GeneralMidiPercussion.PedalHiHat, "pedal hi-hat" },
+            { Melanchall.DryWetMidi.Standards.GeneralMidiPercussion.OpenHiHat, "open hi-hat" },
             { Melanchall.DryWetMidi.Standards.GeneralMidiPercussion.CrashCymbal1, "crash" },
             { Melanchall.DryWetMidi.Standards.GeneralMidiPercussion.RideCymbal1, "ride" },
-            { Melanchall.DryWetMidi.Standards.GeneralMidiPercussion.RideBell, "campana del ride" },
-            { Melanchall.DryWetMidi.Standards.GeneralMidiPercussion.LowFloorTom, "floor tom grave" },
+            { Melanchall.DryWetMidi.Standards.GeneralMidiPercussion.RideBell, "ride bell" },
+            { Melanchall.DryWetMidi.Standards.GeneralMidiPercussion.LowFloorTom, "low floor tom" },
             { Melanchall.DryWetMidi.Standards.GeneralMidiPercussion.HighFloorTom, "floor tom" },
-            { Melanchall.DryWetMidi.Standards.GeneralMidiPercussion.LowTom, "tom bajo" },
-            { Melanchall.DryWetMidi.Standards.GeneralMidiPercussion.LowMidTom, "tom medio grave" },
-            { Melanchall.DryWetMidi.Standards.GeneralMidiPercussion.HiMidTom, "tom medio" },
-            { Melanchall.DryWetMidi.Standards.GeneralMidiPercussion.HighTom, "tom alto" },
+            { Melanchall.DryWetMidi.Standards.GeneralMidiPercussion.LowTom, "low tom" },
+            { Melanchall.DryWetMidi.Standards.GeneralMidiPercussion.LowMidTom, "low-mid tom" },
+            { Melanchall.DryWetMidi.Standards.GeneralMidiPercussion.HiMidTom, "hi-mid tom" },
+            { Melanchall.DryWetMidi.Standards.GeneralMidiPercussion.HighTom, "high tom" },
         };
 
         // [Claudio, 2026-11-17] One line per drum of a rhythm stem: hits, velocity min / mean / max.
@@ -2287,10 +2434,10 @@ namespace ALWTTT.Music.EditorTools
                 using var ms = new MemoryStream(stem);
                 var notes = MidiFile.Read(ms).GetNotes();
                 var byKey = notes.GroupBy(n => (int)n.NoteNumber).OrderBy(g => g.Key);
-                lines.Add($"{"instrumento",-18} {"tecla",5} {"golpes",6}  {"vel mín",7} {"media",5} {"máx",4}");
+                lines.Add($"{"instrument",-18} {"key",5} {"hits",6}  {"vel min",7} {"mean",5} {"max",4}");
                 foreach (var g in byKey)
                 {
-                    string name = $"tecla {g.Key}";
+                    string name = $"key {g.Key}";
                     if (kit != null)
                         foreach (var m in kit.percussionMappings)
                             if (m.ToNote().NoteNumber == g.Key)
@@ -2299,7 +2446,7 @@ namespace ALWTTT.Music.EditorTools
                     lines.Add($"{name,-18} {g.Key,5} {v.Count,6}  {v.Min(),7} {v.Average(),5:0} {v.Max(),4}");
                 }
             }
-            catch (Exception ex) { lines.Add("no pude leer el stem: " + ex.Message); }
+            catch (Exception ex) { lines.Add("couldn't read the stem: " + ex.Message); }
             return lines;
         }
 
