@@ -101,7 +101,7 @@ sonido (MGP-REPRO-1, verificado por Claudio). El log dice el origen: `[Session] 
 
 | Salida | Dónde | Cuándo | Docs |
 |---|---|---|---|
-| Volcado MIDI (`DevDumpMidi`) | `persistentDataPath/MidiDumps/<fecha>_<canción>_<clave>.mid` | Con `debugDumpMidi` en los ajustes del `MidiMusicManager` | `MidiMusicManager.cs` (no encontré sección propia en SSoT) |
+| Volcado MIDI (`DevDumpMidi`) | `persistentDataPath/MidiDumps/<fecha>_<canción>_<clave>.mid` | Con `debugDumpMidi` en los ajustes del `MidiMusicManager` | `MidiMusicManager.cs` (no encontré sección propia en SSoT). Para leerlo: `MidiGenPlay/Tools~/midi_dump_scan.py <.mid> [--after N]` (notas por compás y pista, último evento = largo del loop, eventos desde el compás N; LOOP-COMPASES-1, 2026-11-28) |
 | Log de composición | `ALW/DevTelemetry/composicion_<fecha>_<hora>.log` (build: `persistentDataPath`) | Cada loop: ▶ LOOP START / ■ LOOP END, avisos HUECO, VACÍO, CANAL MUDO | SSoT_Dev_Mode §22 |
 | Telemetría de partidas | `ALW/DevTelemetry/gig_runs_<fecha>.jsonl` | Una línea JSON por gig (elección de cartas, victorias) | §17 |
 | Editor.log / consola | Log de Unity | Etiquetas útiles: `[CardBench]`, `[Session]`, `[ChordTrackComposer]`, `[BassTrackComposer]`, `[MelodyTrackComposer]`, `[SongOrchestrator]`, `[TonalityAudit]`, `[COMP-LOG-1]`, `[ECON-2]`, `[VOZ-3]`, `[MUSICA-1]` | §19 (niveles de log) |
