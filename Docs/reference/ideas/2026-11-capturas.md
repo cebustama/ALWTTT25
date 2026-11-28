@@ -1,5 +1,23 @@
 # Capturas — noviembre de 2026
 
+## 2026-11-28 · Lemmings: el tutorial hecho de niveles difíciles y el exceso de habilidades
+- **Tipo y origen:** video, GDC 2019, «Classic Game Postmortem: Lemmings», Mike Dailly (DMA Design), https://youtu.be/ybs5FR-uUNI (52 min). Transcripción leída entera.
+- **Lo que dijo Claudio:** «Perfecto. Guarda en todas tus recomendaciones».
+- **Qué es:** el postmortem de primera mano de *Lemmings* (Amiga, 1991) y *Lemmings 2*.
+- **En sencillo:**
+  - Personajes diminutos (8×8 → ~10 píxeles) y 100 en pantalla a la vez (2:52, 8:47); 4 colores por velocidad (7:05).
+  - **El tutorial salió de los niveles difíciles (14:58–16:28):** los diseñadores solo hacían niveles imposibles; Gary Timmons los repitió en versiones simples (una o dos habilidades, «justo en el clavo») y añadió niveles de entrada como «solo cavar». Sin flechas ni texto: se aprende jugando. Así lo jugaban niños de 5 años y familias enteras. Dailly cree que fue de los primeros tutoriales (no comprobado).
+  - **Editor dentro del juego (16:56):** Escape para pasar de jugar a editar y volver; los niveles se ajustan píxel a píxel y necesitan esa vuelta rápida.
+  - **Demasiadas habilidades en Lemmings 2 (31:04):** «se podían haber doblado las del primero y mantener el equilibrio»; acabaron añadiendo habilidades a niveles que no las necesitaban. *Lemmings 3* agrandó a los personajes y perdió el encanto (43:34).
+  - **Emergencia no buscada (40:17):** la nieve decorativa se acumulaba y hacía de rampa, así que sobraban los constructores; hubo que quitarla.
+  - Sonido: la madre de Scott Johnson grabó las voces, aceleradas (50:55).
+- 💡 **Uso posible aquí:**
+  - **S11 y después:** el botón Tutorial (S10) ya enseña jugando; la receta de Lemmings es una carta o regla nueva por gig, sin texto, y repetir un gig difícil en versión fácil como entrada.
+  - **Antes de sumar cartas:** cada carta nueva necesita un gig que la pida; si no, es la lección de *Lemmings 2*.
+  - **Card Bench** como «editor dentro del juego»: la vuelta rápida jugar ↔ ajustar es lo que lo hace valer.
+- **Conecta con:** [banco-ideas-juego, idea #60 «Juego ovejero»](../../../../banco-ideas-juego/2026-10-24-desde-keep.md) (bandada que se pierde; Lemmings es su antecedente); [cuaderno-injusticia, nota del mito de los lemmings](../../../../cuaderno-injusticia/notas/2026-11-28-lemmings-mito-disney.md).
+- **Estado:** semilla (después de la demo, salvo lo del tutorial si cabe en S11).
+
 ## 2026-11-02 · Sorpresa, incertidumbre y lo que siente el público
 - **Tipo y origen:** artículo (Daikoku y Tanaka 2026, *Thinking Skills and Creativity* 60, 102103; doi:10.1016/j.tsc.2025.102103), visto en Instagram y leído entero.
 - **Qué es:** las progresiones predecibles se oyen más bellas y agradables; las impredecibles suben la activación (arousal). El «sentirse creativo» apenas cambia.
