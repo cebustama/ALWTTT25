@@ -1,5 +1,69 @@
 # Capturas — noviembre de 2026
 
+## 2026-11-29 · El tono dice el tamaño: combos que suben y sonidos del público (*Dynamic Frequency In Games*)
+- **Tipo y origen:** video, Daryl Talks Games (Psych of Play), «Dynamic Frequency In Games», https://youtu.be/hhcNjRTOzcY (15 min, ~2018). Transcripción leída entera.
+- **Lo que dijo Claudio:** «Guarda todo.»
+- **Qué es:** cómo la frecuencia del sonido cambia lo que se percibe y, según el autor, cómo se piensa. Parte de una revisión japonesa sobre música en anuncios (autor sin identificar).
+- **En sencillo:**
+  - Si la música no encaja con la imagen, cuesta más entender lo que se ve (0:14, 4:13).
+  - Agudo = pequeño, cercano, brillante; grave = grande, lejano, oscuro (5:27–7:56).
+  - Un tono que sube se oye como algo que crece o se acerca: combos de *Peggle* y *Zelda*, escalera de *Mario 64* (8:36).
+  - Su apuesta: agudo empuja a pensar en concreto, grave en abstracto (*The Witness*, *Monument Valley*, 9:42).
+  - El autor admite que todo esto es secundario frente a un buen diseño (13:22).
+- **Contraste con el campo** (estado a 2026-11-29):
+  | Afirmación (min.) | Estado | Qué dice el campo hoy | Fuente |
+  | --- | --- | --- | --- |
+  | Agudo = pequeño/brillante, grave = grande/oscuro (5:34, 7:33) | ✅ | Correspondencias entre sentidos bien establecidas. | [Spence 2011](https://www.doi.org/10.3758/S13414-010-0073-7); [Spence 2022](https://ora.ox.ac.uk/objects/uuid:962580c5-4be1-4cdf-b7cd-d5cc320a257c/files/rvm40xs226) |
+  | Grave = lejos, agudo = cerca (6:37) | ❓ | Sin contrastar. | — |
+  | Agudo → concreto, grave → abstracto (10:00) | ⚖️ | Viene del *construal level*, con problemas de replicación (CLIMR). | [FORRT](https://forrt.org/flora-replication-atlas/doi/10.1016/j.jesp.2014.05.002/); [CLIMR](https://openaccess.city.ac.uk/id/eprint/36132/1/climr_ampps_preprint.pdf) |
+  | El tono cambia el sabor del vino (13:52) | ✅ efecto pequeño | Línea de Spence; citado de memoria. | — |
+  - **Veredicto:** las asociaciones tono–tamaño–brillo se pueden usar; lo del pensamiento, solo como intuición estética.
+- 💡 **Uso posible aquí:**
+  - **Combos que suben de tono (S11 si es barato, si no después):** cada paso del combo un poco más agudo, como *Peggle*. Rise Up ya sube una octava (`Docs/systems/SSoT_Singer_Voice.md:302`): la subida de Ziggy ya se oye como «crecer».
+  - **Sonidos del público:** agudos y breves para los avisos pequeños (intención, +Vibe); graves para lo grande (público convencido, el Alto que cae).
+- **Te cuestiono:** muchos ejemplos se explican también por timbre, volumen y cultura musical, no solo por la frecuencia.
+- **Conecta con:** [MidiGenPlay, el registro como parámetro](../../../../MidiGenPlay/MidiGenPlay/Documentation~/research/2026-11-capturas.md) (misma fecha).
+- **Estado:** semilla.
+
+## 2026-11-28 · *Outer Wilds* y el recurso «demasiado bueno para usarlo»: la Inspiración
+- **Tipo y origen:** video, Adam Millard (The Architect of Games), «How Outer Wilds Makes Running Out of Stuff Fun», https://youtu.be/4JlGzw4l6fY (16 min, ~2019). Transcripción leída entera.
+- **Lo que dijo Claudio:** «Guarda todo.»
+- **En sencillo:**
+  - Un recurso escaso **empuja** lejos de lo que lo gasta; uno abundante **atrae** a experimentar (0:49). *Resident Evil 4* ajusta a escondidas la munición para tenerte al borde (1:38).
+  - Lo divertido debería ser también lo óptimo: las glory kills de *DOOM* curan (3:42).
+  - Un recurso puede cambiar de signo: la gente en *Frostpunk* (4:25).
+  - Soren Johnson: «los jugadores, si pueden, optimizarán la diversión hasta quitarla» (6:03). Y el clásico: guardar el objeto bueno toda la partida.
+  - *Outer Wilds*: el tiempo empuja y la muerte barata atrae, así que te arriesgas (8:35).
+- 💡 **Uso posible aquí:**
+  - La Inspiración se guarda entre canciones hasta 10 (`Docs/systems/SSoT_Gig_Combat_Core.md:159`): es el sitio donde aparece «guardarla para la última canción». Dos preguntas para los testers (build de Matías): ¿la acumulan? ¿gastarla en la canción 1 compensa?
+  - Si no compensa, dos palancas que ya están en Dev Mode ▸ Inspiración: un tope más bajo, o que se pierda parte entre canciones.
+  - Lente general: qué empuja y qué atrae en un gig (perder Cohesión, −2, ¿tienta o asusta?).
+- **Te cuestiono:** el autor concluye «juega peor a propósito»; para ALWTTT la lección es la contraria: si guardar es lo óptimo, la guardarán.
+- **Conecta con:** [videojuego-colonizacion, el recurso que cambia de signo](../../../../videojuego-colonizacion/historia/2026-11-capturas.md) (misma fecha).
+- **Estado:** semilla; la observación con testers cabe antes de la demo.
+
+## 2026-11-28 · *FTL* e *Into the Breach*: telegrafiar y desviar, no matar
+- **Tipo y origen:** video, /noclip, «The Design of FTL & Into The Breach» (Justin Ma y Matthew Davis, Subset Games), https://youtu.be/BT-qkoaeGrw (15 min, ~2018). Transcripción leída entera.
+- **Lo que dijo Claudio:** «Guarda todo.»
+- **En sencillo:**
+  - Su método: mirar lo que todos hacen y preguntar «¿y si no?» (2:51). Lo duro es el medio: «sé lo que no es, pero no lo que es» (3:05).
+  - Si ves antes lo que hará cada enemigo, matar deja de ser divertido; lo divertido es **empujar y desviar**, y mitigar vale tanto como matar (4:23–5:46).
+  - Transmitir la información les llevó años; el «¡ajá!» no lo puede vivir el diseñador (6:40–8:12).
+  - Cada escuadrón es un tutorial que obliga a ver un recurso de otra forma (9:21–10:55).
+- 💡 **Uso posible aquí:**
+  - **La intención del público:** el informe de referencias dice que «está, pero en texto» (`Docs/reference/referencias-alwttt/informe.md:55`); `Intention` es la siguiente acción telegrafiada (`SSoT_Audience_and_Reactions.md:45`). Más allá de la interfaz: si el público anuncia, la carta interesante es la que desvía.
+  - **Pogo ya tiene esta forma** (`Docs/catalogo/disenos_publico.json`): el Bumerán avisa con un turno a quién golpeará y la Compostura lo para. Criterio: que el aviso se lea de un vistazo y que haya más de una respuesta (proteger, convencer antes al Pulpito).
+  - **Formaciones (Dúo, Trío, Cuarteto) como escuadrones:** cada una obliga a usar una mecánica. Va con Lemmings, más abajo.
+  - **S11:** mostrar la amenaza, no explicarla (tooltips cortos y números).
+- **Te cuestiono:** «el plazo hizo el juego» no es argumento para apretar: su versión de 6 meses era mala y lo bueno llegó con tiempo.
+- **Conecta con:** [banco-ideas-juego, #183 Stomp](../../../../banco-ideas-juego/2026-10-24-desde-keep.md) («estilo into the breach»).
+- **Estado:** semilla; la lectura del aviso cabe en Pogo.
+
+## 2026-11-28 · *The Freedom Fallacy*: palabras, frases y párrafos
+- **Tipo y origen:** video, GDC 2017, Scott Rigby, https://youtu.be/kBSB2X4Sbak. Entrada principal en [videojuego-colonizacion](../../../../videojuego-colonizacion/historia/2026-11-capturas.md).
+- 💡 **Uso posible aquí:** cada gig puede contarse como un «párrafo» propio («la noche en que Ziggy cantó el Gran Final»), y guardar la canción (entrada del modo foto, más abajo) lo fija. Más opciones no es más autonomía: lección de *Lemmings 2*, más abajo.
+- **Estado:** semilla.
+
 ## 2026-11-28 · «Modo foto» de ALWTTT: guardar y compartir la canción del gig
 - **Tipo y origen:** idea de Claudio, a partir del video GDC 2019 «Marvel's Spider-Man: A Technical Postmortem», Elan Ruskin (Insomniac), https://youtu.be/KDhKyIZd3O8, min. 45:36–48:30. Entrada principal en [`Islands/Documentation~/research/2026-11-capturas.md`](../../../../Islands/Documentation~/research/2026-11-capturas.md).
 - **Lo que dijo Claudio:** «Me parece interesante la idea de "modo foto" pero adaptada a ALWTTT, podría ser una canción completa que puedas guardar y compartir.»
