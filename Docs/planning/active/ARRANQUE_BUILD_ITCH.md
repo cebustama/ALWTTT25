@@ -1,5 +1,7 @@
 # Arranque: build para Matías en itch.io
 
+**✅ Cerrada el 2026-11-29.** Build 0.11.1 (Product Name «A Long Way To The Top», con `ALWTTT_DEV`; D33 = A; **backend por confirmar:** al cerrar, `ProjectSettings.asset` tenía Standalone en Mono, no en IL2CPP) subido a itch.io con la página restringida; Matías lo descargó y lo jugó sin problemas de antivirus (D34 no hizo falta). Su feedback: `reference/reuniones/2026-11-29_matias_build_0.11.1.md`. Los pasos de abajo sirven de receta para los builds siguientes. Siguiente: `ARRANQUE_BALANCE-1.md`.
+
 Sesión corta de S11 (después del 2026-11-28). Objetivo: que Matías pueda descargar y jugar el build de hoy aunque su antivirus haya borrado el .exe del build anterior compartido por Drive. Después de esto sigue Pogo (D17).
 
 ## Pegar en la sesión nueva

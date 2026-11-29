@@ -146,6 +146,44 @@ que quepa todo: se trabaja en orden y, el 27-nov, lo que no haya entrado pasa a 
 | 11 | **S11a PULIDO** ✅ cerrada 2026-11-28 · **S11b GIGS** siguiente (antes, BUILD-ITCH-1) | S11a hecha: arte, números, zoom, Game Over, MAPA-2, mapa polinizado, El Megáfono, ritmo de la canción (D20–D28) e interfaz del gig (D29–D32); `CURRENT_STATE.md` y changelog 2026-11-28. S11b: Pogo, Casa encantada, La fila de los raros y El Vinilo (`ARRANQUE_S11b_GIGS.md`). Antes: Recompensa con arte, tooltips basales, números dibujados; **gigs y enemigos desde JSON** (D4 = B); **zoom dramático** (D8 = A); **MAPA-2** (D19 = C, 2026-11-26: entra todo y la congelación se mueve detrás de S11, sin fecha fija). Arranque: `ARRANQUE_S11_PULIDO.md` | — |
 | 12 | **S12 Congelación** (vie 27-nov) | Build de testers (con F5/F12) y build pública, **con IL2CPP** (VOZ-3 D9) | — imprescindible |
 
+### Replan del 29-nov: la prueba cerrada pasa al 11-dic (decidido por Claudio)
+
+**Desde el 29-nov, esta sección manda sobre la tabla «Sesiones» y sobre el orden de arriba** para lo que
+queda. Origen: Matías jugó el build 0.11.1 (BUILD-ITCH-1, cerrada; itch.io con página restringida funciona en
+su PC) y no pudo ganar. Minuta: `reference/reuniones/2026-11-29_matias_build_0.11.1.md`.
+
+**Fechas (D38 = A).**
+
+| Fecha | Qué sale | Para quién |
+| --- | --- | --- |
+| Vie 4-dic | Build 0.11.2: balance y combos visibles | Matías (y Macarena y Seba si quieren) |
+| Vie 11-dic | **Prueba cerrada** (antes: demo pública): itch.io con contraseña y formulario de Google | 5 a 10 personas elegidas por Claudio |
+| Vie 18-dic | **Apertura suave**: página de itch.io pública y Discord abierto | Comunidad chilena y conocidos |
+| Enero de 2027 | Empuje amplio en comunidades de juegos indie, con tráiler corto | Desconocidos |
+
+Pendiente: avisar a Matías, Macarena y Seba del cambio (el 11-dic era fecha del equipo).
+
+**Decisiones.** D33 = A (el build de Matías lleva modo desarrollador). D34 no hizo falta. D35 = A (balance
+antes que los gigs). D36 = A (combos visibles antes de la prueba). D37 = B (tinte por carácter de la canción,
+versión mínima). D38 = A (fechas de arriba). D39 = A (difusión mínima hasta el 18-dic: reservar nombres, montar
+el Discord, página de itch.io y guardar clips; una hora por semana, sin publicar). D40 = se decide al cerrar
+BALANCE-1 (¿«la canción dura hasta el Finisher» detrás de un ajuste de F5 el lunes 7, en lugar de Casa
+encantada?).
+
+**Sesiones.** Ritmo: 3 por semana, la cuarta como reserva; el lunes 7-dic, día completo.
+
+| # | Cuándo | Sesión | Objetivo único | Lo has logrado si… |
+| --- | --- | --- | --- | --- |
+| 1 | 30 nov–4 dic | **BALANCE-1** (`ARRANQUE_BALANCE-1.md`) | Que se pueda ganar. Solo números: vida del público, daño de los Finishers, escalado de combos. De paso, comprobar la «pista ocupada al empezar» | Claudio gana el gig 1 sin apurar y Matías gana al menos un gig con el 0.11.2 |
+| 2 | 30 nov–4 dic | **COMBOS-VER-1** | Las cartas que harían combo laten juntas al ritmo; énfasis en Play; tinte por carácter de la canción (lo primero que se recorta) | Alguien que no conoce el juego señala qué dos cartas van juntas |
+| 3 | 30 nov–4 dic | **S11b, solo Pogo** (`ARRANQUE_S11b_GIGS.md`) | El Bumerán jugable | El gig de Pogo se juega entero |
+| 4–6 | Lun 7-dic | **Balance 2**, **un gig más o D40**, **S12 Congelación** | Balance con la telemetría de Matías; Casa encantada o la canción hasta el Finisher (D40); build de testers y build pública; cierre documental de S11 | La build pública arranca limpia desde el .exe y sin F12 |
+| 7 | 8–10 dic | **PRUEBA-PREP** | Página de itch.io, formulario de 5 o 6 preguntas (la primera: «cuenta cómo se gana y cómo se pierde») y guion de qué mirar | El enlace y el formulario están enviados el 11-dic |
+| 8 | 14–17 dic | **Arreglos de la prueba** | Solo lo que bloquee | Build del 18-dic publicada |
+
+**Pasa a después de la demo:** La fila de los raros y El Vinilo (y Casa encantada si entra D40); el color para
+«misma carta, sube de nivel» si no cabe en COMBOS-VER-1 (POST-DEMO C10); la jam sin límite de canciones.
+
 **Hecho fuera de orden (2026-11-13, desde la sesión 2a bis de MidiGenPlay).**
 
 - **DEV-TEST-1:** cartas TEST con su propio bundle, que entran en la mano al empezar el gig o en cada turno.

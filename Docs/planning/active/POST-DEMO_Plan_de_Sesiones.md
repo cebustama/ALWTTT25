@@ -74,6 +74,18 @@ lo cierran D-PLAN-19 y la revisión tras la demo. Hasta el 11-dic manda `DEMO-12
 | C14 | **LOOP-TIMERS-1** | Idea de Claudio (S11, 28-nov, D24): más habilidades y efectos con retraso medido en loops, para que la canción sea el momento en que pasan cosas. La base ya está (estados con `EndOfLoop`, cuenta atrás en el icono; primer uso, el Bumerán de Pogo). Falta: habilidades del público que se lancen durante la canción (hoy solo actúan en su turno), un planificador de acciones retrasadas, y contenido: Trompa que inhala 1 de Inspiración por loop si no le gusta la canción, el Dormilón que despierta en el primer loop con la banda entera, carta «Crescendo» (+Vibe en el loop N si sigue sonando), estados que duran N loops. Con 2 loops por canción, los retrasos largos cuentan en loops del gig | S11, D24 |
 | C11 | **DUO-1** | El juego no está pensado para el Dúo (smoke 2 de S10, 26-nov): con dos músicos, cada pareja que entra completa «¡Toda la banda!» casi todos los loops; y sobran cartas (la mano llega a 8). Revisar robo, tope de mano y combos por tamaño de banda | smoke 2 S10 |
 
+| C15 | **RESPUESTAS-1** | Idea de Matías (29-nov): respuestas con consecuencias. Una carta muy buena del cantante provoca que alguien del público tape a los de más atrás; gritos que interrumpen en medio del turno de la banda. Va con C14 | `reference/reuniones/2026-11-29_matias_build_0.11.1.md` |
+| C16 | **JAM-1** | Idea de Claudio y Matías (29-nov): quitar el límite de canciones («jam infinita»: te quedas hasta conquistar al público), con el público actuando entre loops o entre canciones. F5 ya tiene «sin límite de canciones» para probarlo. Va con «la canción hasta el Finisher» (`ideas/2026-11-19_cancion_hasta_el_finisher.md`), que puede adelantarse al 7-dic detrás de un ajuste (D40 del replan del 29-nov) | ídem |
+| C17 | **GIGS-RESTO** | Los gigs de Matías que no entraron antes de la prueba: La fila de los raros, El Vinilo y Casa encantada si no entró | replan del 29-nov |
+
+Notas del 29-nov para sesiones que ya existen: **C2** (Matías: que algunos combos multipliquen en vez de
+sumar); **C3** (Matías: cartas de composición verdes que den escudo e Inspiración, «gusano verde»); **C6**
+(Matías: si ganas rápido al público, entran otros); **C10** (Claudio: color para «misma carta, sube de nivel»
+frente a «otra carta», si no cupo en COMBOS-VER-1).
+
+**Fechas (replan del 29-nov):** la prueba cerrada es el 11-dic y la apertura suave el 18-dic, así que el
+Bloque 0 (escuchar la demo) se mueve a la semana del 14-dic para la prueba cerrada y a enero para la apertura.
+
 ## Bloque D · Mundo y contenido
 
 | # | Sesión | Objetivo | Origen |
