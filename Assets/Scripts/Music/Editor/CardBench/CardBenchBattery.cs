@@ -80,6 +80,7 @@ namespace ALWTTT.Music.EditorTools
         private string _btPath;
         private string _btError;
         private int _btIndex;
+        private int _btNoteFor = -1;   // the test whose note the field last showed
         private GUIStyle _btListenStyle;
 
         private int BtCount => _bt?.tests?.Length ?? 0;
@@ -322,6 +323,14 @@ namespace ALWTTT.Music.EditorTools
                         }
                     }
                     EditorGUILayout.LabelField("Note", GUILayout.Width(32));
+                    if (_btNoteFor != _btIndex)
+                    {
+                        // A focused IMGUI text field keeps its own buffer: drop the focus
+                        // so it shows (and saves to) the new test, not the previous one.
+                        GUI.FocusControl(null);
+                        EditorGUIUtility.editingTextField = false;
+                        _btNoteFor = _btIndex;
+                    }
                     string oldNote = v?.note ?? "";
                     string newNote = EditorGUILayout.TextField(oldNote);
                     if (newNote != oldNote)

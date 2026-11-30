@@ -1,7 +1,7 @@
 # Herramientas de prueba — ALWTTT + MidiGenPlay
 
 Mapa corto de **todo lo que sirve para probar**, en los dos proyectos, para diseñar pruebas bien.
-No es autoridad: manda cada SSoT enlazado (y el código). Verificado en código y docs el 2026-11-28.
+No es autoridad: manda cada SSoT enlazado (y el código). Verificado en código y docs el 2026-11-28 (claves de WH-1d añadidas el 2026-11-29).
 «(sin verificar)» = no lo comprobé.
 
 Rutas cortas: `ALW` = `D:\Projects\ALWTTT25`, `MGP` = `D:\Projects\MidiGenPlay\MidiGenPlay`.
@@ -17,7 +17,7 @@ Rutas cortas: `ALW` = `D:\Projects\ALWTTT25`, `MGP` = `D:\Projects\MidiGenPlay\M
 | Menú | `ALWTTT/Card Bench` (los docs lo llaman «ALWTTT ▸ Banco de cartas») |
 | Código | `ALW/Assets/Scripts/Music/Editor/CardBench/CardBenchWindow.cs` (+ `CardBenchModel.cs`) |
 | Qué prueba | Una combinación de cartas con **la misma cadena que el gig**: cartas → modelo → `SongConfigBuilder.FromModel` → `MidiMusicManager.RenderSinglePart`. Fuera de Play. **Solo la parte A, el primer loop.** |
-| Qué controlas | Dos columnas **A/B**: semilla, BPM (0 = el de la semilla), formación, cartas en orden y quién toca cada una; por carta: patrón, progresión, Chord Expression, Arpeggio Rate, schedule, líneas (WH-1a), ritmo armónico (WH-1b), Accent Follow y su bloque, instrumento. Solo de batería (forma, variante, half-time). Mazo JSON (formato DEV-HAND-1) o el de `GigDevSettings`. «B uses A's seed», metrónomo, paleta/mezcla/glosario. |
+| Qué controlas | Dos columnas **A/B**: semilla, BPM (0 = el de la semilla), formación, cartas en orden y quién toca cada una; por carta: patrón, progresión, Chord Expression, Arpeggio Rate, schedule, líneas (WH-1a), ritmo armónico (WH-1b; preparación y swing, WH-1d), cómo marca la batería el plan (WH-1d, categoría «Harmonic Rhythm» de la carta de ritmo), Accent Follow y su bloque, instrumento. Solo de batería (forma, variante, half-time). Mazo JSON (formato DEV-HAND-1) o el de `GigDevSettings`. «B uses A's seed», metrónomo, paleta/mezcla/glosario. |
 | Qué produce | Reproducción en el editor (Maestro), «⇄ Toggle A/B», **▶ with voice** (Zig cantando, render offline), **.wav** (solo la voz), **Export .mid** (`bench_<id>_s<seed>_<hash>.mid`), hash y notas por pista, tabla de batería, log `[CardBench]`, `[MUSICA-1] Bench`, `[VOZ-3] Bench`. |
 | Paridad | «Compare with gig dump…»: compara byte a byte con un `.mid` de `persistentDataPath/MidiDumps/` → IDENTICAL o DIFFERENT con el diff. Verificado IDÉNTICO por Claudio (MGP-BENCH-1, semilla 12345). |
 | Automatizable | A medias: **recetas** por portapapeles («📥 Paste recipe»), 📋 por pista (copia la receta de lo oído, `Recipe()`) y la **batería de pruebas** (abajo), que carga las dos columnas y renderiza sola. No hay batchmode; hay que escuchar. |
@@ -31,15 +31,16 @@ una línea que empieza con `clave=` continúa la anterior. Todo es solo para ese
 | `clear` | (sin claves) vacía la columna: cartas, formación, BPM |
 | `bench` | `seed=` · `bpm=` · `pattern=<DrumPatternData>` (o `-`) · `progression=<ChordProgressionData>` (o `-`) · `card=` (para `pattern`) |
 | `melody` | `card=` (def. `starter_rise_up`) · `who=` (def. Ziggy). Sin ajustes por render |
-| `chords` | `card=` (def. TEST_Chords) · `who=` (def. Sibi) · `expr` · `rate` · `sched` · `phrase` (≥2) · `every` (≥1) · `inst` · `lines=off\|on\|top\|double\|seconds\|root\|low\|card` (`noseconds` = `on`) · `push=off\|8\|16` · `restrike=on\|off` · `breath=off\|16\|8` · `pushdens=0..1` |
+| `chords` | `card=` (def. TEST_Chords) · `who=` (def. Sibi) · `expr` · `rate` · `sched` · `phrase` (≥2) · `every` (≥1) · `inst` · `lines=off\|on\|top\|double\|seconds\|root\|low\|card` (`noseconds` = `on`) · `push=off\|8\|16\|swing` · `restrike=on\|off` · `breath=off\|16\|8` · `pushdens=0..1` · `lead=off\|a\|b\|c` · `leadevery=1\|2` (WH-1d) |
 | `bass` | `card=` (def. TEST_Bass) · `who=` (def. Conito) · `expr` · `sched` · `phrase` · `every` · `inst` · `tone` · `pstyle` · `ptech` · `psnare` · `pdead` · `pseed` · `variant` · `hrfollow=on\|off` |
+| `drums` (WH-1d) | `card=` (def. TEST_Rhythm) · `who=` (def. Robot C2; `_` = espacio) · `pattern=` · `kick=off\|move\|add` · `crash=off\|all\|alt\|phrase` · `hat=keep\|mute` · `snare=` · `openhat=` · `setup=` · `leadin=` (`on\|off`) · `fills=N` (fill cada N compases, solo este render) |
 | `chords` y `bass` (bloque de escucha) | `mode` · `thr` · `max` · `stab` · `boost` · `cut` · `entry` · `close` · `fullChord` · `fullBoost` · `avoid` · `fill` · `lanes` |
 
 `card` como valor (`push=card`, `lines=card`…) vuelve al de la carta. Una clave mal escrita sale como «⚠ not understood».
 Una línea desconocida, como «⚠ unknown line».
 
 **Batería de pruebas** (sección plegable «Test battery», arriba de todo; código en `CardBenchBattery.cs`, clase parcial
-de la ventana). Carga un JSON de pruebas A/B que genera MidiGenPlay:
+de la ventana). Carga un JSON de pruebas A/B que genera MidiGenPlay. Primer uso real: WH-1d (2026-11-30, `MidiGenPlay/Documentation~/research/2026-11-28-wh1d-pruebas/juego.json`, 21 pruebas, sin problemas):
 
 ```json
 { "id": "WH1B-JUEGO", "title": "WH-1b · Harmonic rhythm in game",
@@ -57,7 +58,7 @@ de la ventana). Carga un JSON de pruebas A/B que genera MidiGenPlay:
   receta `a` a la columna A y `b` a la B con el mismo `PasteRecipe` del portapapeles (mismo log «Recipe applied: …»).
 - **Auto-render** (por defecto sí, se recuerda): tras aplicar, renderiza las dos columnas por el camino de «Render
   both». No reproduce solo. Sin auto-render, los resultados anteriores se borran.
-- «What to listen for» muestra `listen`. **Veredicto** ✓ ~ ✗ (pulsar el activo lo quita) y una nota de una línea.
+- «What to listen for» muestra `listen`. **Veredicto** ✓ ~ ✗ (pulsar el activo lo quita) y una nota de una línea. Al cambiar de prueba, el campo de la nota suelta el foco para mostrar la nota de la prueba nueva (arreglado el 2026-11-30).
 - Los veredictos se guardan al cambiar en `<nombre de la batería>.results.json`, junto a la batería (sobrevive a
   recargas y reinicios; si su `id` no coincide con el de la batería, se empieza de cero). «N/M answered».
 - **Copy results** copia el mismo bloque que las páginas HTML: la primera línea es el `id`; después, una por prueba,

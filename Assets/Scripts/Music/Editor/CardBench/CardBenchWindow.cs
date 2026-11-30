@@ -95,6 +95,18 @@ namespace ALWTTT.Music.EditorTools
             public float hrDensity = -1f;        // 0..1
             // bass cards: followHarmonicRhythm (recipe «hrfollow=on|off»). -1 = the card.
             public int hrFollow = -1;
+            // [WH-1d] chord cards: the plan's lead-in (recipe «lead=off|a|b|c leadevery=1|2»).
+            public int hrLead = -1;              // Lead: 0 Off, 1 OnBeat (a), 2 BeatBefore (b), 3 Sixteenth (c)
+            public int hrLeadEvery = -1;         // LeadEvery: 0 every change, 1 every other
+            // [WH-1d] drum cards: how the drums mark the plan (recipe line «drums …»). -1 = the card.
+            public int drKick = -1;              // Kick: 0 off, 1 move, 2 add
+            public int drCrash = -1;             // Crash: 0 off, 1 all, 2 alt, 3 phrase
+            public int drHat = -1;               // HatOnOne: 0 keep, 1 mute
+            public int drSnare = -1;             // 0 / 1
+            public int drOpenHat = -1;           // 0 / 1
+            public int drSetup = -1;             // 0 / 1
+            public int drLeadIn = -1;            // 0 / 1
+            public int drFills = -1;             // fillEveryNMeasures for this render (recipe «fills=4»; 0 = none)
             public bool showAccentBlock;
             public bool accentCustom;
             public AccentFollowSettings accentBlock;
@@ -102,7 +114,13 @@ namespace ALWTTT.Music.EditorTools
         // [WH-1a] Slot.lineMode + 1 → popup label and recipe token (lines=…).
         // «on» = defaults (no seconds since 2026-11-27); «seconds» allows them; «low» plans an octave lower.
         // [WH-1b] recipe tokens: push=off|8|16 (Anticipation order), breath=off|16|8 (Breath order).
-        private static readonly string[] PushTokens = { "off", "8", "16" };
+        private static readonly string[] PushTokens = { "off", "8", "16", "swing" };   // [WH-1d] swing = SwingEighth
+        // [WH-1d] lead=off|a|b|c (Lead order) · leadevery=1|2 · drums kick= crash= hat=
+        private static readonly string[] LeadTokens = { "off", "a", "b", "c" };
+        private static readonly string[] LeadEveryTokens = { "1", "2" };
+        private static readonly string[] KickTokens = { "off", "move", "add" };
+        private static readonly string[] CrashTokens = { "off", "all", "alt", "phrase" };
+        private static readonly string[] HatTokens = { "keep", "mute" };
         private static readonly string[] BreathTokens = { "off", "16", "8" };
         private static readonly string[] OnOff = { "off", "on" };
         private static readonly string[] LineNames = { "(card)", "off", "on", "top", "double", "seconds", "root", "low" };
@@ -444,6 +462,7 @@ namespace ALWTTT.Music.EditorTools
                     { c.slots.RemoveAt(i); GUIUtility.ExitGUI(); }
                 }
                 DrawPatternRow(c, slot);
+                DrawDrumMarkRows(c, i, slot);   // [WH-1d]
                 DrawFollowerRows(c, i, slot);   // [MGP-COMP-ACCENT-2]
             }
             using (new EditorGUILayout.HorizontalScope())
@@ -878,8 +897,29 @@ namespace ALWTTT.Music.EditorTools
             if (s.hrRestrike >= 0) p.Add("restrike=" + OnOff[Mathf.Clamp(s.hrRestrike, 0, 1)]);
             if (s.hrBreath >= 0) p.Add("breath=" + BreathTokens[Mathf.Clamp(s.hrBreath, 0, BreathTokens.Length - 1)]);
             if (s.hrDensity >= 0f) p.Add("pushdens=" + s.hrDensity.ToString("0.##", InvC));
+            if (s.hrLead >= 0) p.Add("lead=" + LeadTokens[Mathf.Clamp(s.hrLead, 0, LeadTokens.Length - 1)]);
+            if (s.hrLeadEvery >= 0) p.Add("leadevery=" + LeadEveryTokens[Mathf.Clamp(s.hrLeadEvery, 0, 1)]);
             return string.Join(" ", p);
         }
+
+        // [WH-1d] the drum card's mark overrides, in recipe tokens.
+        private static string DrumMarkSummary(Slot s)
+        {
+            var p = new List<string>();
+            if (s.drKick >= 0) p.Add("kick=" + KickTokens[Mathf.Clamp(s.drKick, 0, KickTokens.Length - 1)]);
+            if (s.drCrash >= 0) p.Add("crash=" + CrashTokens[Mathf.Clamp(s.drCrash, 0, CrashTokens.Length - 1)]);
+            if (s.drHat >= 0) p.Add("hat=" + HatTokens[Mathf.Clamp(s.drHat, 0, 1)]);
+            if (s.drSnare >= 0) p.Add("snare=" + OnOff[Mathf.Clamp(s.drSnare, 0, 1)]);
+            if (s.drOpenHat >= 0) p.Add("openhat=" + OnOff[Mathf.Clamp(s.drOpenHat, 0, 1)]);
+            if (s.drSetup >= 0) p.Add("setup=" + OnOff[Mathf.Clamp(s.drSetup, 0, 1)]);
+            if (s.drLeadIn >= 0) p.Add("leadin=" + OnOff[Mathf.Clamp(s.drLeadIn, 0, 1)]);
+            if (s.drFills >= 0) p.Add("fills=" + s.drFills);
+            return string.Join(" ", p);
+        }
+
+        private static bool DrumMarkOverridden(Slot s) =>
+            s.drKick >= 0 || s.drCrash >= 0 || s.drHat >= 0 || s.drSnare >= 0 ||
+            s.drOpenHat >= 0 || s.drSetup >= 0 || s.drLeadIn >= 0 || s.drFills >= 0;
 
         // The other column's card of the same role: same position first, else the first one.
         private Slot Counterpart(Column c, int index, TrackRole role)
@@ -890,6 +930,7 @@ namespace ALWTTT.Music.EditorTools
                 var cd = LoadCard(sl.cardGuid);
                 return role == TrackRole.Backing
                     ? BundleOf<BackingCardConfigSO>(cd, TrackRole.Backing) != null
+                    : role == TrackRole.Rhythm ? RhythmBundleOf(cd) != null      // [WH-1d]
                     : BundleOf<BasslineCardConfigSO>(cd, TrackRole.Bassline) != null;
             }
             if (index < o.slots.Count && Is(o.slots[index])) return o.slots[index];
@@ -957,6 +998,7 @@ namespace ALWTTT.Music.EditorTools
                 // [Claudio 2026-11-20] bass: Chord Expression and Arpeggio Tone Mode too.
                 slot.arpeggioRate = -1; slot.forcedProgressionGuid = ""; slot.lineMode = -1;
                 slot.hrPush = -1; slot.hrRestrike = -1; slot.hrBreath = -1; slot.hrDensity = -1f;
+                slot.hrLead = -1; slot.hrLeadEvery = -1;
                 if (Group($"{role}/figure", "Figure", FigureSummary(slot, true), Differs(s => FigureSummary(s, true))))
                 {
                     slot.chordExpression = EnumRow("Chord Expression", slot.chordExpression, bass.chordExpression);
@@ -1145,11 +1187,47 @@ namespace ALWTTT.Music.EditorTools
         }
 
         // [WH-1b] Harmonic rhythm (MidiGenPlay): push / re-strike / breath / density, only for this render.
+        // [WH-1d] drum cards: how the drums mark the chord card's harmonic-rhythm plan.
+        private void DrawDrumMarkRows(Column c, int index, Slot slot)
+        {
+            var r = RhythmBundleOf(LoadCard(slot.cardGuid));
+            if (r == null)
+            {
+                slot.drKick = slot.drCrash = slot.drHat = slot.drSnare = -1;
+                slot.drOpenHat = slot.drSetup = slot.drLeadIn = slot.drFills = -1;
+                return;
+            }
+            var other = Counterpart(c, index, TrackRole.Rhythm);
+            if (!Group("Rhythm/hr", "Harmonic Rhythm", DrumMarkSummary(slot),
+                    other != null && DrumMarkSummary(slot) != DrumMarkSummary(other)))
+                return;
+            var m = r.harmonicRhythmMark ?? new HarmonicRhythmMarkSettings();
+            slot.drKick = TokenRow("Kick", slot.drKick, KickTokens, (int)m.kick,
+                "WH-1d: the kick on a pushed change. add = a kick on the push, the one on the beat stays; move = it moves to the push. " +
+                "Only acts when the chord card has a plan. Recipe: drums kick=off|move|add.");
+            slot.drCrash = TokenRow("Crash", slot.drCrash, CrashTokens, (int)m.crash,
+                "WH-1d: crash on the push — every change, every other one, or the first of each phrase (level 2). Recipe: drums crash=off|all|alt|phrase.");
+            slot.drHat = TokenRow("Hat on the 1", slot.drHat, HatTokens, (int)m.hatOnOne,
+                "WH-1d: mute the hi-hat / ride on the beat after the push. Recipe: drums hat=keep|mute.");
+            slot.drSnare = TokenRow("Snare unison", slot.drSnare, OnOff, m.snareUnison ? 1 : 0,
+                "WH-1d: snare with the kick on the push (the short band hit). Recipe: drums snare=on|off.");
+            slot.drOpenHat = TokenRow("Open hat prep", slot.drOpenHat, OnOff, m.openHatPrep ? 1 : 0,
+                "WH-1d: open hi-hat one beat before the push (rock). Recipe: drums openhat=on|off.");
+            slot.drSetup = TokenRow("Snare set-up", slot.drSetup, OnOff, m.setupSnare ? 1 : 0,
+                "WH-1d: snare on the two eighths before the push (big band). Recipe: drums setup=on|off.");
+            slot.drLeadIn = TokenRow("Ghost lead-in", slot.drLeadIn, OnOff, m.leadIn ? 1 : 0,
+                "WH-1d: ghost kick on the chord card's lead-in point (lead=a|b|c). Recipe: drums leadin=on|off.");
+        }
+
         private static void DrawHarmonicRhythmRows(Slot slot, HarmonicRhythmSettings card)
         {
             card ??= new HarmonicRhythmSettings();
             slot.hrPush = TokenRow("Push", slot.hrPush, PushTokens, (int)card.anticipation,
-                "Harmonic rhythm (WH-1b): every change but the first sounds an eighth (8) or sixteenth (16) early. Recipe: push=off|8|16.");
+                "Harmonic rhythm (WH-1b): every change but the first sounds an eighth (8) or sixteenth (16) early; swing = a third of a beat (WH-1d). Recipe: push=off|8|16|swing.");
+            slot.hrLead = TokenRow("Lead-in", slot.hrLead, LeadTokens, (int)card.lead,
+                "WH-1d: a bass dead note and a ghost kick before each push. a = on the beat before (the 4), b = one beat before, c = a sixteenth before. Recipe: lead=off|a|b|c.");
+            slot.hrLeadEvery = TokenRow("Lead-in every", slot.hrLeadEvery, LeadEveryTokens, (int)card.leadEvery,
+                "WH-1d: lead-in on every pushed change (1) or every other one (2). Recipe: leadevery=1|2.");
             slot.hrRestrike = TokenRow("Re-strike", slot.hrRestrike, OnOff, card.restrike ? 1 : 0,
                 "Re-strike on the & of 3 (WH-1b). Recipe: restrike=on|off.");
             slot.hrBreath = TokenRow("Breath", slot.hrBreath, BreathTokens, (int)card.breath,
@@ -1258,11 +1336,13 @@ namespace ALWTTT.Music.EditorTools
                                        string.IsNullOrEmpty(slot.paletteVariant) &&
                                        string.IsNullOrEmpty(slot.forcedInstrument) &&
                                        slot.lineMode < 0 && slot.hrPush < 0 && slot.hrRestrike < 0 &&
-                                       slot.hrBreath < 0 && slot.hrDensity < 0f && slot.hrFollow < 0)) continue;
+                                       slot.hrBreath < 0 && slot.hrDensity < 0f && slot.hrFollow < 0 &&
+                                       slot.hrLead < 0 && slot.hrLeadEvery < 0 && !DrumMarkOverridden(slot))) continue;
 
                 TrackRole role;
                 if (BundleOf<BackingCardConfigSO>(card, TrackRole.Backing) != null) role = TrackRole.Backing;
                 else if (BundleOf<BasslineCardConfigSO>(card, TrackRole.Bassline) != null) role = TrackRole.Bassline;
+                else if (RhythmBundleOf(card) != null) role = TrackRole.Rhythm;   // [WH-1d] the drum mark
                 else continue;
                 var bundle = card.CompositionPayload.TrackAction.styleBundle;
                 var entry = part0.tracks.FirstOrDefault(e => e != null && e.musicianId == target.CharacterId &&
@@ -1342,7 +1422,8 @@ namespace ALWTTT.Music.EditorTools
                         }
                     }
                     // [WH-1b] harmonic rhythm on a fresh copy of the card's block.
-                    if (slot.hrPush >= 0 || slot.hrRestrike >= 0 || slot.hrBreath >= 0 || slot.hrDensity >= 0f)
+                    if (slot.hrPush >= 0 || slot.hrRestrike >= 0 || slot.hrBreath >= 0 || slot.hrDensity >= 0f ||
+                        slot.hrLead >= 0 || slot.hrLeadEvery >= 0)
                     {
                         var src = bc.harmonicRhythm ?? new HarmonicRhythmSettings();
                         var hr = new HarmonicRhythmSettings
@@ -1351,10 +1432,13 @@ namespace ALWTTT.Music.EditorTools
                             restrike = slot.hrRestrike >= 0 ? slot.hrRestrike == 1 : src.restrike,
                             breath = slot.hrBreath >= 0 ? (HarmonicRhythmSettings.Breath)slot.hrBreath : src.breath,
                             density = slot.hrDensity >= 0f ? Mathf.Clamp01(slot.hrDensity) : src.density,
+                            lead = slot.hrLead >= 0 ? (HarmonicRhythmSettings.Lead)slot.hrLead : src.lead,
+                            leadEvery = slot.hrLeadEvery >= 0 ? (HarmonicRhythmSettings.LeadEvery)slot.hrLeadEvery : src.leadEvery,
                         };
                         bc.harmonicRhythm = hr;
                         parts.Add($"harmonic rhythm push={PushTokens[(int)hr.anticipation]} restrike={OnOff[hr.restrike ? 1 : 0]} " +
-                                  $"breath={BreathTokens[(int)hr.breath]} pushdens={hr.density:0.##}");
+                                  $"breath={BreathTokens[(int)hr.breath]} pushdens={hr.density:0.##} " +
+                                  $"lead={LeadTokens[(int)hr.lead]} leadevery={LeadEveryTokens[(int)hr.leadEvery]}");
                     }
                     // [MUSICA-1b] bar-plan schedule (the package only reads it under Random)
                     if (slot.articSchedule >= 0)
@@ -1378,6 +1462,27 @@ namespace ALWTTT.Music.EditorTools
                                       ? $"N={bc.articulationPhraseBars}" : $"every {bc.articulationAlternateEvery}") +
                                   $", figure {bc.chordExpression}" +
                                   (bc.chordExpression != ChordExpressionType.Random ? " (fixed: the schedule does nothing)" : ""));
+                }
+                // [WH-1d] drum cards: the harmonic-rhythm mark, on a fresh copy of the card's block.
+                if (copy is RhythmCardConfigSO rcm && DrumMarkOverridden(slot))
+                {
+                    var src = rcm.harmonicRhythmMark ?? new HarmonicRhythmMarkSettings();
+                    var mk = new HarmonicRhythmMarkSettings
+                    {
+                        kick = slot.drKick >= 0 ? (HarmonicRhythmMarkSettings.Kick)slot.drKick : src.kick,
+                        crash = slot.drCrash >= 0 ? (HarmonicRhythmMarkSettings.Crash)slot.drCrash : src.crash,
+                        hatOnOne = slot.drHat >= 0 ? (HarmonicRhythmMarkSettings.HatOnOne)slot.drHat : src.hatOnOne,
+                        snareUnison = slot.drSnare >= 0 ? slot.drSnare == 1 : src.snareUnison,
+                        openHatPrep = slot.drOpenHat >= 0 ? slot.drOpenHat == 1 : src.openHatPrep,
+                        setupSnare = slot.drSetup >= 0 ? slot.drSetup == 1 : src.setupSnare,
+                        leadIn = slot.drLeadIn >= 0 ? slot.drLeadIn == 1 : src.leadIn,
+                    };
+                    rcm.harmonicRhythmMark = mk;
+                    if (slot.drFills >= 0) { rcm.fillEveryNMeasures = slot.drFills; parts.Add($"fills every {slot.drFills}"); }
+                    parts.Add($"drums mark kick={KickTokens[(int)mk.kick]} crash={CrashTokens[(int)mk.crash]} " +
+                              $"hat={HatTokens[(int)mk.hatOnOne]} snare={OnOff[mk.snareUnison ? 1 : 0]} " +
+                              $"openhat={OnOff[mk.openHatPrep ? 1 : 0]} setup={OnOff[mk.setupSnare ? 1 : 0]} " +
+                              $"leadin={OnOff[mk.leadIn ? 1 : 0]}");
                 }
                 if (copy is BasslineCardConfigSO bt)
                 {
@@ -1522,9 +1627,13 @@ namespace ALWTTT.Music.EditorTools
                 // [WH-1b] only when the harmonic-rhythm block is on.
                 var hrc = bc.harmonicRhythm;
                 if (hrc != null && hrc.IsActive)
+                {
                     sb.Append(string.Format(inv, " push={0} restrike={1} breath={2} pushdens={3:0.##}",
                         PushTokens[(int)hrc.anticipation], OnOff[hrc.restrike ? 1 : 0],
                         BreathTokens[(int)hrc.breath], hrc.density));
+                    if (hrc.lead != HarmonicRhythmSettings.Lead.Off)   // [WH-1d]
+                        sb.Append($" lead={LeadTokens[(int)hrc.lead]} leadevery={LeadEveryTokens[(int)hrc.leadEvery]}");
+                }
                 if (bc.chordExpression == ChordExpressionType.Random)
                 {
                     sb.Append($" sched={bc.articulationSchedule}");
@@ -1661,6 +1770,47 @@ namespace ALWTTT.Music.EditorTools
                     if (ms == null) log.Add("⚠ no melody card in the column");
                     continue;
                 }
+                // [WH-1d] «drums card=TEST_Rhythm who=Robot_C2 pattern=FF_Rock8c kick=add crash=alt hat=mute
+                // snare=on openhat=on setup=on leadin=on»: the drum card and how it marks the plan.
+                if (kind == "drums")
+                {
+                    var ds = EnsureSlot(c, cd => RhythmBundleOf(cd) != null,
+                        Get("card") ?? "TEST_Rhythm", (Get("who") ?? "Robot C2").Replace("_", " "), log);
+                    if (ds == null) { log.Add("⚠ no rhythm card in the column"); continue; }
+                    var dbad = new List<string>();
+                    void DTok(string k, string[] toks, ref int field)
+                    {
+                        if (!(Get(k) is string tv)) return;
+                        if (tv.Equals("card", StringComparison.OrdinalIgnoreCase)) { field = -1; return; }
+                        int ix = Array.FindIndex(toks, tx => tx.Equals(tv, StringComparison.OrdinalIgnoreCase));
+                        if (ix < 0) dbad.Add(k); else field = ix;
+                    }
+                    if (Get("pattern") is string dpn)
+                    {
+                        var pat = dpn == "-" ? null : AllAssets<DrumPatternData>().FirstOrDefault(x => x.name == dpn);
+                        if (dpn != "-" && pat == null) log.Add($"⚠ pattern «{dpn}» not found");
+                        else { ds.forcedPatternGuid = pat == null ? "" : GuidOf(pat); log.Add($"pattern {dpn}"); }
+                    }
+                    DTok("kick", KickTokens, ref ds.drKick);
+                    DTok("crash", CrashTokens, ref ds.drCrash);
+                    DTok("hat", HatTokens, ref ds.drHat);
+                    DTok("snare", OnOff, ref ds.drSnare);
+                    DTok("openhat", OnOff, ref ds.drOpenHat);
+                    DTok("setup", OnOff, ref ds.drSetup);
+                    DTok("leadin", OnOff, ref ds.drLeadIn);
+                    if (Get("fills") is string dfi)
+                    {
+                        if (dfi.Equals("card", StringComparison.OrdinalIgnoreCase)) ds.drFills = -1;
+                        else if (int.TryParse(dfi, out var fv) && fv >= 0) ds.drFills = fv;
+                        else dbad.Add("fills");
+                    }
+                    var known = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+                        { "card", "who", "pattern", "kick", "crash", "hat", "snare", "openhat", "setup", "leadin", "fills" };
+                    dbad.AddRange(kv.Keys.Where(k => !known.Contains(k)));
+                    log.Add("drums " + (DrumMarkSummary(ds).Length > 0 ? DrumMarkSummary(ds) : "(card)") +
+                            (dbad.Count > 0 ? $" — ⚠ not understood: {string.Join(", ", dbad)}" : ""));
+                    continue;
+                }
                 if (kind != "chords" && kind != "bass") { log.Add($"⚠ unknown line: «{parts[0]}»"); continue; }
 
                 bool chords = kind == "chords";
@@ -1720,6 +1870,8 @@ namespace ALWTTT.Music.EditorTools
                     Tok("push", PushTokens, ref target.hrPush);
                     Tok("restrike", OnOff, ref target.hrRestrike);
                     Tok("breath", BreathTokens, ref target.hrBreath);
+                    Tok("lead", LeadTokens, ref target.hrLead);              // [WH-1d]
+                    Tok("leadevery", LeadEveryTokens, ref target.hrLeadEvery);
                     if (Get("pushdens") is string pd)
                     {
                         if (pd.Equals("card", StringComparison.OrdinalIgnoreCase)) target.hrDensity = -1f;

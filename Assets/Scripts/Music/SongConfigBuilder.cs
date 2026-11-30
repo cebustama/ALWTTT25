@@ -474,7 +474,7 @@ namespace ALWTTT.Music
                 if (tr == null || string.IsNullOrEmpty(tr.musicianId)) continue;
                 var key = new MusicianTrackKey(tr.musicianId, tr.role);
                 result[key] = ComputeHashFromTrackEntry(tr, GainSegment(mixGains, key))
-                            + ListenSegment(tr, p.tracks);
+                            + ListenSegment(tr, p.tracks) + HarmonicRhythmSegment(tr, p.tracks);
             }
             return result;
         }
@@ -492,6 +492,32 @@ namespace ALWTTT.Music
         // Backing already struck (avoidClaimedAccents, D10), so those Backing
         // tracks enter the bass's hash as "|bx:". Both segments stay "" for
         // every card that doesn't listen — hash VALUES unchanged.
+        // [WH-1d D6, MidiGenPlay] closes the open WH-1b debt (bass SSoT §3.10):
+        // a bass that follows the harmonic-rhythm plan and drums that mark it
+        // render differently when the plan of the part's chord card changes
+        // (the chords' own hash already covers it), so the identity of the
+        // Backing tracks with an active plan enters their hash as "|hr:".
+        // "" when no Backing has a plan (every card today) — hash VALUES
+        // unchanged.
+        private static string HarmonicRhythmSegment(
+            SongCompositionUI.TrackEntry tr,
+            IReadOnlyList<SongCompositionUI.TrackEntry> partTracks)
+        {
+            bool reads =
+                (tr.role == TrackRole.Rhythm && tr.styleBundle is RhythmCardConfigSO rc &&
+                 rc.harmonicRhythmMark != null && rc.harmonicRhythmMark.Marks) ||
+                (tr.role == TrackRole.Bassline &&
+                 (!(tr.styleBundle is BasslineCardConfigSO bq) || BassConfigs(bq).Any(x => x.followHarmonicRhythm)));
+            if (!reads) return "";
+            var planners = partTracks
+                .Where(t => t != null && t.role == TrackRole.Backing &&
+                            t.styleBundle is BackingCardConfigSO bc &&
+                            bc.harmonicRhythm != null && bc.harmonicRhythm.IsActive)
+                .Select(t => (t.musicianId ?? "_") + "~" + ComputeHashFromTrackEntry(t))
+                .ToList();
+            return planners.Count > 0 ? "|hr:" + string.Join(";", planners) : "";
+        }
+
         private static string ListenSegment(
             SongCompositionUI.TrackEntry tr,
             IReadOnlyList<SongCompositionUI.TrackEntry> partTracks)
