@@ -30,7 +30,7 @@ una línea que empieza con `clave=` continúa la anterior. Todo es solo para ese
 |---|---|
 | `clear` | (sin claves) vacía la columna: cartas, formación, BPM |
 | `bench` | `seed=` · `bpm=` · `pattern=<DrumPatternData>` (o `-`) · `progression=<ChordProgressionData>` (o `-`) · `card=` (para `pattern`) |
-| `melody` | `card=` (def. `starter_rise_up`; con claves `fig…` y sin `card=`, def. `TEST_MelodyFigure`) · `who=` (def. Ziggy; `_` = espacio) · **figura (MEL-FIG-BENCH, 2026-11-30):** `fig.<campo>=<valor>` para cualquier campo de `MelodyFigurePlanner.Settings` con su nombre de C# (`figure`, `up`, `down`, `range`, `direction`, `atTop`, `rhythm`, `density`, `syncopation`, `rests`, `swing`, `variation`, `postLeap`, `chordOnStrong`, `cadence`, `repeat`, `crescendo`, `signature`, `phraseBars`, `period`, `pedal`, `form`, `motifBars`, `climax`, `randomFigure`, `holds`, `slides`, `blueNotes`, `rise`) · `figseed=N` (`figureSeed`) · `figvary=0\|1` (`figureVaryPerSong`) · `figbase=card\|defaults` (parte de los valores de la carta o de los por defecto del taller, `new Settings()`) |
+| `melody` | `card=` (def. `starter_rise_up`; con claves `fig…` y sin `card=`, def. `TEST_MelodyFigure`) · `who=` (def. Ziggy; `_` = espacio) · **figura (MEL-FIG-BENCH, 2026-11-30):** `fig.<campo>=<valor>` para cualquier campo de `MelodyFigurePlanner.Settings` con su nombre de C# (`figure`, `up`, `down`, `range`, `direction`, `atTop`, `rhythm`, `density`, `syncopation`, `rests`, `swing`, `variation`, `postLeap`, `chordOnStrong`, `cadence`, `repeat`, `crescendo`, `signature`, `phraseBars`, `period`, `pedal`, `form`, `motifBars`, `climax`, `randomFigure`, `holds`, `slides`, `blueNotes`, `rise`) · `figseed=N` (`figureSeed`) · `figvary=0\|1` (`figureVaryPerSong`) · `figbase=card\|defaults` (parte de los valores de la carta o de los por defecto del taller, `new Settings()`) · **escucha (V7, 2026-11-30):** `listen=on\|off` (`MelodyListenSettings.mode`) y `lis.<campo>=<valor>` para cualquier campo de `MelodyListenSettings` (`threshold`, `breatheInFills`, `breatheChance`, `landAfterFill`, `magnet`, `holdOnCrash`, `anticipateKick=Off\|All\|Half`, `dodgeSnare`, `reinforce`, `pushWithBand=Off\|Push\|PushLeadBreath`, `bandHits=Ignore\|Avoid\|Double\|DoubleTurn`, `shortUnison`, `turnsWithBass`); parten del bloque de la carta |
 | `chords` | `card=` (def. TEST_Chords) · `who=` (def. Sibi) · `expr` · `rate` · `sched` · `phrase` (≥2) · `every` (≥1) · `inst` · `lines=off\|on\|top\|double\|seconds\|root\|low\|card` (`noseconds` = `on`) · `push=off\|8\|16\|swing` · `restrike=on\|off` · `breath=off\|16\|8` · `pushdens=0..1` · `lead=off\|a\|b\|c` · `leadevery=1\|2` (WH-1d) |
 | `bass` | `card=` (def. TEST_Bass) · `who=` (def. Conito) · `expr` · `sched` · `phrase` · `every` · `inst` · `tone` · `pstyle` · `ptech` · `psnare` · `pdead` · `pseed` · `variant` · `hrfollow=on\|off` |
 | `drums` (WH-1d) | `card=` (def. TEST_Rhythm) · `who=` (def. Robot C2; `_` = espacio) · `pattern=` · `kick=off\|move\|add` · `crash=off\|all\|alt\|phrase` · `hat=keep\|mute` · `snare=` · `openhat=` · `setup=` · `leadin=` (`on\|off`) · `fills=N` (fill cada N compases, solo este render) |
@@ -51,6 +51,11 @@ melody fig.figure=ZigZag fig.density=0.45 fig.syncopation=0.3 fig.swing=0 figsee
   (`ZigZag`, sin distinguir mayúsculas) o por número (`fig.figure=1`). Un campo desconocido o un valor que no se lee sale
   en el log como «⚠ not understood» y se ignora; el resto se aplica.
 - Cada línea `melody` **sustituye** los ajustes de figura anteriores (una línea `melody` sin claves `fig…` vuelve a la carta).
+- **Escucha (V7):** `melody card=zig_grito listen=on lis.bandHits=Double lis.shortUnison=1` enciende «Listen to the band»
+  en la copia. Para una prueba de un solo comportamiento, escribe **todas** las claves `lis.` (los valores por defecto
+  del bloque encendido son respirar en el fill, empujar y dejar hueco); así lo hace `build_juego.py` de V7. La escucha
+  solo actúa en modo figura; la consola dice `[V7-LISTEN] Bench:` con lo aplicado. La fila «Figure (recipe)» muestra
+  también los `lis.`, y **clear** los quita.
   La carta los muestra en una fila «Figure (recipe): …» con un botón **clear**.
 - Si la carta está en modo Procedural, el render la pasa a Figure (aviso en la lista del render). Si tiene
   `patternOverride`, ese patrón gana y la figura no se oye (aviso). El modo figura solo actúa en 4/4.
@@ -58,7 +63,7 @@ melody fig.figure=ZigZag fig.density=0.45 fig.syncopation=0.3 fig.swing=0 figsee
   así que dos recetas con distinta figura nunca comparten stem. En el gig la clave usa `GetInstanceID()` del bundle.
 
 **Batería de pruebas** (sección plegable «Test battery», arriba de todo; código en `CardBenchBattery.cs`, clase parcial
-de la ventana). Carga un JSON de pruebas A/B que genera MidiGenPlay. Primer uso real: WH-1d (2026-11-30, `MidiGenPlay/Documentation~/research/2026-11-28-wh1d-pruebas/juego.json`, 21 pruebas, sin problemas):
+de la ventana). Carga un JSON de pruebas A/B que genera MidiGenPlay. Primer uso real: WH-1d (2026-11-30, `MidiGenPlay/Documentation~/research/2026-11-28-wh1d-pruebas/juego.json`, 21 pruebas, sin problemas). La de V7 (melodía que escucha, 15 pruebas con las cartas de Zig): `…/2026-11-30-v7-pruebas/juego.json`, de `build_juego.py`:
 
 ```json
 { "id": "WH1B-JUEGO", "title": "WH-1b · Harmonic rhythm in game",

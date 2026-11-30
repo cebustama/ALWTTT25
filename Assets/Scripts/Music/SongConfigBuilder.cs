@@ -507,7 +507,10 @@ namespace ALWTTT.Music
                 (tr.role == TrackRole.Rhythm && tr.styleBundle is RhythmCardConfigSO rc &&
                  rc.harmonicRhythmMark != null && rc.harmonicRhythmMark.Marks) ||
                 (tr.role == TrackRole.Bassline &&
-                 (!(tr.styleBundle is BasslineCardConfigSO bq) || BassConfigs(bq).Any(x => x.followHarmonicRhythm)));
+                 (!(tr.styleBundle is BasslineCardConfigSO bq) || BassConfigs(bq).Any(x => x.followHarmonicRhythm))) ||
+                // [V7 D0 = A] a figure melody reads the chord where the plan makes it sound.
+                (tr.role == TrackRole.Melody && tr.styleBundle is MelodyCardConfigSO mq &&
+                 mq.melodyMode == MelodyCardConfigSO.MelodyMode.Figure);
             if (!reads) return "";
             var planners = partTracks
                 .Where(t => t != null && t.role == TrackRole.Backing &&
@@ -545,6 +548,24 @@ namespace ALWTTT.Music
             else if (tr.role == TrackRole.Backing && tr.styleBundle is BackingCardConfigSO backingCard)
             {
                 listens = Follows(backingCard);
+            }
+            else if (tr.role == TrackRole.Melody && tr.styleBundle is MelodyCardConfigSO melodyCard)
+            {
+                // [V7 D7, MidiGenPlay MGP-MEL-LISTEN-1] a melody that listens hears the
+                // drums and the claims of the chords and bass that strike: their
+                // identities enter its hash ("|rx:" + "|bx:"). "" for every card
+                // that doesn't listen — hash VALUES unchanged.
+                listens = melodyCard.ListensToBand;
+                if (listens)
+                {
+                    var strikers = partTracks
+                        .Where(t => t != null &&
+                                    ((t.role == TrackRole.Backing && t.styleBundle is BackingCardConfigSO bc && Follows(bc)) ||
+                                     (t.role == TrackRole.Bassline && t.styleBundle is BasslineCardConfigSO bs && bs.ListensToDrums())))
+                        .Select(t => (t.musicianId ?? "_") + "~" + ComputeHashFromTrackEntry(t))
+                        .ToList();
+                    if (strikers.Count > 0) claims = "|bx:" + string.Join(";", strikers);
+                }
             }
             else return "";
             if (!listens) return "";

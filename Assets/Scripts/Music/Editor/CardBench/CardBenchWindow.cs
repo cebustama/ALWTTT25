@@ -115,6 +115,9 @@ namespace ALWTTT.Music.EditorTools
             public bool melFigSeedSet;           // figseed= given
             public int melFigSeed;               // figureSeed
             public int melFigVary = -1;          // figureVaryPerSong: -1 = the card; 0 / 1
+            // [V7, MGP-MEL-LISTEN-1] melody listens to the band: «listen=on lis.bandHits=Double
+            // lis.pushWithBand=PushLeadBreath», validated "field=value" tokens (MelodyListenSettings).
+            public string melLis = "";
             public bool showAccentBlock;
             public bool accentCustom;
             public AccentFollowSettings accentBlock;
@@ -932,7 +935,11 @@ namespace ALWTTT.Music.EditorTools
 
         // [MEL-FIG-BENCH] melody figure overrides (recipe only).
         private static bool MelodyFigOverridden(Slot s) =>
-            !string.IsNullOrEmpty(s.melFig) || s.melFigDefaults || s.melFigSeedSet || s.melFigVary >= 0;
+            !string.IsNullOrEmpty(s.melFig) || s.melFigDefaults || s.melFigSeedSet || s.melFigVary >= 0 ||
+            !string.IsNullOrEmpty(s.melLis);
+
+        private static void ClearMelodyOverrides(Slot s)
+        { s.melFig = ""; s.melFigDefaults = false; s.melFigSeedSet = false; s.melFigVary = -1; s.melLis = ""; }
 
         private static string MelodyFigSummary(Slot s)
         {
@@ -942,6 +949,8 @@ namespace ALWTTT.Music.EditorTools
                 p.AddRange(s.melFig.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Select(t => "fig." + t));
             if (s.melFigSeedSet) p.Add("figseed=" + s.melFigSeed);
             if (s.melFigVary >= 0) p.Add("figvary=" + s.melFigVary);
+            if (!string.IsNullOrEmpty(s.melLis))
+                p.AddRange(s.melLis.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Select(t => "lis." + t));
             return string.Join(" ", p);
         }
 
@@ -949,12 +958,19 @@ namespace ALWTTT.Music.EditorTools
         // (case-insensitive). int / double / float: InvariantCulture; bool: 1|0|true|false|on|off;
         // enum: name or number. False + why when the field is unknown or the value doesn't parse.
         private static bool TrySetFigField(MelodyFigurePlanner.Settings st, string name, string value, out string why)
+            => TrySetField(st, "fig", name, value, out why);
+
+        // [V7] the same for MelodyListenSettings («lis.<field>=<value>»).
+        private static bool TrySetLisField(MelodyListenSettings ls, string name, string value, out string why)
+            => TrySetField(ls, "lis", name, value, out why);
+
+        private static bool TrySetField(object st, string prefix, string name, string value, out string why)
         {
             why = null;
-            var f = typeof(MelodyFigurePlanner.Settings).GetField(name ?? "",
+            var f = st.GetType().GetField(name ?? "",
                 System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance |
                 System.Reflection.BindingFlags.IgnoreCase);
-            if (f == null) { why = $"fig.{name}: unknown field"; return false; }
+            if (f == null) { why = $"{prefix}.{name}: unknown field"; return false; }
             var inv = System.Globalization.CultureInfo.InvariantCulture;
             var ft = f.FieldType;
             object v = null;
@@ -993,8 +1009,8 @@ namespace ALWTTT.Music.EditorTools
                     if (match != null) v = Enum.Parse(ft, match);
                 }
             }
-            else { why = $"fig.{f.Name}: type {ft.Name} not supported by the bench"; return false; }
-            if (v == null) { why = $"fig.{f.Name}={value}: expected {hint}"; return false; }
+            else { why = $"{prefix}.{f.Name}: type {ft.Name} not supported by the bench"; return false; }
+            if (v == null) { why = $"{prefix}.{f.Name}={value}: expected {hint}"; return false; }
             f.SetValue(st, v);
             return true;
         }
@@ -1270,7 +1286,7 @@ namespace ALWTTT.Music.EditorTools
             if (!MelodyFigOverridden(slot)) return;
             if (BundleOf<MelodyCardConfigSO>(LoadCard(slot.cardGuid), TrackRole.Melody) == null)
             {
-                slot.melFig = ""; slot.melFigDefaults = false; slot.melFigSeedSet = false; slot.melFigVary = -1;
+                ClearMelodyOverrides(slot);
                 return;
             }
             using (new EditorGUILayout.HorizontalScope())
@@ -1278,10 +1294,11 @@ namespace ALWTTT.Music.EditorTools
                 GUILayout.Space(94);
                 EditorGUILayout.LabelField(new GUIContent("Figure (recipe): " + MelodyFigSummary(slot),
                     "Melody figure overrides for this render only, on a copy of the card's MelodyCardConfigSO. " +
-                    "Recipe: melody fig.<field>=<value> figseed=N figvary=0|1 figbase=card|defaults."),
+                    "Recipe: melody fig.<field>=<value> figseed=N figvary=0|1 figbase=card|defaults " +
+                    "listen=on|off lis.<field>=<value> (MelodyListenSettings)."),
                     EditorStyles.miniLabel);
                 if (GUILayout.Button(new GUIContent("clear", "Back to the card's figure settings."), GUILayout.Width(50)))
-                { slot.melFig = ""; slot.melFigDefaults = false; slot.melFigSeedSet = false; slot.melFigVary = -1; }
+                ClearMelodyOverrides(slot);
             }
         }
 
@@ -1671,6 +1688,24 @@ namespace ALWTTT.Music.EditorTools
                         if (why != null) info.Add($"⚠ «{card.DisplayName}»: {why} (ignored).");
                     }
                     mc.figureSettings = st;
+                    // [V7] listen to the band: a copy of the card's block, then the recipe's fields.
+                    if (!string.IsNullOrEmpty(slot.melLis))
+                    {
+                        var ls = mc.listen != null
+                            ? JsonUtility.FromJson<MelodyListenSettings>(JsonUtility.ToJson(mc.listen))
+                            : new MelodyListenSettings();
+                        foreach (var tok in slot.melLis.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
+                        {
+                            int eq = tok.IndexOf('=');
+                            string why = eq <= 0 ? $"lis.{tok}: no value"
+                                       : TrySetLisField(ls, tok.Substring(0, eq), tok.Substring(eq + 1), out var w) ? null : w;
+                            if (why != null) info.Add($"⚠ «{card.DisplayName}»: {why} (ignored).");
+                        }
+                        mc.listen = ls;
+                        Debug.Log($"[V7-LISTEN] Bench: «{card.DisplayName}» listen={ls.mode} push={ls.pushWithBand} " +
+                                  $"band={ls.bandHits} breathe={ls.breatheInFills}@{ls.breatheChance} turns={ls.turnsWithBass} " +
+                                  $"magnet={ls.magnet} hold={ls.holdOnCrash} kick={ls.anticipateKick} snare={ls.dodgeSnare}");
+                    }
                     if (slot.melFigSeedSet) mc.figureSeed = slot.melFigSeed;
                     if (slot.melFigVary >= 0) mc.figureVaryPerSong = slot.melFigVary == 1;
                     if (mc.melodyMode != MelodyCardConfigSO.MelodyMode.Figure)
@@ -1895,15 +1930,18 @@ namespace ALWTTT.Music.EditorTools
                 // is never touched). With fig keys and no card=, the base is TEST_MelodyFigure.
                 if (kind == "melody")
                 {
-                    bool figKeys = kv.Keys.Any(k => k.StartsWith("fig", StringComparison.OrdinalIgnoreCase));
+                    bool figKeys = kv.Keys.Any(k => k.StartsWith("fig", StringComparison.OrdinalIgnoreCase) ||
+                                                    k.StartsWith("lis", StringComparison.OrdinalIgnoreCase));
                     var ms = EnsureSlot(c, cd => BundleOf<MelodyCardConfigSO>(cd, TrackRole.Melody) != null,
                         Get("card") ?? (figKeys ? "TEST_MelodyFigure" : "starter_rise_up"),
                         (Get("who") ?? "Ziggy").Replace("_", " "), log);
                     if (ms == null) { log.Add("⚠ no melody card in the column"); continue; }
-                    ms.melFig = ""; ms.melFigDefaults = false; ms.melFigSeedSet = false; ms.melFigVary = -1;
+                    ClearMelodyOverrides(ms);
                     var mbad = new List<string>();
                     var good = new List<string>();
+                    var lgood = new List<string>();
                     var probe = new MelodyFigurePlanner.Settings();
+                    var lprobe = new MelodyListenSettings();
                     foreach (var pair in kv)
                     {
                         var k = pair.Key;
@@ -1912,6 +1950,20 @@ namespace ALWTTT.Music.EditorTools
                             var fname = k.Substring(4);
                             if (TrySetFigField(probe, fname, pair.Value, out var why)) good.Add(fname + "=" + pair.Value);
                             else mbad.Add(why);
+                        }
+                        // [V7] «listen=on|off» and «lis.<field>=<value>» (MelodyListenSettings).
+                        else if (k.Equals("listen", StringComparison.OrdinalIgnoreCase))
+                        {
+                            var lv = pair.Value.ToLowerInvariant();
+                            if (lv == "1" || lv == "on" || lv == "true") lgood.Insert(0, "mode=On");
+                            else if (lv == "0" || lv == "off" || lv == "false") lgood.Insert(0, "mode=Off");
+                            else mbad.Add($"listen={pair.Value}: expected on|off");
+                        }
+                        else if (k.StartsWith("lis.", StringComparison.OrdinalIgnoreCase))
+                        {
+                            var lname = k.Substring(4);
+                            if (TrySetLisField(lprobe, lname, pair.Value, out var lwhy)) lgood.Add(lname + "=" + pair.Value);
+                            else mbad.Add(lwhy);
                         }
                         else if (k.Equals("figseed", StringComparison.OrdinalIgnoreCase))
                         {
@@ -1937,6 +1989,7 @@ namespace ALWTTT.Music.EditorTools
                             mbad.Add($"{k}: unknown key");
                     }
                     ms.melFig = string.Join(" ", good);
+                    ms.melLis = string.Join(" ", lgood);
                     var msum = MelodyFigSummary(ms);
                     log.Add("melody " + (msum.Length > 0 ? msum : "(card)") +
                             (mbad.Count > 0 ? $" — ⚠ not understood: {string.Join("; ", mbad)}" : ""));
