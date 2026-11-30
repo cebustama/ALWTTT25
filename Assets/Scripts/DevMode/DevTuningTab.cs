@@ -49,6 +49,12 @@ namespace ALWTTT.DevMode
             Flt(K.ComboLayers,   "Combos",  "Capas: multiplicador por loop con entrada", 1f, 3f, 0.25f,
                 () => Gm?.Meters != null ? Gm.Meters.LayersMultiplierStep : 1.5f, "siguiente previsión"),
             Int(K.LoopMeasures,  "Música",  "Compases por loop",        2, 16, () => 8, "siguiente canción"),
+            // [BAL-1] Balance: dificultad del gig sin recompilar.
+            Int(K.AudienceLifePct, "Balance", "Vida del público (% del asset)", 25, 200, () => 100, "siguiente gig"),
+            Flt(K.HypeStart,     "Balance", "Hype al empezar cada canción", 0f, 60f, 5f,
+                () => Gm?.Meters != null ? Gm.Meters.StartingSongHype : 25f, "siguiente canción"),
+            Flt(K.FinisherVibe,  "Balance", "Vibe de los Finishers (multiplicador)", 0.5f, 4f, 0.25f,
+                () => 1f, "siguiente Finisher"),
         };
 
         private static Setting Int(string key, string group, string label, int min, int max, Func<float> asset, string when) =>

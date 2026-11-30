@@ -34,11 +34,17 @@ namespace ALWTTT.DevMode
     ///   Editor:       &lt;projectRoot&gt;/DevTelemetry/gig_runs_YYYY-MM-DD.jsonl
     ///   Dev player:   Application.persistentDataPath/DevTelemetry/…
     /// Never under Assets/ or Resources/ (no importer churn, never shipped).
+    ///
+    /// [BAL-1] v4: cada registro lleva «balance» (BalanceTrace: loops, Big Num previsto/real,
+    /// combos, Finishers, público al empezar y acabar cada canción) y cada jugada su loop.
+    /// Además, DevTelemetry/ultimo_gig.json se reescribe al cerrar cada canción (gig en curso,
+    /// también si se abandona) y al acabar el gig. Los indicadores se calculan fuera del juego:
+    /// Tools/telemetria/resumen.py.
     /// </summary>
     public static class DevRunTelemetryLogger
     {
         private const string Tag = "[DevRunTelemetryLogger]";
-        private const int SchemaVersion = 3; // [S6] v2: lineupId · [DEV-TUNING-1] v3: factory, tuning
+        private const int SchemaVersion = 4; // [S6] v2: lineupId · [DEV-TUNING-1] v3: factory, tuning · [BAL-1] v4: balance
 
         // ---------------------------------------------------------------
         // Record DTOs (JsonUtility-serializable)
@@ -63,6 +69,7 @@ namespace ALWTTT.DevMode
             public List<AudienceRecord> audience = new List<AudienceRecord>();
             public List<PlayRecord> plays = new List<PlayRecord>();       // ordered
             public List<PlayCountRecord> playCounts = new List<PlayCountRecord>();
+            public ALWTTT.Data.BalanceTrace.GigTrace balance;               // [BAL-1] v4: loops, canciones, Finishers
         }
 
         [Serializable]
@@ -82,6 +89,7 @@ namespace ALWTTT.DevMode
             public int songIndex;        // PD.CurrentSongIndex AT PLAY TIME (confound guard)
             public bool isComposition;
             public int inspirationCost;  // authored cost
+            public int loop;             // [BAL-1] v4: loop en que se jugó (1-based); 0 = antes de Tocar
         }
 
         [Serializable]
@@ -125,6 +133,7 @@ namespace ALWTTT.DevMode
             bus.Subscribe<CardPlayedEvent>(OnCardPlayed);
             bus.Subscribe<LoopResolvedEvent>(OnLoopResolved);
             bus.Subscribe<GigOutcomeEvent>(OnGigOutcome);
+            ALWTTT.Data.BalanceTrace.Changed += OnBalanceChanged;   // [BAL-1]
             _initialized = true;
             Debug.Log($"{Tag} Initialized (session {SessionId}). Records → {OutputDirectory()}");
         }
@@ -140,6 +149,7 @@ namespace ALWTTT.DevMode
                 bus.Unsubscribe<LoopResolvedEvent>(OnLoopResolved);
                 bus.Unsubscribe<GigOutcomeEvent>(OnGigOutcome);
             }
+            ALWTTT.Data.BalanceTrace.Changed -= OnBalanceChanged;
             _initialized = false;
         }
 
@@ -163,11 +173,47 @@ namespace ALWTTT.DevMode
                 cardId = e.Definition != null ? e.Definition.Id : "(null-definition)",
                 songIndex = pd != null ? pd.CurrentSongIndex : -1,
                 isComposition = e.IsComposition,
-                inspirationCost = e.InspirationCost
+                inspirationCost = e.InspirationCost,
+                loop = PlayLoop()
             });
         }
 
         private static void OnLoopResolved(LoopResolvedEvent e) => _loopsThisGig++;
+
+        private static int PlayLoop()
+        {
+            var session = ALWTTT.Managers.GigManager.Instance != null ? ALWTTT.Managers.GigManager.Instance.CompositionSession : null;
+            if (session == null || session.IsBuildingBeforePlay) return 0;
+            var songs = ALWTTT.Data.BalanceTrace.Current?.songs;
+            int paid = songs != null && songs.Count > 0 ? songs[songs.Count - 1].loops.Count : 0;
+            return paid + 1;   // el loop que está sonando
+        }
+
+        /// <summary>[BAL-1] Foto del gig en curso al cerrar cada canción: aunque se abandone
+        /// la partida, queda en DevTelemetry/ultimo_gig.json.</summary>
+        private static void OnBalanceChanged()
+        {
+            try
+            {
+                var trace = ALWTTT.Data.BalanceTrace.Current;
+                bool done = trace != null && trace.state != "en curso";
+                if (done) return;   // el resultado final lo escribe OnGigOutcome
+                WriteSnapshot(BuildRecord(false, GigLossCause.None, inProgress: true));
+            }
+            catch (Exception ex) { Debug.LogError($"{Tag} Failed to write snapshot: {ex}"); }
+        }
+
+        private static void WriteSnapshot(GigRecord rec)
+        {
+            string dir = OutputDirectory();
+            Directory.CreateDirectory(dir);
+            string path = Path.Combine(dir, "ultimo_gig.json");
+            File.WriteAllText(path, JsonUtility.ToJson(rec, true));
+            LastSnapshotPath = path;
+        }
+
+        /// <summary>[BAL-1] Ruta de la última foto del gig (ultimo_gig.json).</summary>
+        public static string LastSnapshotPath { get; private set; } = string.Empty;
 
         private static void OnGigOutcome(GigOutcomeEvent e)
         {
@@ -189,6 +235,22 @@ namespace ALWTTT.DevMode
 
         private static void WriteRecord(bool won, GigLossCause cause)
         {
+            var rec = BuildRecord(won, cause, inProgress: false);
+
+            string dir = OutputDirectory();
+            Directory.CreateDirectory(dir);
+            string path = Path.Combine(dir,
+                $"gig_runs_{DateTime.Now:yyyy-MM-dd}.jsonl");
+            File.AppendAllText(path, JsonUtility.ToJson(rec) + Environment.NewLine);
+            WriteSnapshot(rec);   // [BAL-1] la foto queda con el resultado final
+
+            LastWritePath = path;
+            Debug.Log($"{Tag} Gig record appended ({(won ? "WIN" : "LOSS")}, " +
+                      $"{_plays.Count} plays, {_loopsThisGig} loops) → {path}");
+        }
+
+        private static GigRecord BuildRecord(bool won, GigLossCause cause, bool inProgress)
+        {
             var pd = GameManager.Instance.PersistentGameplayData;
             var gm = ALWTTT.Managers.GigManager.Instance;
 
@@ -198,7 +260,7 @@ namespace ALWTTT.DevMode
                 timestampUtc = DateTime.UtcNow.ToString("o"),
                 sessionId = SessionId,
                 won = won,
-                lossCause = won ? string.Empty
+                lossCause = won || inProgress ? string.Empty
                     : cause == GigLossCause.CohesionCollapse ? "cohesion_collapse"
                     : "unconvinced_after_final_song",
                 songsCompleted = pd != null ? pd.CurrentSongIndex : -1,
@@ -263,15 +325,8 @@ namespace ALWTTT.DevMode
             foreach (var kvp in counts)
                 rec.playCounts.Add(new PlayCountRecord { cardId = kvp.Key, count = kvp.Value });
 
-            string dir = OutputDirectory();
-            Directory.CreateDirectory(dir);
-            string path = Path.Combine(dir,
-                $"gig_runs_{DateTime.Now:yyyy-MM-dd}.jsonl");
-            File.AppendAllText(path, JsonUtility.ToJson(rec) + Environment.NewLine);
-
-            LastWritePath = path;
-            Debug.Log($"{Tag} Gig record appended ({(won ? "WIN" : "LOSS")}, " +
-                      $"{_plays.Count} plays, {_loopsThisGig} loops) → {path}");
+            rec.balance = ALWTTT.Data.BalanceTrace.Current;   // [BAL-1]
+            return rec;
         }
 
         /// <summary>[S9c] Folder the JSONL files go to (editor: project root; player: persistentDataPath).</summary>

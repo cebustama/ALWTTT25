@@ -13,11 +13,13 @@ MonoBehaviour:
   m_Name: GigMeterTuning
   m_EditorClassIdentifier: Assembly-CSharp::ALWTTT.Data.MeterTuningSO
   maxSongHype: 100
-  startingSongHype: 10
+  startingSongHype: 25
   maxVibeFromSongHype: 20
   songHypeDeltaMultiplier: 1.5
   minBigNumPerNewTrack: 1
   fullBandBonusBigNum: 3
+  comboPairBonusBigNum: 2
+  layersMultiplierStep: 1.75
   flowActionVibeBonusPerStack: 1
   flowActionFlatBonus: 1
   flowVibeMultiplier: 0.08

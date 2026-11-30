@@ -17,6 +17,6 @@ MonoBehaviour:
   audienceMemberList:
   - {fileID: 11400000, guid: 9b0f74e5a5789674387c0b17bba96ad1, type: 2}
   - {fileID: 11400000, guid: b1e9f801f09b3254aa0ad0b931a702a2, type: 2}
-  numberOfSongs: 1
+  numberOfSongs: 4
   fansOnWin: 0
   cohesionPenaltyOnLoss: 2

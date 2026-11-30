@@ -786,7 +786,10 @@ namespace ALWTTT.Music
             _loopsRemainingForPart = _rules.loopsPerPart;
 
             ResetBonusLoopState();             // [R5-d] first loop of a part is never bonus
-            _loopStartTrackKeys.Clear();       // [LEGIB-1a] tracks laid before loop 1 are new in loop 1
+            // [BAL-1 / D45=B] Lo montado antes de Play suena en el loop 1: es lo audible
+            // de ese loop, y como antes no sonaba nada, todo ello «entra» en el loop 1.
+            _prevLoopTrackKeys.Clear();
+            CaptureLoopStartTracks();
             _entryLoopsThisSong = 0;           // [COMBOS-1] la cadena de Capas es por canción
             _comboHandCounts.Clear();          // [COMBOS-1] y la tabla cuenta por canción
 
@@ -847,9 +850,44 @@ namespace ALWTTT.Music
         // tracks laid down before the first loop count as new in that loop).
         private readonly HashSet<(string, TrackRole)> _loopStartTrackKeys = new();
 
+        // [BAL-1 / D45=B] «Entras cuando suenas». Un loop se rinde al empezar, así que una
+        // carta jugada a mitad del loop N no se oye hasta el N+1. El pago del loop N puntúa
+        // lo que SUENA en él (_audibleTracks, capturado al empezar) y una entrada es lo que
+        // suena en este loop y no sonaba en el anterior (_prevLoopTrackKeys).
+        private readonly HashSet<(string, TrackRole)> _prevLoopTrackKeys = new();
+        private static readonly HashSet<(string, TrackRole)> _noTrackKeys = new();
+        private List<LoopTrackSnapshot> _audibleTracks = new();
+        private bool _previewNextLoop;
+        private int _previewChainBonus;
+
+        // Contra qué se compara para saber quién entra: antes de Play, contra nada; en la
+        // previsión del loop siguiente, contra lo que suena ahora; si no, contra el loop anterior.
+        private HashSet<(string, TrackRole)> EntryBaseline =>
+            IsBuildingBeforePlay ? _noTrackKeys
+            : _previewNextLoop ? _loopStartTrackKeys : _prevLoopTrackKeys;
+
+        /// <summary>[BAL-1 / D45=B] Con un loop sonando, una carta jugada ahora suena y paga en el siguiente.</summary>
+        public bool CardPreviewIsNextLoop => !IsBuildingBeforePlay;
+
+        /// <summary>[BAL-1 / D45=B] Abre el marco «loop siguiente» para la previsión de una carta:
+        /// las entradas se miden contra lo que suena ahora y la cadena de Capas ya cuenta este loop.
+        /// Cerrar siempre con <see cref="EndNextLoopPreview"/>.</summary>
+        public void BeginNextLoopPreview()
+        {
+            _previewChainBonus = CountMusiciansEnteringThisLoop(_audibleTracks) > 0 ? 1 : 0;
+            _previewNextLoop = true;
+        }
+
+        public void EndNextLoopPreview()
+        {
+            _previewNextLoop = false;
+            _previewChainBonus = 0;
+        }
+
         private void CaptureLoopStartTracks()
         {
             _loopStartTrackKeys.Clear();
+            _audibleTracks = new List<LoopTrackSnapshot>();
             var model = _ctx?.CompositionUI?.Model;
             if (model == null || _currentPartIndex < 0 || _currentPartIndex >= model.parts.Count)
                 return;
@@ -857,6 +895,7 @@ namespace ALWTTT.Music
             if (tracks == null) return;
             foreach (var t in tracks)
                 if (t != null) _loopStartTrackKeys.Add((t.musicianId ?? string.Empty, t.role));
+            _audibleTracks = SnapshotTracks(tracks);
         }
 
         /// <summary>[LEGIB-1a] How many of <paramref name="tracks"/> entered during the loop now playing.
@@ -866,7 +905,7 @@ namespace ALWTTT.Music
             if (tracks == null) return 0;
             int n = 0;
             foreach (var t in tracks)
-                if (!_loopStartTrackKeys.Contains((t.MusicianId ?? string.Empty, t.Role))) n++;
+                if (!EntryBaseline.Contains((t.MusicianId ?? string.Empty, t.Role))) n++;
             return n;
         }
 
@@ -893,7 +932,7 @@ namespace ALWTTT.Music
                 bool now = false;
                 foreach (var t in tracks) if (t.MusicianId == id) { now = true; break; }
                 bool atStart = false;
-                foreach (var k in _loopStartTrackKeys) if (k.Item1 == id) { atStart = true; break; }
+                foreach (var k in EntryBaseline) if (k.Item1 == id) { atStart = true; break; }
 
                 allNow &= now;
                 allAtStart &= atStart;
@@ -922,11 +961,11 @@ namespace ALWTTT.Music
             hand != null && _comboHandCounts.TryGetValue(hand, out int c) ? c : 0;
 
         /// <summary>[COMBOS-1] Loops de esta canción (ya cobrados) en los que entró al menos un músico.</summary>
-        public int EntryLoopsThisSong => _entryLoopsThisSong;
+        public int EntryLoopsThisSong => _entryLoopsThisSong + (_previewNextLoop ? _previewChainBonus : 0);
 
         private bool MusicianWasPlayingAtLoopStart(string id)
         {
-            foreach (var k in _loopStartTrackKeys) if (k.Item1 == id) return true;
+            foreach (var k in EntryBaseline) if (k.Item1 == id) return true;
             return false;
         }
 
@@ -1037,7 +1076,9 @@ namespace ALWTTT.Music
             if (pIdx < 0 || pIdx >= model.parts.Count) return false;
 
             var part = model.parts[pIdx];
-            ctx = MakePreviewContext(ui, part, SnapshotTracks(part.tracks));
+            // [BAL-1 / D45=B] Con un loop sonando, lo que este loop pagará es lo que suena.
+            ctx = MakePreviewContext(ui, part,
+                IsBuildingBeforePlay ? SnapshotTracks(part.tracks) : new List<LoopTrackSnapshot>(_audibleTracks));
             return true;
         }
 
@@ -1056,7 +1097,7 @@ namespace ALWTTT.Music
         // (not a ComputeLoopScore input). loopIndex0 as stamped after its decrement.
         private LoopFeedbackContext MakePreviewContext(
             SongCompositionUI ui, SongCompositionUI.PartEntry part,
-            IReadOnlyList<LoopTrackSnapshot> tracks)
+            IReadOnlyList<LoopTrackSnapshot> tracks, int loopOffset = 0)
         {
             // [COMBOS-1] Antes de Play: el loop 1 de la parte que se monta, con los
             // valores que ConfirmCurrentPartAndStart pondrá al pulsar Play.
@@ -1064,6 +1105,7 @@ namespace ALWTTT.Music
             int pIdx = PreviewPartIndex;
             int loopsTotal = prePlay ? _rules.loopsPerPart : _loopsTotalForPart;
             int loopIndex0 = prePlay ? 0 : _loopsTotalForPart - (_loopsRemainingForPart - 1) - 1;
+            loopIndex0 = Mathf.Min(loopIndex0 + loopOffset, Mathf.Max(0, loopsTotal - 1));   // [BAL-1 / D45=B]
             string label = ui.GetPartLabel(pIdx) ?? $"Part {pIdx}";
             return new LoopFeedbackContext(
                 partIndex: pIdx, loopIndexWithinPart: loopIndex0,
@@ -1149,8 +1191,10 @@ namespace ALWTTT.Music
             if (effects.Count > 0)
                 changeNote = (changeNote != null ? changeNote + "; " : "") + string.Join(", ", effects);
 
-            withoutCard = MakePreviewContext(ui, part, baseTracks);
-            withCard = MakePreviewContext(ui, part, withTracks);
+            // [BAL-1 / D45=B] Con un loop sonando, la carta suena (y paga) en el siguiente.
+            int off = CardPreviewIsNextLoop ? 1 : 0;
+            withoutCard = MakePreviewContext(ui, part, baseTracks, off);
+            withCard = MakePreviewContext(ui, part, withTracks, off);
             return true;
         }
 
@@ -2511,7 +2555,8 @@ namespace ALWTTT.Music
 
             // [LEGIB-1a] Shared with TryBuildCardPreviewLoopContexts so the
             // preview snapshots the part exactly the way the payout does.
-            var trackSnapshots = SnapshotTracks(partEntry?.tracks);
+            // [BAL-1 / D45=B] Se paga lo que sonó en este loop, no lo que hay en la mesa ahora.
+            var trackSnapshots = new List<LoopTrackSnapshot>(_audibleTracks);
 
             int loopIndex0 = _loopsTotalForPart - _loopsRemainingForPart - 1;
             string partLabel = _ctx.CompositionUI?.GetPartLabel(_currentPartIndex) ??
@@ -2574,6 +2619,10 @@ namespace ALWTTT.Music
                 _entryLoopsThisSong++;
                 Debug.Log($"[COMBOS-1] Capas: loop con entrada nueva, cadena = {_entryLoopsThisSong}");
             }
+
+            // [BAL-1 / D45=B] Lo que sonó en este loop pasa a ser «el loop anterior».
+            _prevLoopTrackKeys.Clear();
+            _prevLoopTrackKeys.UnionWith(_loopStartTrackKeys);
 
             // [LEGIB-1a] Subscribers above scored this loop against the old keys;
             // from here on, the next loop's "start" is what the part holds now.
@@ -2697,6 +2746,8 @@ namespace ALWTTT.Music
             ResetBonusLoopState();             // [R5-d] the cap is per PART
             _ctx?.Music?.ClearSoloDuck();      // [R5-d] safety: no duck across parts
             CaptureLoopStartTracks();          // [LEGIB-1a] a cloned part (solo) starts "full"
+            _prevLoopTrackKeys.Clear();        // [BAL-1 / D45=B] y nadie «entra» en su primer loop
+            _prevLoopTrackKeys.UnionWith(_loopStartTrackKeys);
 
             float secs = PlaySinglePartLoop(_currentPartIndex);
             if (secs <= 0f) { End(); return; }

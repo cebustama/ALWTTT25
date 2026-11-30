@@ -153,7 +153,7 @@ namespace ALWTTT.Characters
                 CharacterActionType.ApplyStatusEffect => "StageSFX-Lights",
                 CharacterActionType.BlockVibe => "CardSFX-HealVibe",
                 CharacterActionType.LoseInspiration => "PauseSFX-ScratchBack",
-                CharacterActionType.MoveToFront => "Sensory-CrowdJeer",
+                CharacterActionType.MoveToFront => "Sensory-ReactionNegative",   // [BAL-1] era CrowdJeer (11,5 s, el de perder el gig)
                 _ => null,
             };
             return Clip(name);

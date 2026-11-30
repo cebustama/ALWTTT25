@@ -1,0 +1,1064 @@
+<title>Taller de cartas ALWTTT</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: three-pane workbench (list · form · card preview + JSON), stacking to one column on phones. */
+:root {
+  --bg: #eef0f4; --panel: #ffffff; --sunk: #e4e7ee; --line: #cfd4df;
+  --fg: #1a1d29; --muted: #5d6478; --accent: #4b3fd0; --accent-fg: #ffffff;
+  --action: #23707e; --comp: #b95a12; --ok: #2b7a3d; --warn: #a86b00; --bad: #b3261e;
+  --card-ink: #f6f1e6; --card-bg: #23202c;
+  --f-display: "Archivo", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Archivo", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --r: 8px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #14151c; --panel: #1d1f29; --sunk: #262936; --line: #353949;
+  --fg: #e8e9f0; --muted: #9aa0b4; --accent: #8f86ff; --accent-fg: #12121a;
+  --action: #5fb7c6; --comp: #f0964d; --ok: #6cc183; --warn: #e3b14a; --bad: #ff8a80;
+  --card-ink: #f6f1e6; --card-bg: #0e0d13; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #14151c; --panel: #1d1f29; --sunk: #262936; --line: #353949;
+  --fg: #e8e9f0; --muted: #9aa0b4; --accent: #8f86ff; --accent-fg: #12121a;
+  --action: #5fb7c6; --comp: #f0964d; --ok: #6cc183; --warn: #e3b14a; --bad: #ff8a80;
+  --card-ink: #f6f1e6; --card-bg: #0e0d13; color-scheme: dark }
+
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--fg); font: 14px/1.45 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 12px 40px }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0 }
+h1 { font-size: 1.35rem; font-weight: 800; letter-spacing: -.01em }
+h2 { font-size: 1rem; font-weight: 600 }
+h3 { font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted) }
+button, input, select, textarea { font: inherit; color: inherit }
+button { cursor: pointer }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.mono { font-family: var(--f-mono); font-size: .82rem }
+.muted { color: var(--muted) }
+.small { font-size: .8rem }
+
+header.top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding-block: 6px 12px }
+header.top .meta { color: var(--muted); font-size: .8rem }
+.who { margin-left: auto; display: flex; gap: 6px; align-items: center }
+.who input { width: 11rem }
+
+nav.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 14px; overflow-x: auto }
+nav.tabs button { background: none; border: 0; padding: 8px 14px; border-bottom: 3px solid transparent; font-weight: 600; color: var(--muted); white-space: nowrap }
+nav.tabs button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent) }
+nav.tabs .count { font-weight: 400; font-size: .75rem; margin-left: 4px; color: var(--muted) }
+
+.btn { border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 6px 12px; font-weight: 500 }
+.btn:hover { border-color: var(--accent) }
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600 }
+.btn.ghost { background: none; border-color: transparent; color: var(--muted) }
+.btn.danger { color: var(--bad) }
+.btn.tiny { padding: 2px 8px; font-size: .8rem }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+
+input[type=text], input[type=number], select, textarea { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; min-width: 0; max-width: 100% }
+textarea { width: 100%; resize: vertical }
+input[type=number] { width: 5.5rem }
+
+.bench { display: grid; grid-template-columns: 220px minmax(0, 1fr) 300px; grid-template-rows: auto 1fr; gap: 14px; align-items: start }
+.bench > .side-left { grid-column: 1; grid-row: 1 / span 2 }
+.bench > .form-head { grid-column: 2; grid-row: 1 }
+.bench > .form { grid-column: 2; grid-row: 2 }
+.bench > .side-right { grid-column: 3; grid-row: 1 / span 2 }
+/* Narrow window (Claudio uses half a screen): the card list becomes a strip on top; the form takes
+   the width and the card stays pinned at its right while you scroll, so every change is in view. */
+@media (max-width: 1100px) {
+  .bench { grid-template-columns: minmax(0, 1fr) 270px; grid-template-rows: auto auto 1fr; gap: 12px }
+  .bench > .side-left { grid-column: 1 / -1; grid-row: 1 }
+  .bench > .form-head { grid-column: 1; grid-row: 2 }
+  .bench > .form { grid-column: 1; grid-row: 3 }
+  .bench > .side-right { grid-column: 2; grid-row: 2 / span 2 }
+  .side-left .list { display: flex; flex-wrap: wrap; max-height: 96px }
+  .side-left .list button.item { flex: 0 1 auto }
+  .side-left .cat-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); max-height: 34vh }
+  .side-left .cat-filter { max-width: 520px } }
+@media (max-width: 640px) {
+  .bench { grid-template-columns: minmax(0, 1fr); grid-template-rows: none }
+  .bench > .side-left, .bench > .form-head, .bench > .side-right, .bench > .form { grid-column: 1; grid-row: auto }
+  .side-right { position: static !important; max-height: none !important } }
+.pane { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px; min-width: 0 }
+.side-right { display: grid; gap: 10px; position: sticky; top: calc(8px + env(safe-area-inset-top, 0px)); max-height: calc(100vh - 16px); overflow-y: auto }
+.side-right .pane { padding: 10px }
+.side-right .row .btn { flex: 1 1 auto }
+.art-pick { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 8px }
+.art-pick img { width: 56px; height: 56px; object-fit: contain; background: var(--sunk); border-radius: 6px }
+dialog.art-dlg { width: min(860px, calc(100vw - 32px)); max-height: calc(100vh - 48px); border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); color: var(--fg); padding: 14px }
+dialog.art-dlg::backdrop { background: rgb(0 0 0 / .55) }
+dialog.art-dlg .art-grid { max-height: calc(100vh - 200px) }
+dialog.art-dlg .art-grid img { width: 84px; height: 84px }
+.gcard .clickable { cursor: pointer }
+details.sec > summary { cursor: pointer; font: 600 .8rem var(--f-display); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 10px 0 4px; border-top: 1px solid var(--line) }
+
+.list { display: grid; gap: 4px; margin-top: 8px; max-height: 70vh; overflow: auto }
+.list button.item { text-align: left; background: none; border: 1px solid transparent; border-radius: 6px; padding: 6px 8px; display: grid; gap: 1px }
+.list button.item:hover { background: var(--sunk) }
+.list button.item[aria-current="true"] { border-color: var(--accent); background: var(--sunk) }
+.list .t { font-weight: 600; overflow-wrap: anywhere }
+.list .s { font-size: .75rem; color: var(--muted) }
+.pill { display: inline-block; font-size: .68rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; padding: 1px 6px; border-radius: 99px; border: 1px solid currentColor }
+.pill.Action { color: var(--action) } .pill.Composition { color: var(--comp) }
+.empty { color: var(--muted); font-size: .85rem; padding: 10px 2px }
+
+fieldset { border: 0; border-top: 1px solid var(--line); margin: 0; padding: 12px 0 4px }
+fieldset:first-of-type { border-top: 0; padding-top: 0 }
+legend { font: 600 .8rem var(--f-display); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 0 }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px 14px; margin-top: 8px }
+.f { display: grid; gap: 3px; min-width: 0 }
+.f > label, .f > .lab { font-size: .78rem; color: var(--muted); font-weight: 500 }
+.f.wide { grid-column: 1 / -1 }
+.chk { display: flex; gap: 6px; align-items: center; font-size: .88rem }
+.chips { display: flex; flex-wrap: wrap; gap: 6px }
+.chips label { border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font-size: .82rem; display: flex; gap: 5px; align-items: center }
+.chips label:has(input:checked) { border-color: var(--accent); background: var(--sunk) }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden }
+.seg button { border: 0; background: none; padding: 5px 14px; font-weight: 600 }
+.seg button[aria-pressed="true"].Action { background: var(--action); color: var(--card-ink) }
+.seg button[aria-pressed="true"].Composition { background: var(--comp); color: var(--card-ink) }
+.seg.wrap { display: flex; flex-wrap: wrap; overflow: visible; border: 0; gap: 6px }
+.seg.wrap button { border: 1px solid var(--line); border-radius: 6px }
+.seg.wrap button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent) }
+.style-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; max-height: 320px; overflow-y: auto; padding: 2px }
+.style-opt { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--fg); padding: 7px 9px }
+.style-opt span { font-size: .78rem; color: var(--muted) }
+.style-opt[aria-pressed="true"] { border-color: var(--accent); background: var(--sunk); box-shadow: inset 0 0 0 1px var(--accent) }
+
+.effect { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin-top: 8px; background: var(--sunk) }
+.effect .head { display: flex; gap: 8px; align-items: center; justify-content: space-between }
+.effect .head b { font-family: var(--f-mono); font-size: .85rem }
+
+.art-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; max-height: 260px; overflow: auto; margin-top: 6px; padding: 2px }
+.art-grid button { background: var(--sunk); border: 2px solid transparent; border-radius: 6px; padding: 3px; display: grid; gap: 2px; justify-items: center }
+.art-grid button[aria-pressed="true"] { border-color: var(--accent) }
+.art-grid img { width: 64px; height: 64px; object-fit: contain }
+.art-grid span { font-size: .65rem; color: var(--muted); overflow-wrap: anywhere; text-align: center }
+.art-group { font-size: .72rem; color: var(--muted); grid-column: 1 / -1; margin-top: 4px; font-weight: 600 }
+
+/* The game's card face: frames and geometry from CardCanvas.prefab / CardBase.ApplyFaceLayout. */
+.gcard { position: relative; width: 230px; max-width: 100%; aspect-ratio: 612 / 948; margin: 0 auto; container-type: inline-size;
+  color: #fff; font-family: var(--f-display); filter: drop-shadow(0 6px 16px rgb(0 0 0 / .3)) }
+.gcard > * { position: absolute; margin: 0; pointer-events: none }
+.gcard > .clickable { pointer-events: auto }
+.gcard .fill { inset: 0; width: 100%; height: 100%; object-fit: fill }
+.gcard .win { display: grid; place-items: center; overflow: hidden }
+.gcard .win img { max-width: 100%; max-height: 100%; object-fit: contain }
+.gcard .win .ph { font-size: 5cqw; opacity: .55; color: #fff }
+.gcard .nm { display: grid; place-items: center; text-align: center; font-weight: 800; font-size: 7.4cqw; line-height: 1.05; padding: 0 2cqw; overflow: hidden }
+.gcard .ds { display: grid; align-content: center; gap: .6cqw; text-align: center; font-size: 5.3cqw; line-height: 1.2; padding: 0 1cqw; overflow: hidden }
+.gcard .ds .kw { color: #ffd36b; font-weight: 700 }
+.gcard .band { display: grid; place-items: center; background: rgb(20 14 60 / .78); font-size: 4.6cqw; text-align: center; white-space: nowrap; overflow: hidden }
+.gcard .cost { display: grid; place-items: center; isolation: isolate; font: 800 9cqw var(--f-display); color: #1a1240; text-shadow: 0 0 2px #fff }
+.gcard .cost img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; z-index: -1 }
+.gcard .gen { display: grid; place-items: center; font: 800 13cqw var(--f-display); color: #fff; -webkit-text-stroke: .6cqw #241a6b; paint-order: stroke }
+.gcard .lbl img { width: 100%; height: 100%; object-fit: contain }
+.gcard .own { width: 11cqw; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font: 800 5.5cqw var(--f-display); color: #fff; border: .6cqw solid #fff; transform: translate(-50%, -50%) }
+.hover-panel { margin: 10px auto 0; max-width: 260px; background: #1d1640; color: #fff; border-radius: 8px; padding: 8px 10px; font-size: .78rem; line-height: 1.35 }
+.hover-panel .h { font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; opacity: .7; margin-bottom: 3px }
+.hover-panel div + div { margin-top: 2px }
+.hover-panel .kw { color: #ffd36b; font-weight: 700 }
+.preview-pane { display: grid; gap: 6px; justify-items: center }
+details.json-box summary { cursor: pointer; font-weight: 600; font-size: .85rem; margin-top: 10px }
+.example { border: 1px solid var(--comp); border-radius: 6px; padding: 8px 10px; margin-bottom: 10px; font-size: .85rem; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; background: var(--sunk) }
+.pill.juego { color: var(--warn) }
+.cat-filter { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px }
+.cat-filter select, .cat-filter input { font-size: .8rem; padding: 3px 6px; flex: 1 1 80px }
+
+/* The old schematic card, kept for the deck view. */
+.card { width: 230px; max-width: 100%; aspect-ratio: 5 / 7; margin: 0 auto; border-radius: 14px; background: var(--card-bg); color: var(--card-ink);
+  border: 3px solid var(--kind, var(--action)); display: grid; grid-template-rows: auto 1fr auto auto; overflow: hidden; box-shadow: 0 6px 24px rgb(0 0 0 / .25) }
+.card .cost { position: absolute }
+.card .top { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 8px 10px 4px; font: 800 .95rem var(--f-display) }
+.card .top .stars { font: 600 .8rem var(--f-mono); color: #ffd36b; white-space: nowrap }
+.card .art { display: grid; place-items: center; background: rgb(255 255 255 / .06); margin: 0 8px; border-radius: 8px; min-height: 0 }
+.card .art img { max-width: 92%; max-height: 92%; object-fit: contain }
+.card .band { font: 600 .65rem var(--f-mono); letter-spacing: .06em; text-transform: uppercase; padding: 5px 10px; opacity: .8; display: flex; justify-content: space-between; gap: 6px }
+.card .txt { padding: 0 10px 10px; font-size: .78rem; line-height: 1.35; min-height: 4.2em }
+.card .txt div + div { margin-top: 2px }
+.card .kw { font-weight: 700; color: #ffd36b }
+
+pre.json { background: var(--sunk); border-radius: 6px; padding: 8px; overflow: auto; max-height: 280px; margin: 6px 0 0; font: .74rem/1.4 var(--f-mono); white-space: pre }
+.issues { margin: 6px 0 0; padding-left: 18px; font-size: .8rem }
+.issues li.err { color: var(--bad) } .issues li.warn { color: var(--warn) }
+.ok { color: var(--ok); font-size: .8rem }
+
+.propose { border: 1px dashed var(--accent); border-radius: 6px; padding: 8px; margin-top: 6px; display: grid; gap: 6px; background: var(--panel) }
+
+.deck-entries { display: grid; gap: 4px; margin-top: 8px }
+.deck-entry { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 4px 6px; border-radius: 6px; background: var(--sunk) }
+.deck-entry .n { font: 600 .9rem var(--f-mono); text-align: center }
+.picker { display: grid; gap: 3px; max-height: 60vh; overflow: auto; margin-top: 8px }
+.picker .pc { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: center; padding: 4px 6px; border-radius: 6px }
+.picker .pc:hover { background: var(--sunk) }
+.picker .pc .d { font-size: .72rem; color: var(--muted); overflow-wrap: anywhere }
+
+table.req { width: 100%; border-collapse: collapse; font-size: .85rem }
+table.req th { text-align: left; font-weight: 600; color: var(--muted); font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; border-bottom: 1px solid var(--line); padding: 6px }
+table.req td { border-bottom: 1px solid var(--line); padding: 6px; vertical-align: top; overflow-wrap: anywhere }
+.st { font-size: .72rem; font-weight: 600; padding: 1px 7px; border-radius: 99px; background: var(--sunk) }
+.st.nueva { color: var(--accent) } .st.hecha { color: var(--ok) } .st.descartada { color: var(--muted) }
+.scroll-x { overflow-x: auto }
+
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); padding: 8px 14px; border-radius: 6px; font-size: .85rem; z-index: 20 }
+.banner { border: 1px solid var(--warn); color: var(--fg); background: var(--panel); border-radius: 6px; padding: 8px 10px; margin-bottom: 12px; font-size: .85rem }
+@media (prefers-reduced-motion: no-preference) { .card { transition: border-color .2s } }
+</style>
+
+<header class="top">
+  <h1>Taller de cartas</h1>
+  <span class="meta" id="meta">Cargando las opciones del juego…</span>
+  <div class="who"><label for="autor" class="small muted">Firmas como</label><input id="autor" type="text" placeholder="tu nombre" maxlength="40"></div>
+</header>
+<div id="banner" class="banner" hidden></div>
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="cartas" aria-selected="true">Cartas<span class="count" id="n-cartas"></span></button>
+  <button role="tab" data-tab="mazos" aria-selected="false">Mazos<span class="count" id="n-mazos"></span></button>
+  <button role="tab" data-tab="peticiones" aria-selected="false">Peticiones<span class="count" id="n-peticiones"></span></button>
+</nav>
+<main id="view"></main>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+"use strict";
+// ───────────────────────── helpers ─────────────────────────
+const $ = s => document.querySelector(s);
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k === "value") e.value = v;
+    else if (k === "checked") e.checked = !!v;
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c instanceof Node ? c : String(c));
+  return e;
+}
+const clone = o => JSON.parse(JSON.stringify(o));
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => t.hidden = true, 2600); }
+function lsGet(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
+const slug = s => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+const OTHER = "__otra__";
+
+// ───────────────────────── state ─────────────────────────
+const S = {
+  opt: null, db: null, user: null, downloads: null, myId: null,
+  cartas: [], mazos: [], peticiones: [], dbState: "cargando",
+  tab: lsGet("taller.tab", "cartas"),
+  cardDocId: null, draft: null, propose: null, cardNotes: "", example: null, catMus: "", catKind: "", catQ: "",
+  deckDocId: null, deckDraft: null, deckFilter: "",
+  reqFilter: "abiertas"
+};
+const autorInput = $("#autor");
+autorInput.value = lsGet("taller.autor", "");
+autorInput.addEventListener("input", () => lsSet("taller.autor", autorInput.value.trim()));
+const autor = () => autorInput.value.trim();
+
+// ───────────────────────── options ─────────────────────────
+const E = k => (S.opt?.enums?.[k]) || [];
+const statusByKey = k => S.opt.statuses.find(s => s.key === k);
+const statusLabel = k => { const s = statusByKey(k); return s ? (s.name || s.devLabel || s.key) : k; };
+const illByPath = p => S.opt.illustrations.find(i => i.path === p);
+const gameCard = id => S.opt.cards.find(c => c.id === id);
+const effType = t => S.opt.effectTypes.find(e => e.type === t);
+
+function newCard(kind) {
+  const c = { kind: kind || "Action", id: "", displayName: "", performerRule: "FixedMusicianType", fixedMusician: "",
+    cardType: "", rarity: "", audioType: E("audioType")[0] || "",
+    inspirationCost: -1, inspirationGenerated: -1, isFinisher: false,
+    resourceCostStatusKey: "", resourceCostAmount: 0, exhaustAfterPlay: false,
+    overrideRequiresTargetSelection: false, requiresTargetSelectionOverrideValue: false,
+    keywords: [], cardSpritePath: "", effects: [],
+    composition: { primaryKind: "Track", trackAction: { role: E("trackRole")[0] || "", styleBundle: "", create: false },
+      partAction: { action: "CreatePart", customLabel: "", musicianId: "" }, modifierEffectNames: [] },
+    entry: { flags: [], starterCopies: 1, unlockId: "" } };
+  return c;
+}
+function newEffect(type) {
+  const t = effType(type), e = { type };
+  for (const f of t.fields) e[f.name] = f.kind === "bool" ? f.default === "true" : f.kind === "int" ? parseInt(f.default || "0", 10) : f.kind === "float" ? parseFloat(f.default || "0") : (f.default || "");
+  return e;
+}
+
+// ───────── export: draft → CardJsonImport (only what the importer reads) ─────────
+function toImport(c) {
+  const o = { kind: c.kind, id: c.id.trim(), displayName: c.displayName.trim() || c.id.trim() };
+  // v1 (Claudio, 30-nov): every card belongs to one musician; type and rarity stay at the game's defaults.
+  o.performerRule = "FixedMusicianType";
+  if (c.fixedMusician) o.fixedMusician = c.fixedMusician;
+  o.audioType = c.audioType;
+  if (c.inspirationCost >= 0) o.inspirationCost = c.inspirationCost;
+  if (c.inspirationGenerated >= 0) o.inspirationGenerated = c.inspirationGenerated;
+  if (c.kind === "Composition" && c.isFinisher) o.isFinisher = true;
+  if (c.resourceCostStatusKey && c.resourceCostAmount > 0) { o.resourceCostStatusKey = c.resourceCostStatusKey; o.resourceCostAmount = c.resourceCostAmount; }
+  if (c.exhaustAfterPlay) o.exhaustAfterPlay = true;
+  if (c.exhaustAfterPlay) o.keywords = ["Exhaust"];   // the tooltip tag travels with the rule, never alone
+  if (c.cardSpritePath) o.cardSpritePath = c.cardSpritePath;
+  o.effects = c.effects.map(e => {
+    const t = effType(e.type), r = { type: e.type };
+    for (const f of t?.fields || []) if (e[f.name] !== "" && e[f.name] != null) r[f.name] = e[f.name];
+    return r;
+  });
+  if (c.kind === "Composition") {
+    // Every composition card is a Track card; finishers are None, as all four in the game are.
+    const cp = c.composition, comp = { primaryKind: c.isFinisher ? "None" : "Track" };
+    if (!c.isFinisher) {
+      comp.trackAction = { role: cp.trackAction.role };
+      if (cp.trackAction.create) comp.trackAction.styleBundleCreate = { requested: true };
+      else if (cp.trackAction.styleBundle) comp.trackAction.styleBundle = cp.trackAction.styleBundle;
+    }
+    if (cp.modifierEffectNames.length) comp.modifierEffectNames = [...cp.modifierEffectNames];
+    o.composition = comp;
+  }
+  if (c.entry.flags.length || c.entry.unlockId) {
+    o.entry = { flags: c.entry.flags.join(","), starterCopies: c.entry.starterCopies || 1 };
+    if (c.entry.unlockId) o.entry.unlockId = c.entry.unlockId;
+  }
+  return o;
+}
+
+// Mirrors the checks CardEditorWindow.JsonImport runs, so an export that passes here imports untouched.
+function validate(c, selfDocId) {
+  const out = [];
+  const err = m => out.push(["err", m]), warn = m => out.push(["warn", m]);
+  if (!c.displayName.trim() || !c.id) err("Ponle un nombre.");
+  if (c.customArt) warn(`Ilustración «${c.customArt.name}» subida solo para probar: el JSON sale sin ilustración. Para el juego, el PNG tiene que entrar a Unity (Assets/Art/Cards/…) y elegirse aquí después de re-exportar.`);
+  if (!c.fixedMusician) err("Elige el músico que la toca.");
+  else if (!E("musicianType").includes(c.fixedMusician)) err(`Músico «${c.fixedMusician}» no existe en el juego.`);
+  for (const [k, v] of [["audioType", c.audioType]])
+    if (v && !E(k).includes(v)) err(`${k}: «${v}» no existe en el juego.`);
+  c.effects.forEach((e, i) => {
+    const n = `Efecto ${i + 1} (${e.type})`;
+    if (!effType(e.type)) return err(`${n}: tipo desconocido.`);
+    if (!effType(e.type).appliesTo.includes(c.kind)) err(`${n}: solo vale en cartas ${effType(e.type).appliesTo.join("/")}.`);
+    if (e.type === "ApplyStatusEffect" && !e.statusKey) err(`${n}: elige el estado.`);
+    if (e.type === "ApplyStatusEffect" && e.delay < 0) err(`${n}: el retardo no puede ser negativo.`);
+    if (e.type === "DrawCards" && e.count < 0) err(`${n}: robar no puede ser negativo.`);
+    if (e.type === "AddInspirationPerLoop" && e.amount < 1) err(`${n}: mínimo 1.`);
+    if (e.type === "AddInspirationPerLoop" && c.isFinisher) warn(`${n}: solo funciona en cartas de pista, no en finales.`);
+  });
+  if (c.kind === "Action" && !c.effects.length) warn("Una carta de acción sin efectos no hace nada.");
+  if (c.kind === "Composition") {
+    const cp = c.composition;
+    if (!c.isFinisher) {
+      if (!cp.trackAction.role) err("Elige el instrumento de la pista.");
+      if (!cp.trackAction.styleBundle && !cp.trackAction.create && !cp.modifierEffectNames.length)
+        warn("Sin estilo ni cambios, la carta no hace nada musical.");
+      if (cp.trackAction.create) warn("Estilo nuevo vacío: habrá que configurarlo en Unity para que suene como quieres.");
+    }
+  }
+  if (c.resourceCostStatusKey && !(c.resourceCostAmount > 0)) warn("Coste de recurso sin cantidad: se ignora.");
+  return out;
+}
+
+// ───────── preview text (approximate, Spanish) ─────────
+const TARGET_ES = { Self: "a sí mismo", AllAudienceCharacters: "a todo el público", AudienceCharacter: "a un espectador",
+  AllMusicians: "a toda la banda", Musician: "a un músico", RandomAudienceCharacter: "a un espectador al azar", RandomMusician: "a un músico al azar" };
+const tgt = t => TARGET_ES[t] || t;
+const sign = n => (n > 0 ? "+" : "") + n;
+function effectText(e) {
+  switch (e.type) {
+    case "ApplyStatusEffect": return `${sign(e.stacksDelta)} ${statusLabel(e.statusKey) || "¿estado?"} ${tgt(e.targetType)}`;
+    case "ModifyVibe": return `${sign(e.amount)} Vibe ${tgt(e.targetType)}`;
+    case "ModifyStress": return `${sign(e.amount)} Estrés ${tgt(e.targetType)}`;
+    case "DrawCards": return `Roba ${e.count}`;
+    case "AddInspirationPerLoop": return `+${e.amount}★ por loop`;
+    case "RevealPreferences": return `Revela los gustos ${tgt(e.targetType)}`;
+    case "GrantBonusLoop": return e.soloOverBonusLoop ? "Solo extra" : "Loop extra";
+    default: return e.type;
+  }
+}
+
+// ───────────────────────── persistence ─────────────────────────
+async function initCaps() {
+  const banner = $("#banner");
+  try { S.user = await window.claude?.use?.("user"); } catch {}
+  try { S.downloads = await window.claude?.use?.("downloads"); } catch {}
+  try { S.myId = S.user ? await S.user.id() : null; } catch {}
+  let db = null;
+  try { db = await window.claude?.use?.("db"); } catch {}
+  if (!db) {
+    S.dbState = "sin";
+    banner.hidden = false;
+    banner.textContent = "No se puede guardar en esta vista (hace falta abrir la página con sesión iniciada en claude.ai). Puedes diseñar y exportar el JSON igualmente.";
+    render(); return;
+  }
+  S.db = db;
+  const timer = setTimeout(() => { if (S.dbState === "cargando") { S.dbState = "lento"; render(); } }, 10000);
+  for (const col of ["cartas", "mazos", "peticiones"]) {
+    db.collection(col).onSnapshot(snap => {
+      clearTimeout(timer);
+      S.dbState = "ok";
+      S[col] = snap.docs.map(d => ({ docId: d.id, ...d.data() })).sort((a, b) => (b.actualizada || "").localeCompare(a.actualizada || ""));
+      counts();
+      // Do not rebuild the form under someone who is typing; the list catches up on the next action.
+      const typing = document.activeElement?.matches?.("#view input[type=text], #view input[type=number], #view textarea");
+      if (!typing && (S.tab === col || col === "cartas")) render();
+    }, e => { clearTimeout(timer); S.dbState = "error"; banner.hidden = false; banner.textContent = "No se pudo leer lo guardado: " + (e?.message || e?.code || "error"); render(); });
+  }
+}
+function counts() {
+  $("#n-cartas").textContent = S.cartas.length || "";
+  $("#n-mazos").textContent = S.mazos.length || "";
+  const open = S.peticiones.filter(p => p.estado === "nueva" || p.estado === "vista").length;
+  $("#n-peticiones").textContent = open || "";
+}
+function stamp(obj) {
+  const now = new Date().toISOString();
+  return { ...obj, autor: autor() || obj.autor || "", autorId: S.myId || obj.autorId || "", actualizada: now, creada: obj.creada || now };
+}
+async function saveDoc(col, docId, data) {
+  if (!S.db) { toast("Guardar no está disponible en esta vista."); return null; }
+  data = JSON.parse(JSON.stringify(data)); delete data.docId;   // the db refuses undefined values
+  try {
+    if (docId) { await S.db.collection(col).doc(docId).set(data); return docId; }
+    const ref = await S.db.collection(col).add(data); return ref.id;
+  } catch (e) {
+    toast(e?.code === "not_granted" ? "No tienes permiso para guardar aquí (pídele a Claudio acceso de edición)." : "No se pudo guardar: " + (e?.message || e?.code));
+    return null;
+  }
+}
+async function delDoc(col, docId) {
+  try { await S.db.collection(col).doc(docId).delete(); return true; }
+  catch (e) { toast("No se pudo borrar: " + (e?.message || e?.code)); return false; }
+}
+
+// ───────────────────────── export helpers ─────────────────────────
+async function copyText(txt) {
+  try { await navigator.clipboard.writeText(txt); toast("Copiado."); }
+  catch { toast("No se pudo copiar: selecciona el texto y cópialo a mano."); }
+}
+async function saveFile(name, txt) {
+  if (!S.downloads) { copyText(txt); return; }
+  try { await S.downloads.save({ filename: name, data: new Blob([txt], { type: "application/json" }) }); }
+  catch (e) { if (e?.code !== "declined") { toast("No se pudo descargar; lo copio."); copyText(txt); } }
+}
+const pretty = o => JSON.stringify(o, null, 2);
+
+// ───────────────────────── select with «Otra… (proponer)» ─────────────────────────
+function sel(id, values, current, onChange, opts = {}) {
+  const s = h("select", { id, onchange: ev => {
+    if (ev.target.value === OTHER) { ev.target.value = current ?? ""; S.propose = { campo: opts.campo || id, valor: "", porque: "" }; render(); return; }
+    onChange(ev.target.value);
+  } });
+  if (opts.empty != null) s.append(h("option", { value: "" }, opts.empty));
+  for (const v of values) {
+    const [val, lab] = Array.isArray(v) ? v : [v, v];
+    s.append(h("option", { value: val, selected: val === current ? true : null }, lab));
+  }
+  if (opts.propose !== false) s.append(h("option", { value: OTHER }, "Otra… (proponer)"));
+  s.value = current ?? "";
+  return s;
+}
+function proposeBox() {
+  const p = S.propose; if (!p) return null;
+  const val = h("input", { type: "text", id: "prop-valor", placeholder: "qué falta (un efecto, un estado, una ilustración…)", value: p.valor, oninput: e => p.valor = e.target.value });
+  const why = h("textarea", { id: "prop-porque", rows: 2, placeholder: "para qué lo quieres (opcional)", oninput: e => p.porque = e.target.value }, p.porque);
+  return h("div", { class: "propose" },
+    h("div", { class: "small" }, h("b", {}, "Proponer una opción nueva"), " para ", h("span", { class: "mono" }, p.campo)),
+    val, why,
+    h("div", { class: "row" },
+      h("button", { class: "btn primary tiny", onclick: async () => {
+        if (!p.valor.trim()) { toast("Escribe qué falta."); return; }
+        const id = await saveDoc("peticiones", null, stamp({ campo: p.campo, valor: p.valor.trim(), porque: p.porque.trim(), carta: S.draft?.id || "", estado: "nueva" }));
+        if (id) { S.propose = null; toast("Petición guardada."); render(); }
+      } }, "Guardar petición"),
+      h("button", { class: "btn ghost tiny", onclick: () => { S.propose = null; render(); } }, "Cancelar")));
+}
+
+// ───────────────────────── view: cards ─────────────────────────
+function fieldEl(label, control, cls) { return h("div", { class: "f" + (cls ? " " + cls : "") }, h("label", { for: control.id || null }, label), control); }
+function num(id, val, onChange, attrs = {}) {
+  return h("input", { type: "number", id, value: val, ...attrs, oninput: e => { const v = e.target.value === "" ? (attrs.blank ?? 0) : Number(e.target.value); onChange(v); renderPreview(); } });
+}
+
+function cardsView() {
+  if (!S.draft) S.draft = newCard();
+  const c = S.draft;
+  // list
+  const list = h("div", { class: "list" });
+  if (S.dbState === "cargando") list.append(h("div", { class: "empty" }, "Cargando las cartas guardadas…"));
+  else if (!S.cartas.length) list.append(h("div", { class: "empty" }, "Aún no hay cartas. Diseña una a la derecha y pulsa «Guardar»."));
+  for (const d of S.cartas) {
+    list.append(h("button", { class: "item", "aria-current": d.docId === S.cardDocId ? "true" : "false", onclick: () => {
+      S.cardDocId = d.docId; S.example = null; S.draft = clone(d.draft || newCard()); S.cardNotes = d.notas || ""; S.propose = null; render();
+    } }, h("span", { class: "t" }, d.card?.displayName || d.card?.id || "(sin nombre)"),
+      h("span", { class: "s" }, h("span", { class: "pill " + (d.card?.kind || "") }, d.card?.kind === "Composition" ? "Comp." : "Acción"), " ", d.autor || "anónimo")));
+  }
+  const left = h("aside", { class: "pane side-left" },
+    h("div", { class: "row" }, h("h2", {}, "Cartas del taller")),
+    h("div", { class: "row", style: "margin-top:8px" },
+      h("button", { class: "btn primary tiny", onclick: () => { S.cardDocId = null; S.example = null; S.draft = newCard(); S.cardNotes = ""; render(); } }, "Nueva carta"),
+      S.cartas.length ? h("button", { class: "btn tiny", onclick: () => saveFile("cartas_taller.json", pretty({ cards: S.cartas.map(d => d.card) })) }, "Exportar todas") : null),
+    list, gameCatalogue());
+
+  // form
+  // The head (name, musician, cost) sits above the card in the narrow view; the rest goes below.
+  const head = h("section", { class: "pane form-head" });
+  const form = h("section", { class: "pane form" });
+  if (S.example) {
+    const g = gameCard(S.example);
+    head.append(h("div", { class: "example" }, h("span", { class: "pill juego" }, "Juego"),
+      h("span", {}, "Ejemplo: ", h("b", {}, g ? (g.nameEs || g.displayName) : S.example), " tal como está en el juego. Puedes tocarlo para probar; al guardar se crea una carta nueva del taller."),
+      g && g.effects === undefined ? h("span", { class: "small muted" }, "(Esta exportación no trae sus efectos: hay que re-exportar desde Unity.)") : null));
+  }
+  head.append(proposeBox() || "");
+  // identity
+  head.append(h("fieldset", {}, h("legend", {}, "Carta"),
+    h("div", { class: "row", style: "margin-top:8px" },
+      h("div", { class: "seg", role: "group", "aria-label": "Tipo de carta" },
+        ...["Action", "Composition"].map(k => h("button", { class: k, "aria-pressed": c.kind === k ? "true" : "false", onclick: () => { c.kind = k; autoArt(c); render(); } }, k === "Action" ? "Acción" : "Composición")))),
+    h("div", { class: "grid" },
+      fieldEl("Nombre", h("input", { type: "text", id: "c-name", value: c.displayName, oninput: e => {
+        c.displayName = e.target.value; c.id = uniqueId(slug(c.displayName), S.cardDocId); $("#c-idv").textContent = c.id || "—"; renderPreview(); } })),
+      fieldEl("Músico que la toca", sel("c-mus", S.opt.musicians.map(m => [m.type, m.displayName]), c.fixedMusician, v => { c.fixedMusician = v; autoArt(c); render(); }, { campo: "fixedMusician", empty: "elige…" })),
+      fieldEl("Sonido al jugarla", sel("c-audio", E("audioType"), c.audioType, v => { c.audioType = v; renderPreview(); }, { campo: "audioType" }))),
+    h("p", { class: "small muted", style: "margin:4px 0 0" }, "Id para el juego (sale del nombre): ", h("span", { class: "mono", id: "c-idv" }, c.id || "—"))));
+
+  // economy
+  head.append(h("fieldset", {}, h("legend", {}, "Coste"),
+    h("div", { class: "grid" },
+      fieldEl("Coste ★ (vacío = convención)", h("input", { type: "number", id: "c-cost", min: 0, value: c.inspirationCost >= 0 ? c.inspirationCost : "", oninput: e => { c.inspirationCost = e.target.value === "" ? -1 : Number(e.target.value); renderPreview(); } })),
+      fieldEl("Genera ★ (vacío = convención)", h("input", { type: "number", id: "c-gen", min: 0, value: c.inspirationGenerated >= 0 ? c.inspirationGenerated : "", oninput: e => { c.inspirationGenerated = e.target.value === "" ? -1 : Number(e.target.value); renderPreview(); } })),
+      c.kind === "Composition" ? h("label", { class: "chk" }, h("input", { type: "checkbox", id: "c-fin", checked: c.isFinisher, onchange: e => { c.isFinisher = e.target.checked; autoArt(c); render(); } }), "Finisher (cierra la canción)") : null,
+      fieldEl("Coste de recurso (estado)", sel("c-res", S.opt.statuses.map(s => [s.key, statusLabel(s.key)]), c.resourceCostStatusKey, v => { c.resourceCostStatusKey = v; renderPreview(); }, { campo: "resourceCostStatusKey", empty: "ninguno" })),
+      c.resourceCostStatusKey ? fieldEl("Cantidad", num("c-resn", c.resourceCostAmount, v => c.resourceCostAmount = v, { min: 0 })) : null),
+    h("p", { class: "small muted", style: "margin:6px 0 0" }, "Convención: composición cuesta 0 y genera ★1; finisher cuesta ★3; acción 0 y 0.")));
+
+  // keywords & flags
+  form.append(h("fieldset", {}, h("legend", {}, "Reglas"),
+    h("label", { class: "chk", style: "margin-top:8px" }, h("input", { type: "checkbox", id: "c-exh", checked: c.exhaustAfterPlay, onchange: e => { c.exhaustAfterPlay = e.target.checked; renderPreview(); } }),
+      "Se agota (Exhaust): al jugarla sale del mazo hasta que termina el gig")));
+
+  // effects
+  const effs = h("fieldset", {}, h("legend", {}, "Efectos"));
+  c.effects.forEach((e, i) => effs.append(effectEditor(c, e, i)));
+  const types = S.opt.effectTypes.filter(t => t.appliesTo.includes(c.kind)).map(t => t.type);
+  effs.append(h("div", { class: "row", style: "margin-top:8px" },
+    sel("c-addfx", types, "", v => { if (v) { c.effects.push(newEffect(v)); render(); } }, { campo: "effects.type", empty: "+ Añadir efecto…" })));
+  form.append(effs);
+
+  // composition
+  if (c.kind === "Composition") form.append(compositionEditor(c));
+
+  // art
+  form.append(artPicker(c));
+
+  // catalogue entry
+  form.append(h("details", { class: "sec", open: c.entry.flags.length > 0 || !!c.entry.unlockId }, h("summary", {}, "Catálogo del músico (opcional)"),
+    h("div", { class: "chips", style: "margin-top:8px" }, ...E("acquisitionFlags").filter(f => f !== "None").map(f => h("label", {}, h("input", { type: "checkbox", checked: c.entry.flags.includes(f), onchange: e => {
+      c.entry.flags = e.target.checked ? [...c.entry.flags, f] : c.entry.flags.filter(x => x !== f); renderPreview(); } }), f))),
+    h("div", { class: "grid" },
+      fieldEl("Copias en el mazo inicial", num("c-copies", c.entry.starterCopies, v => c.entry.starterCopies = v, { min: 1 })),
+      fieldEl("Id de desbloqueo", h("input", { type: "text", id: "c-unlock", class: "mono", value: c.entry.unlockId, oninput: e => { c.entry.unlockId = e.target.value; renderPreview(); } })))));
+
+  form.append(h("details", { class: "sec", open: !!S.cardNotes }, h("summary", {}, "Notas de diseño (no se exportan)"),
+    h("textarea", { id: "c-notes", rows: 3, placeholder: "la idea, para qué mazo, qué combo busca…", oninput: e => S.cardNotes = e.target.value }, S.cardNotes)));
+
+  const right = h("aside", { class: "side-right" },
+    h("div", { class: "pane preview-pane" }, h("div", { id: "preview", class: "preview-pane" })),
+    h("div", { class: "pane" }, h("div", { class: "row" },
+      h("button", { class: "btn primary", onclick: saveCard }, S.cardDocId ? "Guardar cambios" : "Guardar"),
+      h("button", { class: "btn", onclick: () => copyText(pretty(toImport(S.draft))) }, "Copiar JSON"),
+      h("button", { class: "btn", onclick: () => saveFile((S.draft.id || "carta") + ".json", pretty(toImport(S.draft))) }, "Descargar"),
+      S.cardDocId ? h("button", { class: "btn ghost", onclick: () => { S.cardDocId = null; S.draft.displayName += " (copia)"; S.draft.id = uniqueId(slug(S.draft.displayName), null); render(); } }, "Duplicar") : null,
+      S.cardDocId ? h("button", { class: "btn ghost danger", onclick: confirmDelete }, "Borrar") : null),
+      h("div", { id: "issues" }),
+      h("details", { class: "json-box" }, h("summary", {}, "Ver el JSON para el Card Editor"), h("pre", { class: "json", id: "json" }))));
+
+  const wrap = h("div", { class: "bench" }, left, head, right, form);
+  return wrap;
+}
+function musicianName(type) { const m = S.opt.musicians.find(x => x.type === type); return m ? `${m.displayName} (${type})` : type; }
+
+function effectEditor(c, e, i) {
+  const t = effType(e.type);
+  const box = h("div", { class: "effect" });
+  box.append(h("div", { class: "head" }, h("b", {}, e.type),
+    h("span", { class: "row" },
+      i > 0 ? h("button", { class: "btn ghost tiny", "aria-label": "Subir", onclick: () => { [c.effects[i - 1], c.effects[i]] = [c.effects[i], c.effects[i - 1]]; render(); } }, "↑") : null,
+      h("button", { class: "btn ghost tiny danger", onclick: () => { c.effects.splice(i, 1); render(); } }, "Quitar"))));
+  if (t?.note) box.append(h("div", { class: "small muted" }, t.note));
+  const g = h("div", { class: "grid" });
+  for (const f of t?.fields || []) {
+    const id = `fx${i}-${f.name}`;
+    let ctl;
+    if (f.kind === "ref" && f.source === "statuses")
+      ctl = sel(id, S.opt.statuses.map(s => [s.key, `${statusLabel(s.key)} · ${s.catalogue === "Audience" ? "público" : s.catalogue === "Musicians" ? "banda" : s.catalogue}`]), e[f.name], v => { e[f.name] = v; render(); }, { campo: "statusKey", empty: "elige un estado…" });
+    else if (f.kind === "enum")
+      ctl = sel(id, E(f.source).map(v => [v, TARGET_ES[v] ? `${v} (${TARGET_ES[v]})` : v]), e[f.name], v => { e[f.name] = v; renderPreview(); }, { campo: f.name });
+    else if (f.kind === "bool")
+      ctl = h("label", { class: "chk" }, h("input", { type: "checkbox", id, checked: e[f.name], onchange: ev => { e[f.name] = ev.target.checked; renderPreview(); } }), f.name === "soloOverBonusLoop" ? "Solo (si no, loop extra)" : "sí");
+    else
+      ctl = h("input", { type: "number", id, step: f.kind === "float" ? "0.1" : "1", min: f.min || null, value: e[f.name], oninput: ev => { e[f.name] = ev.target.value === "" ? 0 : Number(ev.target.value); renderPreview(); } });
+    g.append(fieldEl(FIELD_ES[f.name] || f.name, ctl));
+  }
+  if (e.type === "ApplyStatusEffect" && e.statusKey) {
+    const s = statusByKey(e.statusKey);
+    if (s?.description) g.append(h("div", { class: "f wide small muted" }, s.description));
+  }
+  box.append(g);
+  return box;
+}
+const FIELD_ES = { statusKey: "Estado", targetType: "Objetivo", stacksDelta: "Cargas", delay: "Retardo (s)", amount: "Cantidad", count: "Cartas", soloOverBonusLoop: "Tipo" };
+
+// ───────── composition: instrument → style → changes ─────────
+const ROLE_ES = { Rhythm: "Batería", Backing: "Acordes", Lead: "Solista", Bassline: "Bajo", Melody: "Melodía", Harmony: "Armonía" };
+const isTestBundle = b => /^Assets\/(Dev|CompositionSmoke)\//.test(b.path) || /^TEST_/i.test(b.name);
+const bundleName = b => b.name.replace(/Card ?Config(SO)?|Style ?Bundle/ig, " ").replace(/_/g, " ").replace(/\b(Payload|starter|Melody|Backing|Bassline|Bass|Rhythm|Harmony)\b/ig, " ").replace(/\s*-\s*/g, " ").replace(/\s+/g, " ").trim() || b.name;
+// A style is best named by the cards that play it; the asset name goes underneath.
+const styleTitle = b => b.usedBy.length ? b.usedBy.map(cardNameEs).join(" · ") : bundleName(b);
+const cardNameEs = id => { const g = gameCard(id); return g ? (g.nameEs || g.displayName || id) : id; };
+// Modifier asset names are «Category_Value»: one choice per category, in Spanish.
+const MOD_CAT = [
+  ["MeterEffect", "Compás", { "3_4": "3/4", "4_4": "4/4", "5_4": "5/4", "6_8": "6/8", "7_8": "7/8" }],
+  ["TempoEffect", "Tempo", { Very_Slow: "Muy lento", Slow: "Lento", Moderate: "Moderado", Fast: "Rápido", Very_Fast: "Muy rápido", HalfTime: "Medio tiempo", PushIt: "Acelera (Push It)" }],
+  ["TonalityEffect", "Tonalidad / modo", { Ionian: "Jónico (mayor)", Aeolian: "Eólico (menor)", Dorian: "Dórico", Phrygian: "Frigio", Lydian: "Lidio", Mixolydian: "Mixolidio", Locrian: "Locrio", Majorish: "Tirando a mayor", Minorish: "Tirando a menor", Random: "Al azar" }],
+  ["ModulationEffect", "Modulación", { KeyLift_Degree3: "Sube al 3.er grado", KeyLift_Degree5: "Sube al 5.º grado", KeyLift_Degree7: "Sube al 7.º grado", KeyLift_Octave: "Sube una octava" }],
+  ["InstrumentEffect", "Instrumento", { AcousticBass: "Bajo acústico", Bass: "Bajo", FingeredBass: "Bajo con dedos", SlapBass: "Bajo slap", Guitar: "Guitarra", Synth: "Sintetizador", Sibi_Voice: "Voz de Sibi" }]];
+function modCat(m) { const i = m.indexOf("_"); return i < 0 ? ["", m] : [m.slice(0, i), m.slice(i + 1)]; }
+function modLabel(m) { const [cat, val] = modCat(m); const row = MOD_CAT.find(r => r[0] === cat); return row ? `${row[1]}: ${row[2][val] || val.replace(/_/g, " ")}` : m; }
+// The id comes from the name; a clash with a game card or another workshop card gets _2, _3…
+function uniqueId(base, selfDocId) {
+  if (!base) return "";
+  const taken = id => gameCard(id) || S.cartas.some(d => d.docId !== selfDocId && d.card?.id === id);
+  let id = base, n = 2;
+  while (taken(id)) id = `${base}_${n++}`;
+  return id;
+}
+
+function compositionEditor(c) {
+  const cp = c.composition, ta = cp.trackAction;
+  const fs = h("fieldset", {}, h("legend", {}, c.isFinisher ? "Final (cierra la canción)" : "Qué suena"));
+  if (!c.isFinisher) {
+    // 1. instrument
+    const roles = E("trackRole").filter(r => r !== "None");
+    fs.append(h("div", { class: "f", style: "margin-top:8px" }, h("span", { class: "lab" }, "1 · Instrumento de la pista"),
+      h("div", { class: "seg wrap", role: "group", "aria-label": "Instrumento" }, ...roles.map(r => h("button", { "aria-pressed": ta.role === r ? "true" : "false",
+        onclick: () => { ta.role = r; ta.styleBundle = ""; ta.create = false; S.allStyles = false; render(); } }, ROLE_ES[r] || r)))));
+    // 2. style
+    if (ta.role) {
+      const all = S.opt.styleBundles || [];
+      const fit = all.filter(b => b.roles.includes(ta.role) && !isTestBundle(b));
+      const roleKey = ta.role.toLowerCase().replace("bassline", "bass");
+      const unused = all.filter(b => !b.usedBy.length && !isTestBundle(b) && b.bundleType.toLowerCase().startsWith(roleKey));
+      const curVal = ta.create ? "__create__" : ta.styleBundle;
+      const pick = (val, title, sub) => h("button", { class: "style-opt", "aria-pressed": val === curVal ? "true" : "false",
+        onclick: () => { ta.create = val === "__create__"; ta.styleBundle = val === "__create__" ? "" : val; render(); } }, h("b", {}, title), sub ? h("span", {}, sub) : null);
+      const list = h("div", { class: "style-list" },
+        ...fit.map(b => pick(b.path, styleTitle(b), "estilo: " + bundleName(b))),
+        ...(S.allStyles ? unused.map(b => pick(b.path, bundleName(b), "sin usar todavía")) : []),
+        pick("", "Ninguno: no añade pista", `solo aplica los cambios de abajo a la pista de ${(ROLE_ES[ta.role] || ta.role).toLowerCase()} que ya suena`),
+        pick("__create__", "Pedir un estilo nuevo", "la carta se crea con un estilo vacío que se configura en Unity"));
+      fs.append(h("div", { class: "f", style: "margin-top:12px" }, h("span", { class: "lab" }, "2 · Estilo: cómo toca (patrón, acordes, sonido)"), list,
+        unused.length && !S.allStyles ? h("button", { class: "btn ghost tiny", style: "margin-top:6px;align-self:flex-start", onclick: () => { S.allStyles = true; render(); } }, `Ver ${unused.length} estilos sin usar`) : null));
+    }
+  }
+  // 3. changes to the song: one dropdown per category
+  const cats = new Map();
+  for (const m of S.opt.modifierEffects) { const [cat] = modCat(m); if (!cats.has(cat)) cats.set(cat, []); cats.get(cat).push(m); }
+  const g = h("div", { class: "grid" });
+  for (const [cat, list] of cats) {
+    const row = MOD_CAT.find(r => r[0] === cat);
+    const cur = cp.modifierEffectNames.find(m => modCat(m)[0] === cat) || "";
+    g.append(fieldEl(row ? row[1] : cat, sel("cp-mod-" + cat, list.map(m => [m, row ? (row[2][modCat(m)[1]] || modCat(m)[1].replace(/_/g, " ")) : m]), cur, v => {
+      cp.modifierEffectNames = [...cp.modifierEffectNames.filter(m => modCat(m)[0] !== cat), ...(v ? [v] : [])]; renderPreview(); }, { campo: "modifierEffectNames." + cat, empty: "sin cambio" })));
+  }
+  fs.append(h("div", { class: "f", style: "margin-top:12px" }, h("span", { class: "lab" }, (c.isFinisher ? "" : "3 · ") + "Cambios a la canción (opcional)"), g));
+  return fs;
+}
+
+// Matías tries a new drawing before it is in Unity. The image is shrunk to the card canvas
+// (306x474, like the frames) and kept as a small WebP inside the card's draft in the shared db, so
+// everyone sees it. The exported JSON cannot point at it: Unity needs the PNG under Assets/.
+const FULL_ASPECT = 612 / 948;
+function readArt(file) {
+  return new Promise((ok, ko) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const w = img.naturalWidth, hgt = img.naturalHeight, full = Math.abs(w / hgt - FULL_ASPECT) <= 0.02;
+      const scale = full ? 474 / hgt : Math.min(1, 400 / Math.max(w, hgt));
+      const cv = document.createElement("canvas");
+      cv.width = Math.round(full ? 306 : w * scale); cv.height = Math.round(full ? 474 : hgt * scale);
+      cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url);
+      let q = 0.82, data = cv.toDataURL("image/webp", q);
+      while (data.length > 160000 && q > 0.4) { q -= 0.12; data = cv.toDataURL("image/webp", q); }
+      ok({ name: file.name.replace(/\.[^.]+$/, ""), data, full, w, h: hgt });
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); ko(new Error("no es una imagen")); };
+    img.src = url;
+  });
+}
+async function uploadArt(c, file) {
+  if (!file) return;
+  try {
+    c.customArt = await readArt(file); c.cardSpritePath = "";
+    const d = $("#art-dlg"); if (d?.open) d.close();
+    toast(c.customArt.full ? "Ilustración a toda la carta cargada." : "Ilustración cargada (va en la ventana del marco).");
+    render();
+  } catch (e) { toast("No se pudo leer ese archivo como imagen."); }
+}
+const uploadButton = (c, label) => h("label", { class: "btn tiny", style: "cursor:pointer" }, label,
+  h("input", { type: "file", accept: "image/png,image/webp,image/jpeg", style: "display:none", onchange: e => uploadArt(c, e.target.files[0]) }));
+// What the face draws: the uploaded test image wins over a path.
+function artOf(c) {
+  if (c.customArt) return { name: c.customArt.name, thumb: c.customArt.data, face: c.customArt.full ? c.customArt.data : "" };
+  return c.cardSpritePath ? illByPath(c.cardSpritePath) : null;
+}
+
+// Each musician's art lives in two folders: its instrument (Matías's new full-card art) and its
+// own (the older window drawings). Everything else (_Shared, Images…) is common art.
+const MUS_ART = { Cantante: ["Voz", "Ziggy"], Conito: ["Guitarra", "Conito"], Gusano: ["Organo", "Sibi"], Robot: ["Bateria", "RobotC2"] };
+const artGroupsOf = mus => MUS_ART[mus] || [];
+const isFullIl = il => !!il.face;
+// A musician picked and no art chosen by hand: take one of theirs that fits the frame. Composition
+// takes full-card art; Ability and Finisher take a window drawing. Backgrounds (fondo*) are skipped.
+function autoArt(c) {
+  if (c.customArt || (c.cardSpritePath && !c.artAuto)) return;
+  const groups = artGroupsOf(c.fixedMusician);
+  const mine = S.opt.illustrations.filter(il => groups.includes(il.group) && !/^fondo/i.test(il.name));
+  const wantFull = c.kind === "Composition" && !c.isFinisher;
+  const pick = mine.find(il => isFullIl(il) === wantFull) || mine[0];
+  c.cardSpritePath = pick ? pick.path : ""; c.artAuto = !!pick;
+}
+
+function openArt() { const d = $("#art-dlg"); if (d && !d.open) d.showModal(); }
+function artPicker(c) {
+  const fs = h("fieldset", {}, h("legend", {}, "Ilustración"));
+  const cur = artOf(c);
+  fs.append(h("div", { class: "art-pick" },
+    cur?.thumb ? h("img", { src: cur.thumb, alt: "" }) : null,
+    h("span", { class: cur ? "" : "muted small" }, cur ? cur.name : "Sin ilustración propia: el juego usa la del músico.",
+      c.customArt ? h("span", { class: "pill juego", style: "margin-left:6px" }, "subida, de prueba") : null,
+      c.artAuto && !c.customArt ? h("span", { class: "small muted", style: "margin-left:6px" }, "(elegida sola por el músico)") : null),
+    h("button", { class: "btn tiny", onclick: openArt }, cur ? "Cambiar…" : "Elegir ilustración…"),
+    uploadButton(c, "Subir del disco…"),
+    cur ? h("button", { class: "btn ghost tiny", onclick: () => { c.cardSpritePath = ""; c.customArt = null; c.artAuto = false; render(); } }, "Quitar") : null,
+    h("button", { class: "btn ghost tiny", onclick: () => { S.propose = { campo: "ilustracion", valor: "", porque: "" }; render(); window.scrollTo({ top: 0 }); } }, "Pedir una nueva")));
+  const grid = h("div", { class: "art-grid" });
+  const groups = artGroupsOf(c.fixedMusician);
+  const mus = S.opt.musicians.find(m => m.type === c.fixedMusician);
+  const showAll = S.artAll || !groups.length;
+  const list = showAll ? S.opt.illustrations : S.opt.illustrations.filter(il => groups.includes(il.group));
+  const hidden = S.opt.illustrations.length - list.length;
+  let group = null;
+  for (const il of list) {
+    if (il.group !== group) { group = il.group; grid.append(h("div", { class: "art-group" }, group)); }
+    grid.append(h("button", { "aria-pressed": il.path === c.cardSpritePath ? "true" : "false", title: il.path,
+      onclick: () => { c.cardSpritePath = il.path; c.customArt = null; c.artAuto = false; $("#art-dlg").close(); render(); } },
+      il.thumb ? h("img", { src: il.thumb, alt: "" }) : h("span", {}, "sin miniatura"), h("span", {}, il.name)));
+  }
+  const dlg = h("dialog", { class: "art-dlg", id: "art-dlg", "aria-label": "Elegir ilustración" },
+    h("div", { class: "row" }, h("h2", {}, "Elegir ilustración"), uploadButton(c, "Subir del disco…"),
+      h("span", { class: "small muted" }, "Para composición a toda la carta: PNG de 612×948 (o la misma proporción)."),
+      h("button", { class: "btn ghost tiny", style: "margin-left:auto", onclick: () => $("#art-dlg").close() }, "Cerrar")),
+    groups.length ? h("p", { class: "small", style: "margin:4px 0 0" }, showAll ? "Todas las ilustraciones. " : `Solo las de ${mus?.displayName || c.fixedMusician}. `,
+      h("button", { class: "btn ghost tiny", onclick: () => { S.artAll = !showAll; render(); openArt(); } },
+        showAll ? `Ver solo las de ${mus?.displayName || c.fixedMusician}` : `Ver también las comunes y las de otros (${hidden})`)) : null,
+    grid);
+  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });   // click on the backdrop
+  fs.append(dlg);
+  return fs;
+}
+
+// ───────── card face: the game's layout (CardBase.ApplyFaceLayout, CardCanvas.prefab) ─────────
+// Rects are fractions of the card, x then y FROM THE BOTTOM, exactly as in CardBase.cs.
+const FACE = {
+  windowArt: [0.170, 0.825, 0.411, 0.791], compWindow: [0.150, 0.819, 0.186, 0.892],
+  compName: [0.142, 0.822, 0.112, 0.181], compBand: [0.150, 0.819, 0.181, 0.226],
+  boxName: [0.15, 0.85, 0.285, 0.355], boxDesc: [0.15, 0.85, 0.110, 0.285],
+  finName: [0.19, 0.81, 0.832, 0.902], finDesc: [0.15, 0.85, 0.110, 0.355],
+  trackLabel: [0.25, 0.75, 0.905, 0.985],
+  cost: [0.065, 0.175, 0.8567, 0.97], ownerAt: [0.814, 0.4007], genY: { comp: 0.31, other: 0.5 }
+};
+const box = ([x0, x1, y0, y1]) => `left:${x0 * 100}%;width:${(x1 - x0) * 100}%;top:${(1 - y1) * 100}%;height:${(y1 - y0) * 100}%`;
+// The word on top says which track the card plays (CardBase.TrackLabelFor).
+function trackLabelKey(c) {
+  const role = c.composition.trackAction.role;
+  return { Rhythm: "bateria", Bassline: "bajo", Melody: "voz", Harmony: "voz", Lead: "guitarra",
+    Backing: c.fixedMusician === "Conito" ? "guitarra" : "organo" }[role] || "";
+}
+const TASTE_CATS = ["TempoEffect", "MeterEffect", "TonalityEffect"];   // what the audience's tastes read
+const shortMod = m => { const [cat, val] = modCat(m); const row = MOD_CAT.find(r => r[0] === cat); return row ? (row[2][val] || val.replace(/_/g, " ")) : m; };
+function costOf(c) {
+  const isComp = c.kind === "Composition";
+  return { cost: c.inspirationCost >= 0 ? c.inspirationCost : (isComp && c.isFinisher ? 3 : 0),
+           gen: c.inspirationGenerated >= 0 ? c.inspirationGenerated : (isComp && !c.isFinisher ? 1 : 0) };
+}
+function cardName(c) {
+  const g = S.example ? gameCard(S.example) : null;
+  return (g && g.displayName === c.displayName && g.nameEs) || c.displayName || "Sin nombre";
+}
+// Long names shrink to fit the plate, as TMP auto-size does in the game.
+const nameSize = n => `;font-size:${n.length > 22 ? 5 : n.length > 15 ? 6 : 7.4}cqw`;
+// Every line the card says: on an Ability card it is the face text; on a composition card the
+// game moves it to the hover panel and keeps only the taste row on the face.
+function effectLines(c) {
+  const lines = [];
+  if (c.kind === "Composition") {
+    const cp = c.composition;
+    if (!c.isFinisher) { const sb = S.opt.styleBundles.find(b => b.path === cp.trackAction.styleBundle);
+      lines.push(h("div", {}, h("b", {}, ROLE_ES[cp.trackAction.role] || "Pista"), sb ? " · estilo de " + styleTitle(sb) : cp.trackAction.create ? " · estilo nuevo" : " · modifica la pista")); }
+    for (const m of cp.modifierEffectNames) lines.push(h("div", {}, "◆ " + modLabel(m)));
+  }
+  for (const e of c.effects) lines.push(h("div", {}, effectText(e)));
+  if (c.resourceCostStatusKey && c.resourceCostAmount > 0) lines.push(h("div", {}, `Cuesta ${c.resourceCostAmount} ${statusLabel(c.resourceCostStatusKey)}`));
+  if (c.exhaustAfterPlay) lines.push(h("div", { class: "kw" }, "Se agota"));
+  return lines;
+}
+
+function cardFace(c) {
+  const isComp = c.kind === "Composition", fin = isComp && c.isFinisher, comp = isComp && !fin;
+  const fa = S.opt.faceArt || { frames: {}, labels: {} };
+  const mus = S.opt.musicians.find(m => m.type === c.fixedMusician);
+  const il = artOf(c) || (mus?.defaultCardSpritePath ? illByPath(mus.defaultCardSpritePath) : null);
+  const { cost, gen } = costOf(c);
+  const kids = [];
+  // 1. art, under the frame (BackImage and FullArt come before Background Sprite in the prefab)
+  if (comp && il?.face) kids.push(h("img", { class: "fill clickable", src: il.face, alt: "", title: "Cambiar ilustración", onclick: openArt }));
+  else kids.push(h("div", { class: "win clickable", title: "Cambiar ilustración", onclick: openArt, style: box(comp ? FACE.compWindow : FACE.windowArt) },
+    il?.thumb ? h("img", { src: il.thumb, alt: il.name }) : h("span", { class: "ph" }, "ilustración")));
+  // 2. frame
+  const frame = fa.frames[comp ? "composicion" : fin ? "neutral" : "habilidad"];
+  if (frame) kids.push(h("img", { class: "fill", src: frame, alt: "" }));
+  // 3. composition: track word, taste strip, name on the blue plate, big +N
+  if (comp) {
+    const lk = trackLabelKey(c);
+    if (lk && fa.labels[lk]) kids.push(h("div", { class: "lbl", style: box(FACE.trackLabel) }, h("img", { src: fa.labels[lk], alt: lk })));
+    const taste = c.composition.modifierEffectNames.filter(m => TASTE_CATS.includes(modCat(m)[0])).map(shortMod);
+    if (taste.length) kids.push(h("div", { class: "band", style: box(FACE.compBand) }, taste.join("   ")));
+    kids.push(h("div", { class: "nm", style: box(FACE.compName) + ";background:rgb(62 56 199)" + nameSize(cardName(c)) }, cardName(c)));
+  } else if (fin) {
+    kids.push(h("div", { class: "nm", style: box(FACE.finName) + ";background:#edf5ff;color:#140f33" + nameSize(cardName(c)) }, cardName(c)));
+    kids.push(h("div", { class: "ds", style: box(FACE.finDesc) }, ...effectLines(c)));
+  } else {
+    kids.push(h("div", { class: "nm", style: box(FACE.boxName) + nameSize(cardName(c)) }, cardName(c)));
+    const lines = effectLines(c);
+    kids.push(h("div", { class: "ds", style: box(FACE.boxDesc) }, ...(lines.length ? lines : [h("div", { style: "opacity:.55" }, "Sin efectos todavía.")])));
+  }
+  if (gen > 0) { const y = comp ? FACE.genY.comp : FACE.genY.other;
+    kids.push(h("div", { class: "gen", style: `left:43%;width:14%;top:${(1 - y) * 100 - 6.3}%;height:12.7%` }, "+" + gen)); }
+  if (cost > 0) kids.push(h("div", { class: "cost", style: box(FACE.cost) }, fa.brillo ? h("img", { src: fa.brillo, alt: "" }) : null, String(cost)));
+  if (mus && !comp) kids.push(h("div", { class: "own", title: mus.displayName,
+    style: `left:${FACE.ownerAt[0] * 100}%;top:${(1 - FACE.ownerAt[1]) * 100}%;background:${mus.color}` }, (mus.displayName || "?")[0]));
+  return h("div", { class: "gcard", role: "img", "aria-label": `Carta ${cardName(c)}`,
+    ondragover: e => e.preventDefault(), ondrop: e => { e.preventDefault(); uploadArt(c, e.dataTransfer.files[0]); } }, ...kids);
+}
+
+// What the first hover panel shows in the game: the full text of the card.
+function hoverPanel(c) {
+  const lines = effectLines(c);
+  const mus = S.opt.musicians.find(m => m.type === c.fixedMusician);
+  const { cost, gen } = costOf(c);
+  const head = [c.kind === "Composition" ? (c.isFinisher ? "Final" : "Composición") : "Habilidad", mus?.displayName,
+    cost ? `cuesta ★${cost}` : "", gen ? `da ★${gen}` : ""].filter(Boolean).join(" · ");
+  return h("div", { class: "hover-panel" }, h("div", { class: "h" }, "Al pasar el ratón · " + head),
+    ...(lines.length ? lines : [h("div", { style: "opacity:.6" }, "Sin efectos todavía.")]));
+}
+
+// ───────── catalogue: the game's own cards, opened as worked examples ─────────
+function fromGame(g) {
+  const c = newCard(g.kind || "Action");
+  const mus = S.opt.musicians.find(m => m.type === g.musicianType);
+  Object.assign(c, {
+    displayName: g.displayName || g.id, fixedMusician: mus ? g.musicianType : "",
+    audioType: g.audioType || c.audioType, inspirationCost: g.inspirationCost, inspirationGenerated: g.inspirationGenerated,
+    isFinisher: !!g.isFinisher, exhaustAfterPlay: !!g.exhaustAfterPlay,
+    resourceCostStatusKey: g.resourceCostStatusKey || "", resourceCostAmount: g.resourceCostAmount || 0,
+    keywords: g.keywords || [],
+    // the musician's default sprite means "no illustration of its own"
+    cardSpritePath: g.spritePath && g.spritePath !== mus?.defaultCardSpritePath && illByPath(g.spritePath) ? g.spritePath : ""
+  });
+  c.effects = (g.effects || []).map(row => {
+    const t = effType(row.type); if (!t) return { type: row.type };
+    const e = { type: row.type };
+    for (const f of t.fields) e[f.name] = row[f.name] !== undefined ? row[f.name] : newEffect(row.type)[f.name];
+    return e;
+  });
+  if (g.kind === "Composition") {
+    c.composition.trackAction = { role: g.trackRole || "", styleBundle: g.styleBundlePath || "", create: false };
+    c.composition.modifierEffectNames = [...(g.modifierEffectNames || [])];
+  }
+  c.id = uniqueId(slug(c.displayName), null);
+  return c;
+}
+function gameCatalogue() {
+  // Dev and test cards (DEV_*, test_*) are tools, not examples.
+  const devCard = g => g.isTest || /^(dev|test)_/i.test(g.id) || /^debug\b/i.test(g.displayName || "");
+  const shown = S.opt.cards.filter(g => !devCard(g) && (g.kind === "Action" || g.kind === "Composition")
+    && (!S.catMus || g.musicianType === S.catMus) && (!S.catKind || (S.catKind === "Finisher" ? g.isFinisher : g.kind === S.catKind && !g.isFinisher))
+    && (!S.catQ || `${g.nameEs} ${g.displayName} ${g.id}`.toLowerCase().includes(S.catQ.toLowerCase())));
+  const list = h("div", { class: "list cat-list", style: "max-height:46vh" }, ...shown.map(g => h("button", { class: "item", "aria-current": S.example === g.id ? "true" : "false",
+    onclick: () => { S.cardDocId = null; S.example = g.id; S.draft = fromGame(g); S.cardNotes = ""; S.propose = null; S.catOpen = false; render();
+      document.querySelector(".form-head")?.scrollIntoView({ block: "start" }); } },
+    h("span", { class: "t" }, g.nameEs || g.displayName),
+    h("span", { class: "s" }, h("span", { class: "pill juego" }, "Juego"), " ", g.isFinisher ? "Final" : g.kind === "Composition" ? (ROLE_ES[g.trackRole] || "Comp.") : "Acción",
+      " · ", S.opt.musicians.find(m => m.type === g.musicianType)?.displayName || "cualquiera"))));
+  return h("details", { open: S.catOpen, ontoggle: e => S.catOpen = e.target.open, style: "margin-top:14px;border-top:1px solid var(--line);padding-top:10px" },
+    h("summary", { style: "cursor:pointer" }, h("b", {}, "Cartas del juego"), h("span", { class: "small muted" }, ` (${shown.length}, de ejemplo)`)),
+    h("div", { class: "cat-filter" },
+      h("select", { "aria-label": "Músico", onchange: e => { S.catMus = e.target.value; render(); } },
+        h("option", { value: "" }, "todos"), ...S.opt.musicians.map(m => h("option", { value: m.type, selected: S.catMus === m.type }, m.displayName))),
+      h("select", { "aria-label": "Tipo", onchange: e => { S.catKind = e.target.value; render(); } },
+        ...[["", "todas"], ["Action", "Acción"], ["Composition", "Composición"], ["Finisher", "Final"]].map(([v, t]) => h("option", { value: v, selected: S.catKind === v }, t))),
+      h("input", { type: "text", placeholder: "buscar…", value: S.catQ, "aria-label": "Buscar carta", onchange: e => { S.catQ = e.target.value; render(); } })),
+    list);
+}
+
+function renderPreview() {
+  const pv = $("#preview"); if (!pv || !S.draft) return;
+  pv.replaceChildren(cardFace(S.draft), hoverPanel(S.draft),
+  );
+  $("#json").textContent = pretty(toImport(S.draft));
+  const issues = validate(S.draft, S.cardDocId);
+  const box = $("#issues");
+  box.replaceChildren(issues.length ? h("ul", { class: "issues" }, ...issues.map(([k, m]) => h("li", { class: k }, m)))
+    : h("p", { class: "ok", style: "margin:6px 0 0" }, "Lista para importar en el Card Editor."));
+}
+
+async function saveCard() {
+  const c = S.draft;
+  if (validate(c, S.cardDocId).some(([k]) => k === "err")) { toast("Corrige lo marcado en rojo antes de guardar."); return; }
+  const prev = S.cartas.find(d => d.docId === S.cardDocId) || {};
+  const id = await saveDoc("cartas", S.cardDocId, stamp({ ...prev, docId: undefined, card: toImport(c), draft: clone(c), notas: S.cardNotes }));
+  if (id) { S.cardDocId = id; S.example = null; toast("Carta guardada."); render(); }
+}
+function confirmDelete() {
+  const pv = $("#issues");
+  pv.replaceChildren(h("div", { class: "propose" }, h("span", {}, "¿Borrar esta carta para todos?"),
+    h("div", { class: "row" },
+      h("button", { class: "btn danger tiny", onclick: async () => { if (await delDoc("cartas", S.cardDocId)) { S.cardDocId = null; S.draft = newCard(); S.cardNotes = ""; toast("Borrada."); render(); } } }, "Sí, borrar"),
+      h("button", { class: "btn ghost tiny", onclick: renderPreview }, "No"))));
+}
+
+// ───────────────────────── view: decks ─────────────────────────
+function newDeck() { return { nombre: "", descripcion: "", entradas: [] }; }
+function allPickable() {
+  const game = S.opt.cards.filter(c => !c.isTest || S.deckShowTest).map(c => ({ id: c.id, name: c.nameEs || c.displayName, kind: c.kind, origen: "juego", text: c.text, who: c.musicianType }));
+  const taller = S.cartas.map(d => ({ id: d.card.id, name: d.card.displayName, kind: d.card.kind, origen: "taller", text: (d.draft?.effects || []).map(effectText).join(" · "), who: d.card.fixedMusician || "" }));
+  return [...taller, ...game];
+}
+function deckExpand(d) { const out = []; for (const e of d.entradas) for (let i = 0; i < e.n; i++) out.push(e.id); return out; }
+function decksView() {
+  if (!S.deckDraft) S.deckDraft = newDeck();
+  const d = S.deckDraft;
+  const list = h("div", { class: "list" });
+  if (!S.mazos.length) list.append(h("div", { class: "empty" }, S.dbState === "cargando" ? "Cargando…" : "Aún no hay mazos. Ponle nombre y añade cartas."));
+  for (const m of S.mazos) list.append(h("button", { class: "item", "aria-current": m.docId === S.deckDocId ? "true" : "false", onclick: () => {
+    S.deckDocId = m.docId; S.deckDraft = { nombre: m.nombre, descripcion: m.descripcion || "", entradas: clone(m.entradas || []) }; render(); } },
+    h("span", { class: "t" }, m.nombre || "(sin nombre)"), h("span", { class: "s" }, `${(m.entradas || []).reduce((a, e) => a + e.n, 0)} cartas · ${m.autor || "anónimo"}`)));
+  const left = h("aside", { class: "pane" }, h("h2", {}, "Mazos"),
+    h("div", { class: "row", style: "margin-top:8px" }, h("button", { class: "btn primary tiny", onclick: () => { S.deckDocId = null; S.deckDraft = newDeck(); render(); } }, "Nuevo mazo")), list);
+
+  const total = d.entradas.reduce((a, e) => a + e.n, 0);
+  const pick = allPickable();
+  const byId = id => pick.find(p => p.id === id);
+  const entries = h("div", { class: "deck-entries" });
+  if (!d.entradas.length) entries.append(h("div", { class: "empty" }, "Añade cartas desde la lista de la derecha. El orden de aquí es el orden de robo del mazo fijo: las 4 primeras forman la mano inicial."));
+  d.entradas.forEach((e, i) => {
+    const p = byId(e.id);
+    entries.append(h("div", { class: "deck-entry" }, h("span", { class: "n" }, e.n),
+      h("div", {}, h("div", {}, h("b", {}, p?.name || e.id), " ", h("span", { class: "pill " + (p?.kind || "") }, p?.origen || "¿?")), h("div", { class: "small muted mono" }, e.id)),
+      h("div", { class: "row" },
+        h("button", { class: "btn tiny", "aria-label": "Una menos", onclick: () => { e.n--; if (e.n <= 0) d.entradas.splice(i, 1); render(); } }, "−"),
+        h("button", { class: "btn tiny", "aria-label": "Una más", onclick: () => { e.n++; render(); } }, "+"),
+        i > 0 ? h("button", { class: "btn ghost tiny", "aria-label": "Subir", onclick: () => { [d.entradas[i - 1], d.entradas[i]] = [d.entradas[i], d.entradas[i - 1]]; render(); } }, "↑") : null)));
+  });
+  const fixed = { name: d.nombre || "mazo", cards: deckExpand(d) };
+  const deckEditor = { deckId: slug(d.nombre) || "mazo", displayName: d.nombre, description: d.descripcion, cards: d.entradas.map(e => ({ cardId: e.id, count: e.n })) };
+  const nuevas = d.entradas.map(e => S.cartas.find(c => c.card.id === e.id)).filter(Boolean).map(c => c.card);
+  const middle = h("section", { class: "pane" },
+    h("div", { class: "grid" },
+      fieldEl("Nombre del mazo", h("input", { type: "text", id: "d-name", value: d.nombre, oninput: e => d.nombre = e.target.value })),
+      fieldEl("Descripción", h("input", { type: "text", id: "d-desc", value: d.descripcion, oninput: e => d.descripcion = e.target.value }), "wide")),
+    h("div", { class: "row", style: "margin-top:12px" }, h("h3", {}, `${total} cartas`)),
+    entries,
+    h("div", { class: "row", style: "margin-top:12px" },
+      h("button", { class: "btn primary", onclick: async () => {
+        if (!d.nombre.trim()) { toast("Ponle nombre al mazo."); return; }
+        const id = await saveDoc("mazos", S.deckDocId, stamp({ ...(S.mazos.find(m => m.docId === S.deckDocId) || {}), docId: undefined, ...clone(d) }));
+        if (id) { S.deckDocId = id; toast("Mazo guardado."); }
+      } }, S.deckDocId ? "Guardar cambios" : "Guardar"),
+      h("button", { class: "btn", onclick: () => copyText(JSON.stringify(fixed)) }, "Copiar mazo fijo"),
+      h("button", { class: "btn", onclick: () => saveFile((slug(d.nombre) || "mazo") + "_deck.json", pretty(deckEditor)) }, "Descargar (Deck Editor)"),
+      nuevas.length ? h("button", { class: "btn", onclick: () => saveFile((slug(d.nombre) || "mazo") + "_cartas_nuevas.json", pretty({ cards: nuevas })) }, `Cartas nuevas (${nuevas.length})`) : null,
+      S.deckDocId ? h("button", { class: "btn ghost danger", onclick: async () => { if (await delDoc("mazos", S.deckDocId)) { S.deckDocId = null; S.deckDraft = newDeck(); render(); } } }, "Borrar") : null),
+    nuevas.length ? h("p", { class: "small muted" }, "Este mazo usa cartas del taller: impórtalas primero en el Card Editor (botón «Cartas nuevas») y después el mazo.") : null,
+    h("h3", { style: "margin-top:12px" }, "Mazo fijo (Dev Settings ▸ Fixed Deck Json)"), h("pre", { class: "json" }, JSON.stringify(fixed)));
+
+  const q = h("input", { type: "text", id: "d-q", placeholder: "buscar carta, músico o efecto…", value: S.deckFilter, oninput: e => { S.deckFilter = e.target.value; fillPicker(); } });
+  const picker = h("div", { class: "picker", id: "picker" });
+  const right = h("aside", { class: "pane side-right" }, h("h2", {}, "Añadir cartas"), q,
+    h("label", { class: "chk small" }, h("input", { type: "checkbox", checked: !!S.deckShowTest, onchange: e => { S.deckShowTest = e.target.checked; render(); } }), "incluir cartas de prueba"), picker);
+  function fillPicker() {
+    const f = S.deckFilter.toLowerCase();
+    picker.replaceChildren(...pick.filter(p => !f || [p.id, p.name, p.text, p.who].join(" ").toLowerCase().includes(f)).slice(0, 200).map(p =>
+      h("div", { class: "pc" }, h("div", {}, h("div", {}, h("b", {}, p.name), " ", h("span", { class: "pill " + p.kind }, p.origen)), h("div", { class: "d" }, [p.who, p.text].filter(Boolean).join(" · "))),
+        h("button", { class: "btn tiny", "aria-label": "Añadir " + p.name, onclick: () => { const e = d.entradas.find(x => x.id === p.id); if (e) e.n++; else d.entradas.push({ id: p.id, n: 1 }); render(); } }, "+"))));
+  }
+  setTimeout(fillPicker);
+  return h("div", { class: "bench" }, left, middle, right);
+}
+
+// ───────────────────────── view: requests ─────────────────────────
+const ESTADOS = ["nueva", "vista", "hecha", "descartada"];
+function requestsView() {
+  const nf = { campo: "", valor: "", porque: "" };
+  const rows = S.peticiones.filter(p => S.reqFilter === "todas" || p.estado === "nueva" || p.estado === "vista");
+  const add = h("div", { class: "pane" }, h("h2", {}, "Pedir algo que falta"),
+    h("div", { class: "grid" },
+      fieldEl("Qué tipo", sel("r-campo", [["efecto", "Un efecto"], ["estado", "Un estado"], ["ilustracion", "Una ilustración"], ["musico", "Un músico"], ["regla", "Una regla o mecánica"], ["otro", "Otra cosa"]], "", v => nf.campo = v, { propose: false, empty: "elige…" })),
+      fieldEl("Qué falta", h("input", { type: "text", id: "r-valor", oninput: e => nf.valor = e.target.value }), "wide"),
+      fieldEl("Para qué", h("textarea", { id: "r-porque", rows: 2, oninput: e => nf.porque = e.target.value }), "wide")),
+    h("div", { class: "row", style: "margin-top:8px" }, h("button", { class: "btn primary", onclick: async () => {
+      if (!nf.valor.trim()) { toast("Escribe qué falta."); return; }
+      if (await saveDoc("peticiones", null, stamp({ campo: nf.campo || "otro", valor: nf.valor.trim(), porque: nf.porque.trim(), carta: "", estado: "nueva" }))) { toast("Petición guardada."); render(); }
+    } }, "Guardar petición")));
+  const table = h("table", { class: "req" }, h("thead", {}, h("tr", {}, ...["Qué", "Para qué", "Campo", "Carta", "Quién", "Estado"].map(t => h("th", {}, t)))),
+    h("tbody", {}, ...rows.map(p => h("tr", {},
+      h("td", {}, h("b", {}, p.valor)), h("td", {}, p.porque || ""), h("td", { class: "mono" }, p.campo), h("td", { class: "mono" }, p.carta || ""),
+      h("td", {}, p.autor || "anónimo", h("div", { class: "small muted" }, (p.creada || "").slice(0, 10))),
+      h("td", {}, sel("st-" + p.docId, ESTADOS, p.estado, async v => { await saveDoc("peticiones", p.docId, { ...p, docId: undefined, estado: v, actualizada: new Date().toISOString() }); }, { propose: false }))))));
+  return h("div", { style: "display:grid;gap:14px" }, add,
+    h("div", { class: "pane" },
+      h("div", { class: "row" }, h("h2", {}, "Peticiones"),
+        sel("r-filter", [["abiertas", "Abiertas"], ["todas", "Todas"]], S.reqFilter, v => { S.reqFilter = v; render(); }, { propose: false })),
+      rows.length ? h("div", { class: "scroll-x" }, table) : h("div", { class: "empty" }, S.dbState === "cargando" ? "Cargando…" : "No hay peticiones abiertas. Cuando falte una opción en un desplegable, elige «Otra… (proponer)».")));
+}
+
+// ───────────────────────── render ─────────────────────────
+function render() {
+  if (!S.opt) return;
+  document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === S.tab ? "true" : "false"));
+  const y = window.scrollY;
+  const v = S.tab === "mazos" ? decksView() : S.tab === "peticiones" ? requestsView() : cardsView();
+  $("#view").replaceChildren(v);
+  if (S.tab === "cartas") renderPreview();
+  window.scrollTo(0, y);
+}
+document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => { S.tab = b.dataset.tab; lsSet("taller.tab", S.tab); S.propose = null; render(); }));
+
+(async function boot() {
+  try {
+    const r = await fetch("opciones.json");
+    if (!r.ok) throw new Error(r.status);
+    S.opt = await r.json();
+    S.opt.styleBundles = S.opt.styleBundles || [];
+    $("#meta").textContent = `Opciones del juego exportadas el ${(S.opt.exportedAt || "").replace("T", " a las ").slice(0, 22)} · ${S.opt.effectTypes.length} efectos · ${S.opt.statuses.length} estados · ${S.opt.cards.length} cartas`;
+  } catch (e) {
+    $("#meta").textContent = "No se pudieron cargar las opciones del juego (opciones.json).";
+    $("#view").replaceChildren(h("div", { class: "empty" }, "Sin opciones no se puede diseñar. Avísale a Claudio."));
+    return;
+  }
+  counts(); render();
+  initCaps();
+})();
+</script>

@@ -36,7 +36,12 @@ namespace ALWTTT.Data
             public const string ComboPair = "combo.pareja";      // [COMBOS-1]
             public const string ComboLayers = "combo.capas";     // [COMBOS-1]
             public const string LoopMeasures = "musica.compases"; // [MUSICA-1] compases por loop
+            public const string AudienceLifePct = "publico.vida";   // [BAL-1] % de la vida del público (100 = asset)
+            public const string HypeStart = "hype.inicio";          // [BAL-1] Hype con que empieza cada canción
+            public const string FinisherVibe = "finisher.vibe";     // [BAL-1] multiplicador de la Vibe de los Finishers
         }
+
+        public const string BalanceTag = "[BAL-1]";
 
         public const int PlaysModeAsset = 0;
         public const int PlaysModeOneTotal = 1;

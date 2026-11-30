@@ -94,6 +94,128 @@ namespace ALWTTT.Managers
             }
         }
 
+        // [ETEREA-1 / D1=A] A "turn" is one song: ethereal cards fade when the song ends, BEFORE the
+        // audience turn, so a card the audience slips in during its turn lives through the next
+        // song. Subscribed here (not edited into GigManager): Start runs after every Awake of the
+        // scene, so GigManager.Instance is set when there is a gig; the ship scene has none.
+        private GigManager _fadeSource;
+
+        private void Start()
+        {
+            _fadeSource = GigManager.Instance;
+            if (_fadeSource != null) _fadeSource.OnGigSongFeedbackReady += OnSongEndedFadeEthereal;
+        }
+
+        private void OnDestroy()
+        {
+            if (_fadeSource != null) _fadeSource.OnGigSongFeedbackReady -= OnSongEndedFadeEthereal;
+        }
+
+        private void OnSongEndedFadeEthereal(ALWTTT.Music.SongFeedbackContext _)
+            => RunFadeEffects(FadeEtherealHand("fin de la canción"));
+
+        /// <summary>
+        /// [ETEREA-1 / D4=A] Each faded card fires its "on fade" list (payload.FadeEffects)
+        /// through the card pipeline (CardBase.RunEffectList), so the same events and logs
+        /// come out as when a card is played. Performer = the card's fixed musician, or none
+        /// (any-musician and audience cards): then Self finds no one and the effect fizzles.
+        /// Drained in this frame: GigManager starts the audience turn right after this event
+        /// and is not ours to make wait, so waits (delay) are dropped. Bonus loops are skipped
+        /// (the song is over).
+        /// </summary>
+        public void RunFadeEffects(List<CardDefinition> faded)
+        {
+            var gm = GigManager.Instance;
+            if (faded == null || faded.Count == 0 || gm == null) return;
+
+            foreach (var def in faded)
+            {
+                var payload = def != null ? def.Payload : null;
+                var fx = payload != null ? payload.FadeEffects : null;
+                if (fx == null || fx.Count == 0) continue;
+
+                ALWTTT.Characters.Band.MusicianBase performer = null;
+                if (def.RequiresFixedPerformer && gm.CurrentMusicianCharacterList != null)
+                    performer = gm.CurrentMusicianCharacterList.Find(m =>
+                        m != null && m.MusicianCharacterData != null &&
+                        m.MusicianCharacterData.CharacterType == def.FixedPerformerType);
+
+                // [D5=A] Nobody chooses a target for a faded card. A single chosen target is an
+                // authoring error: say so by name instead of leaving only "resolved 0 targets".
+                for (int i = 0; i < fx.Count; i++)
+                    if (NeedsChosenTarget(fx[i], out var tt))
+                        Debug.LogError($"[ETEREA] '{def.Id}': el efecto al desvanecerse #{i} " +
+                                       $"({fx[i].GetType().Name}) apunta a {tt}, que pide elegir. " +
+                                       "Usa All*, Random*, AudienceTall o Self.");
+
+                Debug.Log($"[ETEREA] efecto al desvanecerse: {CardNames(new[] { def })} → " +
+                          $"{fx.Count} efecto(s) | intérprete: {(performer != null ? performer.name : "ninguno")}");
+
+                var run = ALWTTT.CardBase.RunEffectList(def, fx, performer, null,
+                    gm.CurrentAudienceCharacterList, gm.CurrentMusicianCharacterList,
+                    skipBonusLoop: true);
+                while (run.MoveNext()) { }
+            }
+        }
+
+        private static bool NeedsChosenTarget(ALWTTT.Cards.Effects.CardEffectSpec e, out ActionTargetType t)
+        {
+            switch (e)
+            {
+                case ALWTTT.Cards.Effects.ApplyStatusEffectSpec a: t = a.targetType; break;
+                case ALWTTT.Cards.Effects.ModifyVibeSpec v: t = v.targetType; break;
+                case ALWTTT.Cards.Effects.ModifyStressSpec s: t = s.targetType; break;
+                case ALWTTT.Cards.Effects.RevealPreferencesSpec r: t = r.targetType; break;
+                default: t = default; return false;
+            }
+            return t == ActionTargetType.AudienceCharacter || t == ActionTargetType.Musician;
+        }
+
+        /// <summary>
+        /// [ETEREA-1] Every ethereal card still in hand is exhausted: out of the deck until the gig
+        /// ends (D2=A; ExhaustPile is cleared at gig start). Returns the cards that faded, so the
+        /// next step (effects on fade) can run them.
+        /// </summary>
+        public List<CardDefinition> FadeEtherealHand(string reason)
+        {
+            var faded = new List<CardDefinition>();
+            if (HandController == null || HandController.Hand == null) return faded;
+
+            var snapshot = new List<CardBase>(HandController.Hand);
+            foreach (var card in snapshot)
+            {
+                var def = card != null ? card.CardDefinition : null;
+                if (def == null || !def.IsEthereal) continue;
+                faded.Add(def);
+                MoveToExhaust(card);
+            }
+
+            if (faded.Count > 0)
+            {
+                if (UIManager != null && UIManager.GigCanvas != null)
+                    UIManager.GigCanvas.SetPileTexts();
+                Debug.Log($"[ETEREA] {reason}: se desvanecen {faded.Count} → agotadas: {CardNames(faded)} " +
+                          $"| mano ({HandPile.Count}): {CardNames(HandPile)} | agotadas {ExhaustPile.Count}");
+            }
+            return faded;
+        }
+
+        // [ETEREA-1] The one exhaust path. CardBase.Exhaust() is an empty stub, so until now a card
+        // with exhaustAfterPlay stayed in HandPile and its object stayed on screen (no game card
+        // uses the flag, which is why nobody saw it). Hand → ExhaustPile, object destroyed now.
+        private void MoveToExhaust(CardBase card)
+        {
+            if (card == null) return;
+            var def = card.CardDefinition;
+            if (def != null)
+            {
+                HandPile.Remove(def);
+                ExhaustPile.Add(def);
+            }
+            HandController?.Hand?.Remove(card);
+            if (card.gameObject != null) Destroy(card.gameObject);
+        }
+
         public void SetGameDeck()
         {
             LogV($"{DebugTag} Setting game deck...");
@@ -369,7 +491,9 @@ namespace ALWTTT.Managers
 
             if (targetCard.CardDefinition.ExhaustAfterPlay)
             {
-                targetCard.Exhaust();
+                MoveToExhaust(targetCard);   // [ETEREA-1] was targetCard.Exhaust(), an empty stub
+                if (UIManager != null && UIManager.GigCanvas != null)
+                    UIManager.GigCanvas.SetPileTexts();
             }
             else
             {

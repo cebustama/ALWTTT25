@@ -652,6 +652,8 @@ namespace ALWTTT.Managers
             SetupEncounter();
 
             _requiredSongCount = ResolveRequiredSongCount();
+            BalanceTrace.BeginGig(CurrentGigEncounter != null ? CurrentGigEncounter.GetLabel() : "(sin encuentro)",
+                _requiredSongCount);   // [BAL-1]
 
             // [S4 D-S4-SRC=A] Lifecycle moment on the bus (tutorial welcome).
             StartCoroutine(PublishGigStartedDeferred());
@@ -1845,6 +1847,7 @@ namespace ALWTTT.Managers
 #if ALWTTT_DEV
             suppressed = DevModeController.InfiniteTurnsEnabled;
 #endif
+            BalanceTrace.EndGig(false, cause.ToString());   // [BAL-1]
             if (!suppressed)
                 SensoryEventBus.Instance?.Publish(new GigOutcomeEvent(false, cause));
             LoseGig();
@@ -2547,6 +2550,16 @@ namespace ALWTTT.Managers
             // [S3 D-S3-7=A] Seed the per-song baseline silently — must NOT fire
             // stage crossings or the SFX->Vibe bonus during prep (between songs).
             float startHype = meters != null ? meters.StartingSongHype : 0f;
+            // [BAL-1] F5 ▸ Balance ▸ Hype al empezar cada canción.
+            float assetStartHype = startHype;
+            startHype = Mathf.Max(0f, DevTuning.Float(DevTuning.Keys.HypeStart, startHype));
+            int startBigNum = Mathf.RoundToInt(Mathf.Clamp01(startHype / Mathf.Max(1f, meters != null ? meters.MaxSongHype : 100f))
+                                               * (meters != null ? meters.MaxVibeFromSongHype : 0));
+            Debug.Log($"{DevTuning.BalanceTag} Canción nueva: Hype inicial {startHype:0.#}" +
+                      (Mathf.Approximately(startHype, assetStartHype) ? " (asset)" : $" (F5; asset {assetStartHype:0.#})") +
+                      $" → Big Num de partida {startBigNum}.");
+            BalanceTrace.BeginSong(GameManager.PersistentGameplayData.CurrentSongIndex, startHype, startBigNum,
+                BalanceMembers());
             if (startHype > 0f)
                 SeedSongHype(startHype);
 
@@ -3378,9 +3391,25 @@ namespace ALWTTT.Managers
 
             // Flow → SongHype path RETIRED (M4.2). Removed entirely.
 
+            int balBigNumBefore = CurrentBigNum();               // [BAL-1]
+            int balPromised = _previewPromisedBigNum;
             AnnounceCombosAtPayout(_comboPaid, hypeDelta);   // [COMBOS-1] antes de sumar: el Big Num lo absorbe
             AddSongHype(hypeDelta);
             RefreshComboTable();
+            BalanceTrace.Loop(new BalanceTrace.LoopTrace
+            {
+                loop = loopCtx.LoopIndexWithinPart + 1,
+                loopsInPart = loopCtx.LoopsInPart,
+                bonus = _session != null && _session.LastFinishedLoopWasBonus,
+                bigNumBefore = balBigNumBefore,
+                bigNumAfter = CurrentBigNum(),
+                bigNumPromised = overloadApplied ? -1 : balPromised,
+                hypeDelta = hypeDelta,
+                combos = BalanceComboText(_comboPaid),
+                capas = _comboPaid.Multiplier,
+                inspiration = GameManager.PersistentGameplayData.CurrentInspiration,
+                overload = overloadApplied ? _overloadFactorThisLoop : 1f
+            });
 
             Log($"{DebugTag} [Gig] Loop finished. " +
                 $"Score={loopScore:F1}, ΔHype={hypeDelta:F1}" +
@@ -4786,6 +4815,30 @@ namespace ALWTTT.Managers
 
                 yield return new WaitForSeconds(perAudVibeDelayLocal);
             }
+
+            BalanceTrace.EndSong(BalanceMembers());   // [BAL-1]
+        }
+
+        // [BAL-1] Foto del público para el registro de balance.
+        private List<BalanceTrace.MemberState> BalanceMembers()
+        {
+            var list = new List<BalanceTrace.MemberState>();
+            if (CurrentAudienceCharacterList == null) return list;
+            for (int i = 0; i < CurrentAudienceCharacterList.Count; i++)
+            {
+                var a = CurrentAudienceCharacterList[i];
+                if (a == null || a.Stats == null) continue;
+                list.Add(new BalanceTrace.MemberState
+                {
+                    name = a.AudienceCharacterData != null ? a.AudienceCharacterData.CharacterName : a.CharacterId,
+                    index = i,
+                    remaining = a.Stats.CurrentVibe,
+                    max = a.Stats.MaxVibe,
+                    convinced = a.Stats.IsConvinced,
+                    blocked = a.IsBlocked
+                });
+            }
+            return list;
         }
 
         // [S5a/T6] Live running average impression for one audience member across the
@@ -5061,6 +5114,7 @@ namespace ALWTTT.Managers
         private readonly ComboEval _comboCard = new ComboEval();
         private readonly ComboEval _comboPaid = new ComboEval();
         private readonly ComboEval _comboScratch = new ComboEval();
+        private readonly ComboEval _comboNextRest = new ComboEval();   // [BAL-1 / D45=B] loop siguiente, sin la carta
         private readonly List<string> _comboIds = new List<string>();
         private readonly List<TrackRole> _comboRoles = new List<TrackRole>();
         private readonly HashSet<string> _comboOutlined = new HashSet<string>();
@@ -5121,12 +5175,10 @@ namespace ALWTTT.Managers
                 if (t.Role == b && idb == null) idb = t.MusicianId;
             }
             if (ida == null || idb == null) return;
-            // [S10] Regla de la pareja (playtest 26-nov): al final del loop suenan los dos,
-            // entró al menos uno de ellos y NADIE MÁS entró en este loop. Si ya estaba la
-            // batería y entra el bajo, hay Sección rítmica; si además entra el piano, se pierde.
+            // [BAL-1 / D46] Regla de la pareja: en el loop suenan los dos y entró al menos uno
+            // de ellos. Que entre alguien más ya no la quita (antes sí, S10): jugar más nunca
+            // paga menos. Si con eso se completa la banda, manda «¡Toda la banda!» (arriba).
             if (!_comboIds.Contains(ida) && !_comboIds.Contains(idb)) return;
-            foreach (var id in _comboIds)
-                if (id != ida && id != idb) return;
             var ids = new List<string> { ida };
             if (idb != ida) ids.Add(idb);
             AddHand(ev, name, bonus, ids);
@@ -5152,6 +5204,17 @@ namespace ALWTTT.Managers
                 parts.Add(ev.FinalLoop ? $"GRAN CIERRE {FormatMult(ev.Multiplier)}" : $"CAPAS {FormatMult(ev.Multiplier)}");
             // [S10] One row each (playtest 26-nov): the hands with their +X, then the multiplier.
             return parts.Count == 0 ? null : string.Join("\n", parts);
+        }
+
+        // [BAL-1] Los combos cobrados, en el idioma de la pantalla.
+        private string BalanceComboText(ComboEval ev)
+        {
+            var parts = new List<string>();
+            for (int i = 0; i < ev.HandNames.Count; i++)
+                parts.Add($"{ev.HandNames[i]} +{ev.HandBonus[i]}");
+            if (ev.Multiplier > 1f)
+                parts.Add($"{(ev.FinalLoop ? "GRAN CIERRE" : "CAPAS")} {FormatMult(ev.Multiplier)} (cadena {ev.ChainLoops})");
+            return string.Join(" · ", parts);
         }
 
         private string DescribeCombos(ComboEval ev)
@@ -5523,22 +5586,54 @@ namespace ALWTTT.Managers
             TrackEntryMarks.Set(_comboRest.Entering, _comboRest.HandNames, _comboRest.HandMusicians);
 
             var def = _previewDef;
-            LoopFeedbackContext withCard = default;
+            LoopFeedbackContext withCard = default, withoutCard = default;
             string changeNote = null;
             bool cardOk = def != null && def.IsComposition
                 && EvaluateCardPlayability(def) == UnplayableReason.None
                 && _session.TryBuildCardPreviewLoopContexts(def, _previewTarget,
-                       out _, out withCard, out changeNote);
+                       out withoutCard, out withCard, out changeNote);
 
             int z = zRest;
             string bonusNote = restBonus;
-            if (cardOk) z = PreviewBigNumAtLoopEnd(withCard, out bonusNote, _comboCard);
+            // [BAL-1 / D45=B] Con un loop sonando, la carta no cambia este loop: suena y paga
+            // en el siguiente. Z sigue siendo la promesa de este loop y debajo se lee lo que la
+            // carta sumará al siguiente. Antes de Play no cambia nada: la carta suena en el loop 1.
+            bool nextLoop = cardOk && _session.CardPreviewIsNextLoop;
+            string comboLine = null;
+            if (nextLoop)
+            {
+                float maxHype = meters != null ? meters.MaxSongHype : 0f;
+                float restDelta = (dev != null && dev.DebugSongHype)
+                    ? 0f : ComputeLoopHypeDelta(restCtx, out _, out _, _comboScratch);
+                float savedHype = _songHype;
+                int zWithout, zWith;
+                _session.BeginNextLoopPreview();
+                try
+                {
+                    _songHype = Mathf.Clamp(savedHype + restDelta, 0f, maxHype);
+                    zWithout = PreviewBigNumAtLoopEnd(withoutCard, out _, _comboNextRest);
+                    zWith = PreviewBigNumAtLoopEnd(withCard, out bonusNote, _comboCard);
+                }
+                finally
+                {
+                    _songHype = savedHype;
+                    _session.EndNextLoopPreview();
+                }
+                int gain = zWith - zWithout;
+                string hands = ComboLine(_comboCard, _comboNextRest);
+                comboLine = $"SIGUIENTE LOOP {(gain >= 0 ? "+" : "")}{gain}" + (hands != null ? "\n" + hands : "");
+                SetComboOutlines(_comboCard, _comboNextRest);
+            }
+            else
+            {
+                if (cardOk) z = PreviewBigNumAtLoopEnd(withCard, out bonusNote, _comboCard);
 
-            // [COMBOS-1 / D3] Lo que la carta añade (manos nuevas, más Capas) y, en reposo,
-            // lo que el loop ya tiene. Los músicos de las manos nuevas se encienden.
-            string comboLine = cardOk ? ComboLine(_comboCard, _comboRest) : null;
-            if (comboLine == null) comboLine = ComboLine(_comboRest, null);
-            SetComboOutlines(cardOk ? _comboCard : null, _comboRest);
+                // [COMBOS-1 / D3] Lo que la carta añade (manos nuevas, más Capas) y, en reposo,
+                // lo que el loop ya tiene. Los músicos de las manos nuevas se encienden.
+                comboLine = cardOk ? ComboLine(_comboCard, _comboRest) : null;
+                if (comboLine == null) comboLine = ComboLine(_comboRest, null);
+                SetComboOutlines(cardOk ? _comboCard : null, _comboRest);
+            }
 
             var shownDef = cardOk ? def : null;
             bool changed = shownDef != _previewShownDef || y != _previewShownY || z != _previewShownZ
@@ -5547,14 +5642,14 @@ namespace ALWTTT.Managers
             _previewShownY = y;
             _previewShownZ = z;
             _previewShownCombo = comboLine;
-            canvas.SetVibeReadoutPreview(y, z, cardOk, comboLine);
+            canvas.SetVibeReadoutPreview(y, z, cardOk && !nextLoop, comboLine);
             if (changed && comboLine != null)
                 Debug.Log($"{DebugTag} {ComboTag} PREVIEW combo: «{comboLine.Replace("\n", " / ")}» | " +
                     $"{(cardOk ? "carta " + DescribeCombos(_comboCard) + " | " : "")}reposo {DescribeCombos(_comboRest)}");
 
             if (!changed) return;
             if (cardOk)
-                Debug.Log($"{DebugTag} [LEGIB-1a] PREVIEW '{def.DisplayName}' " +
+                Debug.Log($"{DebugTag} [LEGIB-1a]{(nextLoop ? " [BAL-1] SIGUIENTE LOOP" : "")} PREVIEW '{def.DisplayName}' " +
                     $"by '{(_previewTarget != null ? _previewTarget.CharacterName : "-")}': " +
                     $"ahora {y}, al acabar el loop {zRest} -> {z} con la carta" +
                     (changeNote != null ? $" | cambio: {changeNote}" : "") +
@@ -5637,6 +5732,7 @@ namespace ALWTTT.Managers
                 }
             }
 
+            BalanceTrace.EndGig(win, win ? null : GigLossCause.UnconvincedAfterFinalSong.ToString());   // [BAL-1]
             SensoryEventBus.Instance?.Publish(new GigOutcomeEvent(win,
                 win ? GigLossCause.None : GigLossCause.UnconvincedAfterFinalSong));
 

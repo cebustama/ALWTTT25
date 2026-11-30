@@ -291,8 +291,19 @@ namespace ALWTTT.Characters.Audience
             base.BuildCharacter();
             AudienceCharacterCanvas.InitCanvas(AudienceCharacterData.CharacterName);
 
+            // [BAL-1] F5 ▸ Balance ▸ Vida del público (% del asset). 100 = asset tal cual.
+            int maxVibe = AudienceCharacterData.MaxVibe;
+            int lifePct = DevTuning.Int(DevTuning.Keys.AudienceLifePct, 100);
+            if (lifePct != 100)
+            {
+                int scaled = Mathf.Max(1, Mathf.RoundToInt(maxVibe * lifePct / 100f));
+                Debug.Log($"{DevTuning.BalanceTag} Vida de '{AudienceCharacterData.CharacterName}': " +
+                          $"{maxVibe} × {lifePct}% = {scaled} (F5).");
+                maxVibe = scaled;
+            }
+
             stats = new AudienceCharacterStats(
-                AudienceCharacterData.MaxVibe,
+                maxVibe,
                 AudienceCharacterCanvas
             );
             stats.OnConvinced += OnConvinced;

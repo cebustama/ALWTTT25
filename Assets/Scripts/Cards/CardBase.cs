@@ -464,8 +464,23 @@ namespace ALWTTT
             bool skipBonusLoop)
         {
             var payload = CardDefinition != null ? CardDefinition.Payload : null;
-            var effects = payload != null ? payload.Effects : null;
+            return RunEffectList(CardDefinition, payload != null ? payload.Effects : null,
+                performer, primaryTarget, allAudienceCharacters, allBandCharacters, skipBonusLoop);
+        }
 
+        /// <summary>
+        /// [ETEREA-1] Same pipeline over any effect list of the card: its play effects
+        /// (RunEffects) or its fade effects (DeckManager, when an ethereal card fades).
+        /// </summary>
+        public static IEnumerator RunEffectList(
+            CardDefinition CardDefinition,
+            IReadOnlyList<CardEffectSpec> effects,
+            CharacterBase performer,
+            CharacterBase primaryTarget,
+            List<AudienceCharacterBase> allAudienceCharacters,
+            List<MusicianBase> allBandCharacters,
+            bool skipBonusLoop)
+        {
             if (effects == null || effects.Count == 0)
                 yield break;
 
@@ -596,6 +611,19 @@ namespace ALWTTT
                         }
 
                         int baseDelta = vibe.amount;
+                        // [BAL-1] F5 ▸ Balance ▸ Vibe de los Finishers (multiplicador; 1 = asset).
+                        if (baseDelta > 0 && CardDefinition != null && CardDefinition.IsFinisher)
+                        {
+                            float finMult = ALWTTT.Data.DevTuning.Float(ALWTTT.Data.DevTuning.Keys.FinisherVibe, 1f);
+                            if (!Mathf.Approximately(finMult, 1f))
+                                baseDelta = Mathf.Max(0, Mathf.RoundToInt(baseDelta * finMult));
+                            if (t == 0)
+                                Debug.Log($"{ALWTTT.Data.DevTuning.BalanceTag} Finisher '{CardDefinition.DisplayName}': " +
+                                          $"{vibe.amount} de Vibe" + (baseDelta != vibe.amount ? $" × {finMult:0.##} = {baseDelta} (F5)" : "") +
+                                          " a cada objetivo, antes de Flow y Cautivado.");
+                            if (t == 0)
+                                ALWTTT.Data.BalanceTrace.Finisher(CardDefinition.DisplayName, vibe.amount, finMult, baseDelta);
+                        }
                         int finalDelta = baseDelta;
                         int flowStacks = 0;
 

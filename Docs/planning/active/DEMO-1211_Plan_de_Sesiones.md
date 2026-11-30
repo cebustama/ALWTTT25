@@ -181,6 +181,36 @@ encantada?).
 | 7 | 8–10 dic | **PRUEBA-PREP** | Página de itch.io, formulario de 5 o 6 preguntas (la primera: «cuenta cómo se gana y cómo se pierde») y guion de qué mirar | El enlace y el formulario están enviados el 11-dic |
 | 8 | 14–17 dic | **Arreglos de la prueba** | Solo lo que bloquee | Build del 18-dic publicada |
 
+#### Replan del 30-nov (decidido por Claudio; sustituye las filas 1–6 de arriba)
+
+Origen: la telemetría de Matías (0 de 7 de fábrica, 8 de 11 con sus ajustes de F5), el rediseño de combos y la
+idea de estilos por color (`reference/ideas/2026-11-30_estilos_niveles_y_protagonismo.md`).
+
+**Decisiones.** D40 = interruptor de F5 en ECON-3 (idea de Matías: cada Solo añade un loop y el Finisher cierra).
+D45 = B («entras cuando suenas»). D46 = tres manos + Capas, con la regla de la pareja. D47 = A (se cierra con
+el Finisher; los breaks, después). D48 = dos avisos reactivos de primera vez. D49 = en la demo, solo color y
+etiqueta de estilo. D50 = medir los ajustes de Matías en la build actual antes de cambiar la fábrica.
+D51 = A (sale Pogo, entran los estilos mínimos).
+
+| # | Cuándo | Sesión | Objetivo único | Lo has logrado si… |
+| --- | --- | --- | --- | --- |
+| 1 | 30-nov | **BALANCE-1b: entras cuando suenas** ✅ cerrada 2026-11-30 | D45 + D46 y la previsión «SIGUIENTE LOOP» | Hecho: Capas ×1,75 en la telemetría y previsto = real en Ranas y Rayas (2 de 3) y Tentáculos (4 de 4). Smokes 4 y 5 → ECON-3a |
+| 2 | Mar 1-dic, mañana | **ECON-3a** (`ARRANQUE_ECON-3.md`) | Interruptor de F5 para D40 (cada Solo añade un loop, el Finisher cierra), perfil «Matías» como botón de F5, mazo fijo cambiable en la build si no lo es, smokes heredados | El interruptor se enciende y se apaga sin romper previsto = real |
+| 3 | Mar 1-dic, tarde | **BUILD-PRE + guía** | Build de testers 0.11.2-pre en itch.io y guía de trabajo a distancia para Matías | Matías la descarga antes de la reunión |
+| 4 | Mar 1-dic, noche | **ECON-3b, con Matías por Discord** | Jugar los dos con sus ajustes y de fábrica; fijar la fábrica nueva; decidir si D40 queda encendido; colores y estilos | Claudio gana el gig 1 con una canción de margen y el jefe se puede ganar |
+| 5 | Mié 2 o jue 3-dic | **COMBOS-VER-1 + avisos** | Las cartas que harían combo laten juntas; dos avisos de primera vez (mano y Capas); repaso del tutorial | Alguien que no conoce el juego señala qué dos cartas van juntas |
+| — | Vie 4-dic | Build 0.11.2 | Con la fábrica nueva | Matías la juega y sube telemetría |
+| 6 | Lun 7-dic | **ESTILOS-0: cartas de color** | Marcos de color con el arte de Matías y Maca, etiqueta de estilo como dato, «modo por color»; si es barato, el foco sobre quien hace el solo | En la mano se distinguen las familias por color sin leer |
+| 7 | Mar 8-dic | **Balance 2 + S12 Congelación** | Ajuste con la telemetría del 0.11.2; build de testers y build pública | La build pública arranca limpia y sin F12 |
+
+Plan A elegido por Claudio el 30-nov (dos sesiones antes de la reunión con Matías del 1-dic). D52 = A: Ranas y Rayas no
+se toca hasta medir en ECON-3.
+
+PRUEBA-PREP (9–10 dic) y los arreglos de la prueba siguen como en las filas 7 y 8. **Sale de la demo:** Pogo
+(pasa a después del 11-dic). **Pedido a Matías:** los marcos de color como PNG sueltos, uno por familia, antes
+del 7-dic. **Riesgos:** el tutorial guionizado (canción 2, Capas) con la regla nueva; el foco del solo no está
+comprobado en código.
+
 **Pasa a después de la demo:** La fila de los raros y El Vinilo (y Casa encantada si entra D40); el color para
 «misma carta, sube de nivel» si no cabe en COMBOS-VER-1 (POST-DEMO C10); la jam sin límite de canciones.
 
@@ -217,6 +247,7 @@ Se recorta de arriba abajo; nunca M1, M3, M6:
 - Poses por estado del público (solo el secuaz 1 las tiene).
 - Chatarrero funcional: «abre el show», la mejora inicial de la partida (pantalla del bicho en el foco).
 - Interacciones musicales, convencidos que cantan, «boooring» entre loops (REPLAN-ART D3 = B).
+- **Ruiditos para las ranas** (Claudio, 2026-11-30, en BALANCE-1): conseguir o grabar croares cortos para Rana Rosa y Rana Azul (habilidad o reacción; hoy usan los sonidos por defecto de `S11AudienceJuice.DefaultSfx`). Se asignan en el campo `abilitySfx` de cada habilidad, por el Elenco JSON (`sfx`) o el Inspector. ¿Seba o banco libre?
 - **Orden de sprites, automatizado si se puede** (Claudio, 2026-11-03): renombrar y ordenar los PNG
   nuevos de `Resources/Sprites/Characters/Audience/` y `Sprites/Ship/` (nombres provisionales, sin
   commitear). Encaja antes de ELENCO-1 (S7), que es quien los usa.

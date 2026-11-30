@@ -1,5 +1,20 @@
 # Capturas — noviembre de 2026
 
+## 2026-11-30 · Tutoriales poco invasivos: repartir, avisar una vez, un color = una cosa
+- **Tipo y origen:** tres videos entregados por Claudio junto con el rediseño de combos y estilos.
+  - GMTK, «Can we Improve Tutorials for Complex Games?» (2021, 21:26), https://youtu.be/-GV814cWiAw
+  - Josh Strife Hayes, «How to Design a Tutorial» (2022, 49:35), https://youtu.be/45csSEotJY8
+  - videogamedunkey, «Video Game Sound» (2022, 7:09, humor), https://youtu.be/-7rntSmx1bU
+- **Lo que dijo Claudio:** «habría que actualizar el tutorial para explicar esto, o eventualmente introducir tutorials in-game para la primera vez que se introduce una mecánica o sistema nuevo. La idea es que sea lo menos invasivo posible.»
+- **En sencillo:**
+  - GMTK: repartir el tutorial por la partida, la lección llega cuando hace falta (≈1:30); la interfaz aparece poco a poco, como en *Mini Metro* (≈5:00); evitar las flechas de «haz clic aquí» (≈9:30); enseñar mostrando (las previsiones de *Into the Breach*); tooltips anidados.
+  - Hayes: explicar, practicar a salvo, desafiar; la primera vez que dos mecánicas se combinan, se dice, y después se deja descubrir (≈9:10); el aviso sale por el canal del propio juego; no separar el tutorial del juego; un color significa siempre lo mismo, como el portal naranja (≈36:50).
+  - dunkey: pocos sonidos y memorables (≈0:55), y que no se pisen entre sí (≈3:10).
+- 💡 **Uso posible aquí:** dos avisos reactivos de primera vez (una mano con nombre, Capas), dichos por un personaje y una sola vez, sobre el sistema de avisos reactivos que ya existe (D48, sesión COMBOS-VER-1 + avisos). El color de las cartas por estilo (ESTILOS-0) tiene que significar siempre lo mismo.
+- **Te cuestiono:** ninguno habla de cartas ni de colores por tipo; apoyan el tutorial poco invasivo, no la idea de estilos.
+- **Conecta con:** [`2026-11-30_estilos_niveles_y_protagonismo.md`](2026-11-30_estilos_niveles_y_protagonismo.md); la entrada de *Lemmings* de más abajo.
+- **Estado:** semilla; entra en la sesión 3 del replan del 30-nov.
+
 ## 2026-11-30 · *RollerCoaster Tycoon*: la jugada que gana siempre y el ruido que crece
 - **Tipo y origen:** video, Silvarret, «20 Years of RollerCoaster Tycoon - A Retrospective», https://youtu.be/nyQ1g1EUcX4 (20:56, 2019). Entrada principal en Islands: `../../../../Islands/Documentation~/research/2026-11-capturas.md`.
 - 💡 **Uso posible aquí:** (1) **BALANCE-1**: en RCT copiar y pegar el mismo *shuttle loop* gana casi todo (8:19); vigilar que ninguna carta o combo sea esa jugada. (2) **El ruido como progreso** (6:16–7:04): el parque vacío casi no suena y el lleno es un «muro» de murmullos; la sala podría sonar más llena al subir la Vibe (sin comprobar si ya existe algo así). Después de la demo.

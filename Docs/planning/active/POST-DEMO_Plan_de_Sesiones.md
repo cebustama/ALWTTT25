@@ -30,7 +30,7 @@ lo cierran D-PLAN-19 y la revisión tras la demo. Hasta el 11-dic manda `DEMO-12
 | A2 | **TOOLS-1: exportar y ampliar el JSON** | La lectura de gigs y enemigos desde JSON entra en S10 antes de la demo (D-PLAN-9 = B); aquí, el botón de exportar y lo que no haya llegado | `ideas/2026-11-12_herramientas_de_testeo_en_build.md` pasos 1–2 |
 | A3 | **TOOLS-2: editor de enemigos y gigs en el juego** | Formularios en el panel de testeo | ídem, paso 3 |
 | A4 | **ENSAYO-1: la sala de ensayo como taller** | Jugar cartas libremente, sin público, y oír las combinaciones; parte de `2 - Ship Interior`. Además (Claudio, 2026-11-14): **intercambiar las posiciones de la banda en el escenario** (quién va delante y quién atrás), guardado con la banda; es la D5 C de S7 | minuta 12-nov, punto 13; D-PLAN-13 |
-| A5 | **TOOLS-3: cartas en JSON y su editor** | Formato JSON de cartas, importación y editor en el juego | ídem, paso 4 |
+| A5 | **TOOLS-3: cartas en JSON y su editor** | Formato JSON de cartas, importación y editor en el juego. **Ampliada (Claudio, 2026-11-30): taller de cartas en la web** para Matías y otros, con las opciones exactas del juego, exportar JSON, proponer lo que falte, mazos y, al final, cartas desde texto con LLM. El formato y la importación ya existen en el editor | ídem, paso 4; `ideas/2026-11-30_taller_de_cartas_web.md` |
 | A6 | **TLM-2: telemetría y feedback remotos** | Que la build mande la telemetría y el feedback a un servidor (función de la web), con aviso de privacidad | minuta 12-nov, puntos 10–11 |
 
 ## Bloque B · Música y variedad (lado de ALWTTT)
@@ -118,3 +118,14 @@ Bloque 0 (escuchar la demo) se mueve a la semana del 14-dic para la prueba cerra
 0 → A (A1, A2, A4) → B1 → C (C1, C3, C4) → D, con E solo cuando haya un segundo juego. Las herramientas van
 primero porque abaratan todo lo demás: con el menú F5 y los gigs en JSON, Matías puede probar balance y
 contenido sin esperar a una sesión de código.
+
+## Añadido el 2026-11-30 (BALANCE-1b): estilos, niveles y combos mejorables
+
+Detalle en `reference/ideas/2026-11-30_estilos_niveles_y_protagonismo.md`. Sin sesión asignada todavía.
+
+- **Estilos por color** (Pop, Rock, Funk, Jazz; Metal/Dark dentro de Rock): nombres definitivos, gustos del público por estilo y
+  decidir si sustituyen a los moods. La primera rebanada (color y etiqueta) es ESTILOS-0, en la demo.
+- **Niveles de carta = protagonismo**, mostrados con los focos de arriba.
+- **Las 15 manos con nombre y nivel**, mejorables como en *Balatro*; niveles de pareja por relación entre músicos (C2).
+- **Breaks:** una carta calla a un músico un loop y su vuelta cuenta como entrada.
+- **Pogo** (S11b): salió del 0.11.2 por D51 = A.

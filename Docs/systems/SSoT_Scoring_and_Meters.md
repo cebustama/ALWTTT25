@@ -196,6 +196,18 @@ Capas (D2):  hypeDelta × LayersMultiplierStep^(cadena − 1)    solo si hypeDel
 - Código: `GigManager.EvaluateCombos` (`ComboEval.Entering`), `TryPair`. Las filas de pista se marcan con contorno celeste (entra) y naranja
   (forma combo, también el compañero que ya sonaba) vía `TrackEntryMarks`. Pendiente en POST-DEMO C2: combos de tres y combos mejorables.
 
+**Regla revisada (BALANCE-1b, 2026-11-30; D45 = B y D46 de Claudio).** Sustituye a la de S10 en dos puntos:
+
+- **«Entras cuando suenas» (D45).** El pago del loop puntúa las pistas que **sonaron** en él: la foto de la mesa tomada al empezar el loop
+  (`CompositionSession._audibleTracks`). Una entrada (suelo de pista nueva, manos, cadena de Capas) es lo que suena en este loop y no sonaba
+  en el anterior (`_prevLoopTrackKeys`). Lo jugado antes de Tocar entra en el loop 1; lo jugado con un loop sonando, en el loop siguiente.
+- **Pareja (D46).** Suenan los dos y **entró al menos uno**; que entre alguien más ya no la quita. «¡Toda la banda!» sigue excluyendo a las parejas.
+- **Previsión.** En reposo, Z es el pago del loop que suena (la promesa previsto = real). Con una carta bajo el ratón y un loop sonando, Z no
+  cambia y debajo se lee «SIGUIENTE LOOP +N» con las manos que completaría (`GigManager.ApplyCardPreview`, marco
+  `BeginNextLoopPreview` / `EndNextLoopPreview`). Antes de Tocar, la carta sigue proyectando el loop 1.
+- **Demo:** tres manos con nombre y Capas. Las 15 manos con nivel, los breaks y los niveles por relación están en
+  `reference/ideas/2026-11-30_estilos_niveles_y_protagonismo.md` (POST-DEMO C2).
+
 ---
 
 ## 4. SongHype

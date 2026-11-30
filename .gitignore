@@ -136,3 +136,6 @@ openai.json
 
 # Catálogo del público: el HTML se genera (dibujos incrustados)
 /Docs/catalogo/catalogo.html
+
+/Assets/_Recovery/
+/Assets/_Recovery.meta

@@ -14,6 +14,36 @@ doc updates). Cosmetic / grammar / formatting-only edits are not logged here.
 
 ---
 
+## 2026-11-30 — BALANCE-1 y BALANCE-1b: el gig se puede ganar; «entras cuando suenas» (D45), regla de la pareja (D46)
+
+**Qué cambió (código + datos; smokes jugados por Claudio: mazo fijo, Ranas y Rayas y Tentáculos enteros).**
+- **Números (BALANCE-1):** vida del público (`maxVibe`): Rana Rosa 40 → 25, Rana Azul 30 → 20, Rayas 45 → 30, Kid 40 → 30,
+  Influencer 45 → 35, Cool Dude 60 → 45, Big Guy 85 → 60, Reina Gusano 115 → 85. Finishers: Redoble Final 3 → 6, Gran Final
+  4 → 8, Ondas Psíquicas 5 → 10. `GigMeterTuning`: `startingSongHype` 10 → 25, `layersMultiplierStep` 1,5 → 1,75.
+  Canciones por gig: Ranas y Rayas 3, Tentáculos 4, El jefe y su banda 3, El Megáfono 3.
+- **Medición:** trazas `[BAL-1]` por loop, canción y gig (`BalanceTrace.cs`), telemetría esquema v4 (Big Num previsto y
+  real, combos y Capas por loop, Finishers), `Tools/telemetria/resumen.py` y `registro.py`; registro acumulado en
+  `Docs/telemetria/`.
+- **D45 = B, «entras cuando suenas» (BALANCE-1b):** semántica nueva del pago del loop. Antes se puntuaban las pistas que
+  había en la mesa al acabar el loop; ahora, las que sonaron en él (`CompositionSession._audibleTracks`, capturadas al
+  empezar el loop). Una entrada es una pista o un músico que suena en este loop y no sonaba en el anterior
+  (`_prevLoopTrackKeys`). Lo jugado antes de Tocar entra en el loop 1; lo jugado con un loop sonando, en el siguiente.
+  Capas ya puede pasar de ×1 con canciones de 2 loops.
+- **D46, regla de la pareja:** la pareja cobra si suenan los dos y entró al menos uno; que entre alguien más ya no la quita
+  (reverso de la regla de S10 del 26-nov). «¡Toda la banda!» sigue excluyendo a las parejas.
+- **Previsión:** con un loop sonando, la carta bajo el ratón no cambia «Y → Z»; debajo se lee «SIGUIENTE LOOP +N» y las manos
+  que completaría. «+N» es orientativo (puede desviarse en 1 al cruzar un umbral de SFX); la promesa previsto = real es la
+  del loop que suena.
+- **Menores:** nombres en el glosario ES de Root Line, Ballad Hold y Jazz Funk; el log de `TrackEntryMarks` dice que son ids.
+
+**Docs:** `SSoT_Scoring_and_Meters.md` §3.5 (regla revisada), `CURRENT_STATE.md`, `DEMO-1211_Plan_de_Sesiones.md` (replan
+del 30-nov, D45–D52), `ARRANQUE_ECON-3.md` (línea base de telemetría), `reference/ideas/2026-11-30_estilos_niveles_y_protagonismo.md`.
+
+**Pendiente:** smokes 4 y 5 de BALANCE-1 y el SFX de «Colarse» (a ECON-3); la nota 7 de Claudio (pista ocupada al empezar)
+sigue sin reproducir; avisos `LABEL MISS` y notas de batería fuera de rango durante el Gran Final, sin investigar.
+
+---
+
 ## 2026-11-28 — S11: ritmo de la canción (D20–D28), interfaz del público y de los músicos (D29–D32), LOOP-COMPASES-1
 
 **Qué cambió (código + datos; validado con smokes jugados por Claudio).**

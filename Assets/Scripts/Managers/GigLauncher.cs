@@ -140,7 +140,8 @@ namespace ALWTTT.Managers
                 $"[{callerTag}] Launching gig | " +
                 $"Deck={runConfig.deckLabel}, " +
                 $"Encounter={runConfig.encounter.GetLabel()}, " +
-                $"RequiredSongs={runConfig.requiredSongCount}, " +
+                $"RequiredSongs={(runConfig.overrideRequiredSongCount ? runConfig.requiredSongCount : runConfig.encounter.NumberOfSongs)}" +
+                $"{(runConfig.overrideRequiredSongCount ? "" : " (del encuentro)")}, " +
                 $"IsFinalEncounter={isFinalEncounter}");
 
             sceneChanger.OpenGigScene();

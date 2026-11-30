@@ -18,6 +18,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 62501676636c88b4eaeaa0e4bdc61db2, type: 2}
   - {fileID: 11400000, guid: 9b0f74e5a5789674387c0b17bba96ad1, type: 2}
   - {fileID: 11400000, guid: 90b93b9a58ad0ac44937f6f5307d3a77, type: 2}
-  numberOfSongs: 1
+  numberOfSongs: 3
   fansOnWin: 0
   cohesionPenaltyOnLoss: 2

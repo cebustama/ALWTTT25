@@ -756,7 +756,7 @@ namespace ALWTTT.UI
                 $"Band={bandCount} musicians, " +
                 $"Audience={audienceCount} (override={audienceOverride != null}), " +
                 $"Encounter={selectedEncounterSO.GetLabel()}, " +
-                $"RequiredSongs={runConfig.requiredSongCount}, " +
+                $"RequiredSongs={(runConfig.overrideRequiredSongCount ? runConfig.requiredSongCount.ToString() : $"{selectedEncounterSO.NumberOfSongs} (del encuentro; el campo no se aplica)")}, " +
                 $"DiscardBetweenTurns={runConfig.discardHandBetweenTurns}, " +
                 $"KeepInspiration={runConfig.keepInspirationBetweenTurns}"
             );

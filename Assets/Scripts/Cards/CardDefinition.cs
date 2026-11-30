@@ -207,6 +207,11 @@ namespace ALWTTT.Cards
         public RarityType Rarity => rarity;
         public IReadOnlyList<SpecialKeywords> Keywords => keywords;
 
+        // [ETEREA-1 / D3=A] The keyword IS the rule: no separate bool to keep in sync (Exhaust has
+        // one, exhaustAfterPlay, and the importer must police the pair). An ethereal card still in
+        // hand when the song ends is exhausted (DeckManager.FadeEtherealHand).
+        public bool IsEthereal => keywords != null && keywords.Contains(SpecialKeywords.Ethereal);
+
         public AudioActionType AudioType => audioType;
         public CardAnimationData MusicianAnimation => musicianAnimation;
 

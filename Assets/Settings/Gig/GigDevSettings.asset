@@ -25,19 +25,13 @@ MonoBehaviour:
   askTutorialOptIn: 0
   compositionDebugFull: 1
   testCards:
-  - {fileID: 11400000, guid: 33aa069d3a7cd764da5762374427d69e, type: 2}
-  - {fileID: 11400000, guid: 54937dea4ccab99449f1184a9286cd48, type: 2}
-  - {fileID: 11400000, guid: e41586d035d26c74d9b5820b17378e29, type: 2}
-  - {fileID: 11400000, guid: f0c03e5c84dd11a4898efbe7192c71e8, type: 2}
-  - {fileID: 11400000, guid: 5b74aaab3570cc643a1c9f539a16e3c9, type: 2}
+  - {fileID: 11400000, guid: 1cda9503ff9e4b842b8c8b006a51089d, type: 2}
+  - {fileID: 11400000, guid: 870980f788f17914d878a4cb417f5e6d, type: 2}
   testCardsMode: 0
   useFixedDeck: 0
-  fixedDeckJson: "{ \"name\": \"smoke-s11-ui\", \"cards\": [\"starter_default_mode\",
-    \"starter_wormus_major\",\n  \"conito_root_line\", \"starter_rise_up\", \"Starter_half_time\",
-    \"wink\", \"starter_slap_bass\",\n  \"starter_default_mode\", \"starter_wormus_major\",
-    \"Starter_push_it\", \"conito_root_line\",\n  \"starter_rise_up\", \"wink\",
-    \"starter_slap_bass\", \"starter_default_mode\",\n  \"starter_wormus_major\",
-    \"conito_root_line\", \"starter_rise_up\"] }"
+  fixedDeckJson: "{ \"name\": \"bal1-smoke\", \"cards\": [\"starter_default_mode\",
+    \"conito_root_line\",\n  \"starter_wormus_major\", \"c2_redoble_final\", \"starter_showtime\",
+    \"starter_rise_up\"] }"
   usePinnedSongSeed: 0
   pinnedSongSeed: 655931081
   usePinnedRunSeed: 0

@@ -433,6 +433,12 @@ MonoBehaviour:
     displayName: Gran Final
   - id: c2_redoble_final
     displayName: Redoble Final
+  - id: conito_ballad_hold
+    displayName: Ballad Hold
+  - id: conito_jazz_funk
+    displayName: Jazz Funk
+  - id: conito_root_line
+    displayName: Root Line
   - id: conito_slap_groove
     displayName: Slap Groove
   - id: conito_super_slap

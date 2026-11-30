@@ -1,0 +1,4123 @@
+{
+    "schemaVersion": 1,
+    "exportedAt": "2026-11-30T19:37:21",
+    "enums": {
+        "kind": [
+            "Action",
+            "Composition"
+        ],
+        "performerRule": [
+            "AnyMusician",
+            "FixedMusicianType"
+        ],
+        "musicianType": [
+            "None",
+            "Conito",
+            "Robot",
+            "Gusano",
+            "Cantante"
+        ],
+        "cardType": [
+            "CHR",
+            "TCH",
+            "EMT",
+            "SFX",
+            "SongMod",
+            "None"
+        ],
+        "rarity": [
+            "Common",
+            "Rare",
+            "Legendary"
+        ],
+        "audioType": [
+            "Button",
+            "AddStress",
+            "AddVibe",
+            "HealStress",
+            "HealVibe",
+            "None"
+        ],
+        "keywords": [
+            "Stress",
+            "Vibe",
+            "Convinced",
+            "Tall",
+            "Consume",
+            "Exhaust",
+            "Ethereal"
+        ],
+        "targetType": [
+            "AudienceCharacter",
+            "Musician",
+            "AllAudienceCharacters",
+            "AllMusicians",
+            "RandomAudienceCharacter",
+            "RandomMusician",
+            "Self",
+            "AudienceTall",
+            "AudienceLeader"
+        ],
+        "actionTiming": [
+            "Always",
+            "BetweenSongsOnly",
+            "DuringSongsOnly"
+        ],
+        "trackRole": [
+            "Rhythm",
+            "Backing",
+            "Lead",
+            "Bassline",
+            "Melody",
+            "Harmony"
+        ],
+        "primaryKind": [
+            "None",
+            "Track",
+            "Part"
+        ],
+        "partAction": [
+            "CreatePart",
+            "MarkIntro",
+            "MarkSolo",
+            "MarkOutro",
+            "MarkBridge",
+            "MarkFinal",
+            "Custom",
+            "None"
+        ],
+        "acquisitionFlags": [
+            "None",
+            "StarterDeck",
+            "RewardPool",
+            "UnlockedByDefault"
+        ],
+        "timeSignature": [
+            "FourFour",
+            "ThreeFour",
+            "TwoFour",
+            "SixEight",
+            "NineEight",
+            "TwelveEight",
+            "FiveFour",
+            "SevenEight"
+        ]
+    },
+    "effectTypes": [
+        {
+            "type": "ApplyStatusEffect",
+            "spec": "ApplyStatusEffectSpec",
+            "appliesTo": [
+                "Action",
+                "Composition"
+            ],
+            "note": "",
+            "fields": [
+                {
+                    "name": "statusKey",
+                    "kind": "ref",
+                    "source": "statuses",
+                    "default": "",
+                    "min": "",
+                    "required": true
+                },
+                {
+                    "name": "targetType",
+                    "kind": "enum",
+                    "source": "targetType",
+                    "default": "Self",
+                    "min": "",
+                    "required": false
+                },
+                {
+                    "name": "stacksDelta",
+                    "kind": "int",
+                    "source": "",
+                    "default": "1",
+                    "min": "",
+                    "required": false
+                },
+                {
+                    "name": "delay",
+                    "kind": "float",
+                    "source": "",
+                    "default": "0",
+                    "min": "0",
+                    "required": false
+                }
+            ]
+        },
+        {
+            "type": "ModifyVibe",
+            "spec": "ModifyVibeSpec",
+            "appliesTo": [
+                "Action",
+                "Composition"
+            ],
+            "note": "",
+            "fields": [
+                {
+                    "name": "targetType",
+                    "kind": "enum",
+                    "source": "targetType",
+                    "default": "AllAudienceCharacters",
+                    "min": "",
+                    "required": false
+                },
+                {
+                    "name": "amount",
+                    "kind": "int",
+                    "source": "",
+                    "default": "1",
+                    "min": "",
+                    "required": false
+                }
+            ]
+        },
+        {
+            "type": "ModifyStress",
+            "spec": "ModifyStressSpec",
+            "appliesTo": [
+                "Action",
+                "Composition"
+            ],
+            "note": "",
+            "fields": [
+                {
+                    "name": "targetType",
+                    "kind": "enum",
+                    "source": "targetType",
+                    "default": "Self",
+                    "min": "",
+                    "required": false
+                },
+                {
+                    "name": "amount",
+                    "kind": "int",
+                    "source": "",
+                    "default": "1",
+                    "min": "",
+                    "required": false
+                }
+            ]
+        },
+        {
+            "type": "DrawCards",
+            "spec": "DrawCardsSpec",
+            "appliesTo": [
+                "Action",
+                "Composition"
+            ],
+            "note": "",
+            "fields": [
+                {
+                    "name": "count",
+                    "kind": "int",
+                    "source": "",
+                    "default": "1",
+                    "min": "0",
+                    "required": false
+                }
+            ]
+        },
+        {
+            "type": "AddInspirationPerLoop",
+            "spec": "AddInspirationPerLoopSpec",
+            "appliesTo": [
+                "Composition"
+            ],
+            "note": "Track cards only: inspiration per loop while the part plays.",
+            "fields": [
+                {
+                    "name": "amount",
+                    "kind": "int",
+                    "source": "",
+                    "default": "1",
+                    "min": "1",
+                    "required": false
+                }
+            ]
+        },
+        {
+            "type": "RevealPreferences",
+            "spec": "RevealPreferencesSpec",
+            "appliesTo": [
+                "Action",
+                "Composition"
+            ],
+            "note": "Info only: reveals what the target audience likes.",
+            "fields": [
+                {
+                    "name": "targetType",
+                    "kind": "enum",
+                    "source": "targetType",
+                    "default": "AudienceCharacter",
+                    "min": "",
+                    "required": false
+                }
+            ]
+        },
+        {
+            "type": "GrantBonusLoop",
+            "spec": "GrantBonusLoopSpec",
+            "appliesTo": [
+                "Action",
+                "Composition"
+            ],
+            "note": "The cost lives on the card (resourceCostStatusKey / resourceCostAmount).",
+            "fields": [
+                {
+                    "name": "soloOverBonusLoop",
+                    "kind": "bool",
+                    "source": "",
+                    "default": "true",
+                    "min": "",
+                    "required": false
+                }
+            ]
+        }
+    ],
+    "statuses": [
+        {
+            "key": "captivated",
+            "name": "Cautivado",
+            "description": "Totalmente entregado. El Vibe que recibe pega un 25 % más fuerte por cada nivel.",
+            "devLabel": "Captivated",
+            "catalogue": "Audience",
+            "stacking": "Additive",
+            "decay": "LinearStacks",
+            "iconPath": "Assets/Resources/Sprites/Game Symbols/game_symbols.png",
+            "isBuff": true
+        },
+        {
+            "key": "choke",
+            "name": "Ahogo",
+            "description": "Obliga a descartar cartas adicionales al empezar el turno. Pierde 1 nivel por turno.",
+            "devLabel": "Choke",
+            "catalogue": "Musicians",
+            "stacking": "Replace",
+            "decay": "LinearStacks",
+            "iconPath": "Assets/Resources/Sprites/Game Symbols/game_symbols.png",
+            "isBuff": false
+        },
+        {
+            "key": "composure",
+            "name": "Compostura",
+            "description": "Absorbe el Stress entrante antes de que llegue. Se limpia al empezar cada turno del jugador.",
+            "devLabel": "Composure",
+            "catalogue": "Musicians",
+            "stacking": "Additive",
+            "decay": "DurationTurns",
+            "iconPath": "Assets/Resources/Sprites/Game Symbols/game_symbols.png",
+            "isBuff": true
+        },
+        {
+            "key": "earworm",
+            "name": "Pegadiza",
+            "description": "Este miembro del público tiene la canción metida en la cabeza (+N Vibe por turno del público; pierde 1 nivel por turno).",
+            "devLabel": "Earworm",
+            "catalogue": "Audience",
+            "stacking": "Additive",
+            "decay": "LinearStacks",
+            "iconPath": "Assets/Resources/Sprites/Game Symbols/game_symbols.png",
+            "isBuff": false
+        },
+        {
+            "key": "exposed",
+            "name": "Expuesto",
+            "description": "Cada nivel añade un +25 % a los multiplicadores de Stress entrante.",
+            "devLabel": "Exposed",
+            "catalogue": "Musicians",
+            "stacking": "RefreshDuration",
+            "decay": "DurationTurns",
+            "iconPath": "Assets/Resources/Sprites/Game Symbols/game_symbols.png",
+            "isBuff": false
+        },
+        {
+            "key": "feedback",
+            "name": "Feedback",
+            "description": "Daño continuado al empezar cada turno del jugador. Dura hasta que se limpia.",
+            "devLabel": "Feedback",
+            "catalogue": "Musicians",
+            "stacking": "Additive",
+            "decay": "LinearStacks",
+            "iconPath": "Assets/Resources/Sprites/Game Symbols/game_symbols.png",
+            "isBuff": false
+        },
+        {
+            "key": "flow",
+            "name": "Flow",
+            "description": "Cada nivel añade +1 a cualquier ganancia positiva de Vibe por cartas y por la resolución de la canción.",
+            "devLabel": "Flow",
+            "catalogue": "Musicians",
+            "stacking": "Additive",
+            "decay": "None",
+            "iconPath": "Assets/Resources/Sprites/Game Symbols/game_symbols.png",
+            "isBuff": true
+        },
+        {
+            "key": "hyped",
+            "name": "Exaltado",
+            "description": "El público se ha venido arriba. Cada nivel añade +1 al Stress que inflige este miembro del público; pierde 1 nivel por turno del jugador.",
+            "devLabel": "Hyped",
+            "catalogue": "Audience",
+            "stacking": "Additive",
+            "decay": "LinearStacks",
+            "iconPath": "Assets/Resources/Sprites/Game Symbols/game_symbols.png",
+            "isBuff": true
+        },
+        {
+            "key": "indifference",
+            "name": "Indiferencia",
+            "description": "Inmune al Vibe.",
+            "devLabel": "Indifference",
+            "catalogue": "Audience",
+            "stacking": "Additive",
+            "decay": "LinearStacks",
+            "iconPath": "Assets/Resources/Sprites/Game Symbols/game_symbols.png",
+            "isBuff": true
+        },
+        {
+            "key": "shaken",
+            "name": "Shaken",
+            "description": "Se aplica cuando un músico colapsa. Dura un ciclo completo de canción.",
+            "devLabel": "Shaken",
+            "catalogue": "Musicians",
+            "stacking": "Replace",
+            "decay": "LinearStacks",
+            "iconPath": "Assets/Resources/Sprites/Game Symbols/game_symbols.png",
+            "isBuff": true
+        },
+        {
+            "key": "spotlight",
+            "name": "Foco",
+            "description": "El público solo tiene ojos para C2. Durante su próximo turno, sus ataques dirigidos van a C2.",
+            "devLabel": "Spotlight",
+            "catalogue": "Musicians",
+            "stacking": "Replace",
+            "decay": "LinearStacks",
+            "iconPath": "Assets/Resources/Sprites/Game Symbols/game_symbols.png",
+            "isBuff": true
+        },
+        {
+            "key": "voltage",
+            "name": "Voltaje",
+            "description": "Carga acumulada. No hace nada por sí sola: se gasta.",
+            "devLabel": "Voltage",
+            "catalogue": "Musicians",
+            "stacking": "Additive",
+            "decay": "None",
+            "iconPath": "Assets/Resources/Sprites/Game Symbols/game_symbols.png",
+            "isBuff": true
+        }
+    ],
+    "musicians": [
+        {
+            "type": "Cantante",
+            "characterId": "3",
+            "displayName": "Ziggy",
+            "color": "#FF8F1F",
+            "defaultCardSpritePath": "Assets/Resources/Sprites/Cards/CardSegmented.png"
+        },
+        {
+            "type": "Conito",
+            "characterId": "1",
+            "displayName": "Conito",
+            "color": "#A86BF5",
+            "defaultCardSpritePath": "Assets/Resources/Sprites/Cards/Images/Conito/conito.png"
+        },
+        {
+            "type": "Gusano",
+            "characterId": "2",
+            "displayName": "Sibi",
+            "color": "#4C99FF",
+            "defaultCardSpritePath": "Assets/Resources/Sprites/Cards/Images/Sibi/Sibi - telekinesis.png"
+        },
+        {
+            "type": "Robot",
+            "characterId": "4",
+            "displayName": "Robot C2",
+            "color": "#2ED6D6",
+            "defaultCardSpritePath": "Assets/Resources/Sprites/Cards/Images/RobotC2/robot.png"
+        }
+    ],
+    "illustrations": [
+        {
+            "path": "Assets/Art/Cards/Composicion/Bateria/bateria1.png",
+            "name": "bateria1",
+            "group": "Bateria"
+        },
+        {
+            "path": "Assets/Art/Cards/Composicion/Bateria/bateria2.png",
+            "name": "bateria2",
+            "group": "Bateria"
+        },
+        {
+            "path": "Assets/Art/Cards/Composicion/Bateria/bateria3.png",
+            "name": "bateria3",
+            "group": "Bateria"
+        },
+        {
+            "path": "Assets/Art/Cards/Composicion/Bateria/bateria4.png",
+            "name": "bateria4",
+            "group": "Bateria"
+        },
+        {
+            "path": "Assets/Art/Cards/Composicion/Bateria/c2_compound_cycle.png",
+            "name": "c2_compound_cycle",
+            "group": "Bateria"
+        },
+        {
+            "path": "Assets/Art/Cards/Composicion/Bateria/c2_default_mode.png",
+            "name": "c2_default_mode",
+            "group": "Bateria"
+        },
+        {
+            "path": "Assets/Art/Cards/Composicion/Bateria/c2_half_time.png",
+            "name": "c2_half_time",
+            "group": "Bateria"
+        },
+        {
+            "path": "Assets/Art/Cards/Composicion/Bateria/c2_pentameter.png",
+            "name": "c2_pentameter",
+            "group": "Bateria"
+        },
+        {
+            "path": "Assets/Art/Cards/Composicion/Bateria/c2_push_it.png",
+            "name": "c2_push_it",
+            "group": "Bateria"
+        },
+        {
+            "path": "Assets/Art/Cards/Composicion/Bateria/c2_waltz_protocol.png",
+            "name": "c2_waltz_protocol",
+            "group": "Bateria"
+        },
+        {
+            "path": "Assets/Art/Cards/Composicion/Bateria/fondo1.png",
+            "name": "fondo1",
+            "group": "Bateria"
+        },
+        {
+            "path": "Assets/Art/Cards/Composicion/Bateria/fondo2.png",
+            "name": "fondo2",
+            "group": "Bateria"
+        },
+        {
+            "path": "Assets/Art/Cards/Composicion/Bateria/fondo3.png",
+            "name": "fondo3",
+            "group": "Bateria"
+        },
+        {
+            "path": "Assets/Art/Cards/Composicion/Bateria/fondo4.png",
+            "name": "fondo4",
+            "group": "Bateria"
+        },
+        {
+            "path": "Assets/Art/Cards/Composicion/Guitarra/guitarra1.png",
+            "name": "guitarra1",
+            "group": "Guitarra"
+        },
+        {
+            "path": "Assets/Art/Cards/Composicion/Guitarra/guitarra2.png",
+            "name": "guitarra2",
+            "group": "Guitarra"
+        },
+        {
+            "path": "Assets/Art/Cards/Composicion/Guitarra/guitarra3.png",
+            "name": "guitarra3",
+            "group": "Guitarra"
+        },
+        {
+            "path": "Assets/Art/Cards/Composicion/Guitarra/guitarra4.png",
+            "name": "guitarra4",
+            "group": "Guitarra"
+        },
+        {
+            "path": "Assets/Art/Cards/Composicion/Organo/organo1.png",
+            "name": "organo1",
+            "group": "Organo"
+        },
+        {
+            "path": "Assets/Art/Cards/Composicion/Organo/organo2.png",
+            "name": "organo2",
+            "group": "Organo"
+        },
+        {
+            "path": "Assets/Art/Cards/Composicion/Organo/organo3.png",
+            "name": "organo3",
+            "group": "Organo"
+        },
+        {
+            "path": "Assets/Art/Cards/Composicion/Organo/organo4.png",
+            "name": "organo4",
+            "group": "Organo"
+        },
+        {
+            "path": "Assets/Art/Cards/Composicion/Voz/voz2.png",
+            "name": "voz2",
+            "group": "Voz"
+        },
+        {
+            "path": "Assets/Art/Cards/Composicion/Voz/voz3.png",
+            "name": "voz3",
+            "group": "Voz"
+        },
+        {
+            "path": "Assets/Art/Cards/Composicion/Voz/voz4.png",
+            "name": "voz4",
+            "group": "Voz"
+        },
+        {
+            "path": "Assets/Art/Cards/Composicion/Voz/voz5.png",
+            "name": "voz5",
+            "group": "Voz"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/CardSegmented.png",
+            "name": "CardSegmented",
+            "group": "Assets/Resources/Sprites/Cards"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/Conito/Card_Conito_01.png",
+            "name": "Card_Conito_01",
+            "group": "Conito"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/Conito/Card_Conito_02.png",
+            "name": "Card_Conito_02",
+            "group": "Conito"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/Conito/Card_Conito_03.png",
+            "name": "Card_Conito_03",
+            "group": "Conito"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/Conito/Card_Conito_04.png",
+            "name": "Card_Conito_04",
+            "group": "Conito"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/Conito/Card_Conito_05.png",
+            "name": "Card_Conito_05",
+            "group": "Conito"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/Conito/Card_Conito_06.png",
+            "name": "Card_Conito_06",
+            "group": "Conito"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/Conito/Card_Conito_07.png",
+            "name": "Card_Conito_07",
+            "group": "Conito"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/Conito/Card_Conito_08.png",
+            "name": "Card_Conito_08",
+            "group": "Conito"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/Conito/conito.png",
+            "name": "conito",
+            "group": "Conito"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/RobotC2/Card_RobotC2_01.png",
+            "name": "Card_RobotC2_01",
+            "group": "RobotC2"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/RobotC2/Card_RobotC2_02.png",
+            "name": "Card_RobotC2_02",
+            "group": "RobotC2"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/RobotC2/Card_RobotC2_03.png",
+            "name": "Card_RobotC2_03",
+            "group": "RobotC2"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/RobotC2/Card_RobotC2_04.png",
+            "name": "Card_RobotC2_04",
+            "group": "RobotC2"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/RobotC2/robot.png",
+            "name": "robot",
+            "group": "RobotC2"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/Sibi/Card_Sibi_01.png",
+            "name": "Card_Sibi_01",
+            "group": "Sibi"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/Sibi/Card_Sibi_02.png",
+            "name": "Card_Sibi_02",
+            "group": "Sibi"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/Sibi/Card_Sibi_03.png",
+            "name": "Card_Sibi_03",
+            "group": "Sibi"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/Sibi/Card_Sibi_04.png",
+            "name": "Card_Sibi_04",
+            "group": "Sibi"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/Sibi/Card_Sibi_05.png",
+            "name": "Card_Sibi_05",
+            "group": "Sibi"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/Sibi/Card_Sibi_06.png",
+            "name": "Card_Sibi_06",
+            "group": "Sibi"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/Sibi/Card_Sibi_07.png",
+            "name": "Card_Sibi_07",
+            "group": "Sibi"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/Sibi/Sibi - telekinesis.png",
+            "name": "Sibi - telekinesis",
+            "group": "Sibi"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/Sibi/telequinesis.png",
+            "name": "telequinesis",
+            "group": "Sibi"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/Ziggy/Card_Ziggy_01.png",
+            "name": "Card_Ziggy_01",
+            "group": "Ziggy"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/Ziggy/Card_Ziggy_02.png",
+            "name": "Card_Ziggy_02",
+            "group": "Ziggy"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/Ziggy/Card_Ziggy_03.png",
+            "name": "Card_Ziggy_03",
+            "group": "Ziggy"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/Ziggy/Card_Ziggy_04.png",
+            "name": "Card_Ziggy_04",
+            "group": "Ziggy"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/Ziggy/Card_Ziggy_05.png",
+            "name": "Card_Ziggy_05",
+            "group": "Ziggy"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/Ziggy/Card_Ziggy_06.png",
+            "name": "Card_Ziggy_06",
+            "group": "Ziggy"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/Ziggy/Card_Ziggy_07.png",
+            "name": "Card_Ziggy_07",
+            "group": "Ziggy"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/Ziggy/Card_Ziggy_08.png",
+            "name": "Card_Ziggy_08",
+            "group": "Ziggy"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/Ziggy/ilustracion.png",
+            "name": "ilustracion",
+            "group": "Ziggy"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/Ziggy/ziggy.png",
+            "name": "ziggy",
+            "group": "Ziggy"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/_Shared/Neutral1.png",
+            "name": "Neutral1",
+            "group": "_Shared"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/_Shared/Neutral2(cono).png",
+            "name": "Neutral2(cono)",
+            "group": "_Shared"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/_Shared/carta fuego.png",
+            "name": "carta fuego",
+            "group": "_Shared"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/_Shared/fuego verde.png",
+            "name": "fuego verde",
+            "group": "_Shared"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/_Shared/luces.png",
+            "name": "luces",
+            "group": "_Shared"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/_Shared/neutral3.png",
+            "name": "neutral3",
+            "group": "_Shared"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/_Shared/neutral4.png",
+            "name": "neutral4",
+            "group": "_Shared"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/_Shared/neutral5.png",
+            "name": "neutral5",
+            "group": "_Shared"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/carta3.png",
+            "name": "carta3",
+            "group": "Images"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/droide1.png",
+            "name": "droide1",
+            "group": "Images"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/droide2.png",
+            "name": "droide2",
+            "group": "Images"
+        },
+        {
+            "path": "Assets/Resources/Sprites/Cards/Images/droide3.png",
+            "name": "droide3",
+            "group": "Images"
+        }
+    ],
+    "modifierEffects": [
+        "InstrumentEffect_AcousticBass",
+        "InstrumentEffect_Bass",
+        "InstrumentEffect_FingeredBass",
+        "InstrumentEffect_Guitar",
+        "InstrumentEffect_Sibi_Voice",
+        "InstrumentEffect_SlapBass",
+        "InstrumentEffect_Synth",
+        "MeterEffect_3_4",
+        "MeterEffect_4_4",
+        "MeterEffect_5_4",
+        "MeterEffect_6_8",
+        "MeterEffect_7_8",
+        "ModulationEffect_KeyLift_Degree3",
+        "ModulationEffect_KeyLift_Degree5",
+        "ModulationEffect_KeyLift_Degree7",
+        "ModulationEffect_KeyLift_Octave",
+        "TempoEffect_Fast",
+        "TempoEffect_HalfTime",
+        "TempoEffect_Moderate",
+        "TempoEffect_PushIt",
+        "TempoEffect_Slow",
+        "TempoEffect_Very_Fast",
+        "TempoEffect_Very_Slow",
+        "TonalityEffect_Aeolian",
+        "TonalityEffect_Dorian",
+        "TonalityEffect_Ionian",
+        "TonalityEffect_Locrian",
+        "TonalityEffect_Lydian",
+        "TonalityEffect_Majorish",
+        "TonalityEffect_Minorish",
+        "TonalityEffect_Mixolydian",
+        "TonalityEffect_Phrygian",
+        "TonalityEffect_Random"
+    ],
+    "palettes": {
+        "rhythm": [
+            {
+                "displayName": "FillLibrary",
+                "notes": "Imported from 2026-11-12_biblioteca_fills_music_lab.md",
+                "timeSignatures": [
+                    "FourFour",
+                    "ThreeFour",
+                    "SixEight",
+                    "FiveFour"
+                ]
+            },
+            {
+                "displayName": "Compound Swing (6/8)",
+                "notes": "",
+                "timeSignatures": [
+                    "SixEight"
+                ]
+            },
+            {
+                "displayName": "Four-on-the-Floor (4/4)",
+                "notes": "",
+                "timeSignatures": [
+                    "FourFour"
+                ]
+            },
+            {
+                "displayName": "Odd-Meter Angular (5/4)",
+                "notes": "",
+                "timeSignatures": [
+                    "FiveFour"
+                ]
+            },
+            {
+                "displayName": "Syncopated Pocket (4/4)",
+                "notes": "",
+                "timeSignatures": [
+                    "FourFour"
+                ]
+            },
+            {
+                "displayName": "Waltz-Pulse Lilt (3/4)",
+                "notes": "",
+                "timeSignatures": [
+                    "ThreeFour"
+                ]
+            }
+        ],
+        "backing": [
+            {
+                "displayName": "Major",
+                "notes": "",
+                "timeSignatures": [
+                    "FourFour"
+                ]
+            },
+            {
+                "displayName": "Major",
+                "notes": "",
+                "timeSignatures": [
+                    "FourFour"
+                ]
+            },
+            {
+                "displayName": "Minor",
+                "notes": "",
+                "timeSignatures": [
+                    "FourFour",
+                    "ThreeFour"
+                ]
+            },
+            {
+                "displayName": "Modal",
+                "notes": "",
+                "timeSignatures": [
+                    "FourFour"
+                ]
+            },
+            {
+                "displayName": "Test",
+                "notes": "",
+                "timeSignatures": [
+                    "ThreeFour",
+                    "FiveFour",
+                    "FourFour",
+                    "SixEight"
+                ]
+            }
+        ]
+    },
+    "cards": [
+        {
+            "id": "3_Action_001",
+            "displayName": "Count-In",
+            "nameEs": "Conteo",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/Cantante_Cards/3_Action_001_Card.asset",
+            "kind": "Action",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Cantante",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Resources/Sprites/Cards/CardSegmented.png",
+            "text": "Sin efectos.",
+            "inspirationCost": 1,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": []
+        },
+        {
+            "id": "DEV_Voltage_Minus2",
+            "displayName": "DEV Voltage -2",
+            "nameEs": "DEV Voltage -2",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/DEV_Voltage_Minus2.asset",
+            "kind": "Action",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Conito",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/Conito/conito.png",
+            "text": "Gana -2  Voltaje",
+            "inspirationCost": 0,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "ApplyStatusEffect",
+                    "statusKey": "voltage",
+                    "targetType": "Self",
+                    "stacksDelta": -2,
+                    "amount": 0,
+                    "count": 0,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "DEV_Voltage_Plus1",
+            "displayName": "DEV Voltage +1",
+            "nameEs": "DEV Voltage +1",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/DEV_Voltage_Plus1.asset",
+            "kind": "Action",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Conito",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/Conito/conito.png",
+            "text": "Gana +1  Voltaje",
+            "inspirationCost": 0,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "ApplyStatusEffect",
+                    "statusKey": "voltage",
+                    "targetType": "Self",
+                    "stacksDelta": 1,
+                    "amount": 0,
+                    "count": 0,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "DEV_Voltage_Plus4",
+            "displayName": "DEV Voltage +4",
+            "nameEs": "DEV Voltage +4",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/DEV_Voltage_Plus4.asset",
+            "kind": "Action",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Conito",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/Conito/conito.png",
+            "text": "Gana +4  Voltaje",
+            "inspirationCost": 0,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "ApplyStatusEffect",
+                    "statusKey": "voltage",
+                    "targetType": "Self",
+                    "stacksDelta": 4,
+                    "amount": 0,
+                    "count": 0,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "MVP_AddComposure_03",
+            "displayName": "Centering (Composure)",
+            "nameEs": "Centrarse (Compostura)",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/MVP_AddComposure_03.asset",
+            "kind": "Action",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Cantante",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Resources/Sprites/Cards/CardSegmented.png",
+            "text": "Gana +3  Compostura",
+            "inspirationCost": 1,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "ApplyStatusEffect",
+                    "statusKey": "composure",
+                    "targetType": "Self",
+                    "stacksDelta": 3,
+                    "amount": 0,
+                    "count": 0,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "MVP_AddFlow_02_All",
+            "displayName": "Lock In (Flow)",
+            "nameEs": "Enganchados (Flow)",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/MVP_AddFlow_02_All.asset",
+            "kind": "Action",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Cantante",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Resources/Sprites/Cards/CardSegmented.png",
+            "text": "Aplica +2  Flow a toda la banda",
+            "inspirationCost": 1,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "ApplyStatusEffect",
+                    "statusKey": "flow",
+                    "targetType": "AllMusicians",
+                    "stacksDelta": 2,
+                    "amount": 0,
+                    "count": 0,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "MVP_AddStress_03",
+            "displayName": "White-Knuckle Push",
+            "nameEs": "Empujón a Tope",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/MVP_AddStress_03.asset",
+            "kind": "Action",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Cantante",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Resources/Sprites/Cards/CardSegmented.png",
+            "text": "Inflige 3 de Stress a ti mismo",
+            "inspirationCost": 1,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "ModifyStress",
+                    "statusKey": "",
+                    "targetType": "Self",
+                    "stacksDelta": 0,
+                    "amount": 3,
+                    "count": 0,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "MVP_AddVibe_05",
+            "displayName": "Encore Pulse",
+            "nameEs": "Pulso de Bis",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/MVP_AddVibe_05.asset",
+            "kind": "Action",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Cantante",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Resources/Sprites/Cards/CardSegmented.png",
+            "text": "Inflige 5 de Vibe a todo el público",
+            "inspirationCost": 1,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "ModifyVibe",
+                    "statusKey": "",
+                    "targetType": "AllAudienceCharacters",
+                    "stacksDelta": 0,
+                    "amount": 5,
+                    "count": 0,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "MVP_RemoveStress_02",
+            "displayName": "Breathe & Reset",
+            "nameEs": "Respira y Reinicia",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/MVP_RemoveStress_02.asset",
+            "kind": "Action",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Cantante",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Resources/Sprites/Cards/CardSegmented.png",
+            "text": "Cura 2 de Stress a ti mismo",
+            "inspirationCost": 1,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "ModifyStress",
+                    "statusKey": "",
+                    "targetType": "Self",
+                    "stacksDelta": 0,
+                    "amount": -2,
+                    "count": 0,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "Starter_keep_cool",
+            "displayName": "Keep Cool",
+            "nameEs": "Te Cubro",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/Starter_keep_cool.asset",
+            "kind": "Action",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Robot",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/RobotC2/robot.png",
+            "text": "Aplica +3  Compostura a un compañero de banda",
+            "inspirationCost": 0,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "ApplyStatusEffect",
+                    "statusKey": "composure",
+                    "targetType": "Musician",
+                    "stacksDelta": 3,
+                    "amount": 0,
+                    "count": 0,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "crd_c2_spotlight",
+            "displayName": "Spotlight",
+            "nameEs": "Foco",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/crd_c2_spotlight.asset",
+            "kind": "Action",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Robot",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/RobotC2/Card_RobotC2_03.png",
+            "text": "Gana +1  Foco",
+            "inspirationCost": 2,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "ApplyStatusEffect",
+                    "statusKey": "spotlight",
+                    "targetType": "Self",
+                    "stacksDelta": 1,
+                    "amount": 0,
+                    "count": 0,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "crd_sibi_calm_down",
+            "displayName": "Calm Down",
+            "nameEs": "Cálmate",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/crd_sibi_calm_down.asset",
+            "kind": "Action",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Gusano",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/Sibi/Card_Sibi_04.png",
+            "text": "Cura 4 de Stress a un compañero de banda",
+            "inspirationCost": 0,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "ModifyStress",
+                    "statusKey": "",
+                    "targetType": "Musician",
+                    "stacksDelta": 0,
+                    "amount": -4,
+                    "count": 0,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "crd_sibi_read_the_room",
+            "displayName": "Read the Room",
+            "nameEs": "Leer el Ambiente",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/crd_sibi_read_the_room.asset",
+            "kind": "Action",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Gusano",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/Sibi/Card_Sibi_04.png",
+            "text": "Revela los gustos musicales de este espectador",
+            "inspirationCost": 0,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "RevealPreferences",
+                    "statusKey": "",
+                    "targetType": "AudienceCharacter",
+                    "stacksDelta": 0,
+                    "amount": 0,
+                    "count": 0,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "debug_apply_shaken_to_musician",
+            "displayName": "Debug: Apply Shaken (Musician)",
+            "nameEs": "Debug: Apply Shaken (Musician)",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/debug_apply_shaken_to_musician.asset",
+            "kind": "Action",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Conito",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/Conito/conito.png",
+            "text": "Aplica +1  Shaken a un compañero de banda",
+            "inspirationCost": 0,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "ApplyStatusEffect",
+                    "statusKey": "shaken",
+                    "targetType": "Musician",
+                    "stacksDelta": 1,
+                    "amount": 0,
+                    "count": 0,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "dev_convince",
+            "displayName": "DEV Convencer",
+            "nameEs": "",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/dev_convince.asset",
+            "kind": "Action",
+            "performerRule": "AnyMusician",
+            "musicianType": "Conito",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/Conito/conito.png",
+            "text": "Inflige 999 de Vibe a este espectador",
+            "inspirationCost": 0,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "ModifyVibe",
+                    "statusKey": "",
+                    "targetType": "AudienceCharacter",
+                    "stacksDelta": 0,
+                    "amount": 999,
+                    "count": 0,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "new_any_group_heal",
+            "displayName": "Group Effort",
+            "nameEs": "Esfuerzo Conjunto",
+            "assetPath": "Assets/Resources/Data/Decks/new_any_group_heal.asset",
+            "kind": "Action",
+            "performerRule": "AnyMusician",
+            "musicianType": "None",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "",
+            "text": "Cura 1 de Stress a toda la banda",
+            "inspirationCost": 1,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "ModifyStress",
+                    "statusKey": "",
+                    "targetType": "AllMusicians",
+                    "stacksDelta": 0,
+                    "amount": -1,
+                    "count": 0,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "new_cantante_stress_heal",
+            "displayName": "Cantante: Breathe Through It",
+            "nameEs": "Cantante: Respira Hondo",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/Cantante_Cards/new_cantante_stress_heal.asset",
+            "kind": "Action",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Cantante",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "",
+            "text": "Cura 2 de Stress a ti mismo",
+            "inspirationCost": 1,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "ModifyStress",
+                    "statusKey": "",
+                    "targetType": "Self",
+                    "stacksDelta": 0,
+                    "amount": -2,
+                    "count": 0,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "new_cantante_vibe_all",
+            "displayName": "Cantante: Crowd Presence",
+            "nameEs": "Cantante: Presencia Escénica",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/Cantante_Cards/new_cantante_vibe_all.asset",
+            "kind": "Action",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Cantante",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "",
+            "text": "Inflige 3 de Vibe a todo el público",
+            "inspirationCost": 2,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "ModifyVibe",
+                    "statusKey": "",
+                    "targetType": "AllAudienceCharacters",
+                    "stacksDelta": 0,
+                    "amount": 3,
+                    "count": 0,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "new_conito_draw",
+            "displayName": "Conito: Quick Lick",
+            "nameEs": "Conito: Lick Rápido",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/Conito_Cards/new_conito_draw.asset",
+            "kind": "Action",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Conito",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "",
+            "text": "Roba 2 cartas",
+            "inspirationCost": 1,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "DrawCards",
+                    "statusKey": "",
+                    "targetType": "",
+                    "stacksDelta": 0,
+                    "amount": 0,
+                    "count": 2,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "new_conito_vibe_single",
+            "displayName": "Conito: Pick A Fan",
+            "nameEs": "Conito: Elige un Fan",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/Conito_Cards/new_conito_vibe_single.asset",
+            "kind": "Action",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Conito",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "",
+            "text": "Inflige 5 de Vibe a este espectador",
+            "inspirationCost": 2,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "ModifyVibe",
+                    "statusKey": "",
+                    "targetType": "AudienceCharacter",
+                    "stacksDelta": 0,
+                    "amount": 5,
+                    "count": 0,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "reward_amp_up",
+            "displayName": "Amp Up",
+            "nameEs": "A Todo Volumen",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/reward_amp_up.asset",
+            "kind": "Action",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Conito",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/Conito/conito.png",
+            "text": "Gana +2  Voltaje",
+            "inspirationCost": 0,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "ApplyStatusEffect",
+                    "statusKey": "voltage",
+                    "targetType": "Self",
+                    "stacksDelta": 2,
+                    "amount": 0,
+                    "count": 0,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "starter_mind_tap",
+            "displayName": "Mind Tap",
+            "nameEs": "Toque Mental",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/starter_mind_tap.asset",
+            "kind": "Action",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Gusano",
+            "cardType": "EMT",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/Sibi/Card_Sibi_01.png",
+            "text": "Inflige 5 de Vibe a este espectador\nAplica +3  Pegadiza a este espectador",
+            "inspirationCost": 0,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "AddVibe",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "ModifyVibe",
+                    "statusKey": "",
+                    "targetType": "AudienceCharacter",
+                    "stacksDelta": 0,
+                    "amount": 5,
+                    "count": 0,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                },
+                {
+                    "type": "ApplyStatusEffect",
+                    "statusKey": "earworm",
+                    "targetType": "AudienceCharacter",
+                    "stacksDelta": 3,
+                    "amount": 0,
+                    "count": 0,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "starter_static_rush",
+            "displayName": "Static Rush",
+            "nameEs": "Subidón Estático",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/starter_static_rush.asset",
+            "kind": "Action",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Conito",
+            "cardType": "TCH",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/Conito/conito.png",
+            "text": "Roba 2 cartas\nInflige 3 de Stress a ti mismo",
+            "inspirationCost": 0,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "None",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "DrawCards",
+                    "statusKey": "",
+                    "targetType": "",
+                    "stacksDelta": 0,
+                    "amount": 0,
+                    "count": 2,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                },
+                {
+                    "type": "ModifyStress",
+                    "statusKey": "",
+                    "targetType": "Self",
+                    "stacksDelta": 0,
+                    "amount": 3,
+                    "count": 0,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "starter_take_five",
+            "displayName": "Take Five",
+            "nameEs": "Take Five",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/starter_take_five.asset",
+            "kind": "Action",
+            "performerRule": "AnyMusician",
+            "musicianType": "None",
+            "cardType": "EMT",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/_Shared/Neutral1.png",
+            "text": "Cura 10 de Stress a ti mismo",
+            "inspirationCost": 0,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "ModifyStress",
+                    "statusKey": "",
+                    "targetType": "Self",
+                    "stacksDelta": 0,
+                    "amount": -10,
+                    "count": 0,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "starter_warm_up",
+            "displayName": "Warm Up",
+            "nameEs": "Calentamiento",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/starter_warm_up.asset",
+            "kind": "Action",
+            "performerRule": "AnyMusician",
+            "musicianType": "None",
+            "cardType": "TCH",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/_Shared/Neutral2(cono).png",
+            "text": "Roba 2 cartas",
+            "inspirationCost": 0,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "DrawCards",
+                    "statusKey": "",
+                    "targetType": "",
+                    "stacksDelta": 0,
+                    "amount": 0,
+                    "count": 2,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "test_apply_choke",
+            "displayName": "Test: Choke +1",
+            "nameEs": "Test: Choke +1",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/test_apply_choke.asset",
+            "kind": "Action",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Conito",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/Conito/conito.png",
+            "text": "Aplica +1  Ahogo a un compañero de banda",
+            "inspirationCost": 0,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "ApplyStatusEffect",
+                    "statusKey": "choke",
+                    "targetType": "Musician",
+                    "stacksDelta": 1,
+                    "amount": 0,
+                    "count": 0,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "test_apply_composure",
+            "displayName": "Test: Composure +5",
+            "nameEs": "Test: Composure +5",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/test_apply_composure.asset",
+            "kind": "Action",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Conito",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/Conito/conito.png",
+            "text": "Gana +5  Compostura",
+            "inspirationCost": 0,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "ApplyStatusEffect",
+                    "statusKey": "composure",
+                    "targetType": "Self",
+                    "stacksDelta": 5,
+                    "amount": 0,
+                    "count": 0,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "test_apply_exposed",
+            "displayName": "Test: Exposed +3",
+            "nameEs": "Test: Exposed +3",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/test_apply_exposed.asset",
+            "kind": "Action",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Conito",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/Conito/conito.png",
+            "text": "Aplica +3  Expuesto a un compañero de banda",
+            "inspirationCost": 0,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "ApplyStatusEffect",
+                    "statusKey": "exposed",
+                    "targetType": "Musician",
+                    "stacksDelta": 3,
+                    "amount": 0,
+                    "count": 0,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "test_apply_feedback",
+            "displayName": "Test: Feedback +2",
+            "nameEs": "Test: Feedback +2",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/test_apply_feedback.asset",
+            "kind": "Action",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Conito",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/Conito/conito.png",
+            "text": "Aplica +2  Feedback a un compañero de banda",
+            "inspirationCost": 0,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "ApplyStatusEffect",
+                    "statusKey": "feedback",
+                    "targetType": "Musician",
+                    "stacksDelta": 2,
+                    "amount": 0,
+                    "count": 0,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "test_apply_flow",
+            "displayName": "Test: Flow +2",
+            "nameEs": "Test: Flow +2",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/test_apply_flow.asset",
+            "kind": "Action",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Conito",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/Conito/conito.png",
+            "text": "Aplica +1  Flow a toda la banda",
+            "inspirationCost": 0,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "ApplyStatusEffect",
+                    "statusKey": "flow",
+                    "targetType": "AllMusicians",
+                    "stacksDelta": 1,
+                    "amount": 0,
+                    "count": 0,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "test_draw_cards",
+            "displayName": "Test: Draw 2",
+            "nameEs": "Test: Draw 2",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/test_draw_cards.asset",
+            "kind": "Action",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Conito",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/Conito/conito.png",
+            "text": "Roba 2 cartas",
+            "inspirationCost": 0,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "DrawCards",
+                    "statusKey": "",
+                    "targetType": "",
+                    "stacksDelta": 0,
+                    "amount": 0,
+                    "count": 2,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "test_modify_stress_add",
+            "displayName": "Test: Stress +4",
+            "nameEs": "Test: Stress +4",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/test_modify_stress_add.asset",
+            "kind": "Action",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Conito",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/Conito/conito.png",
+            "text": "Inflige 4 de Stress a ti mismo",
+            "inspirationCost": 0,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "ModifyStress",
+                    "statusKey": "",
+                    "targetType": "Self",
+                    "stacksDelta": 0,
+                    "amount": 4,
+                    "count": 0,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "test_modify_stress_heal",
+            "displayName": "Test: Heal Stress 3",
+            "nameEs": "Test: Heal Stress 3",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/test_modify_stress_heal.asset",
+            "kind": "Action",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Conito",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/Conito/conito.png",
+            "text": "Cura 3 de Stress a ti mismo",
+            "inspirationCost": 0,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "ModifyStress",
+                    "statusKey": "",
+                    "targetType": "Self",
+                    "stacksDelta": 0,
+                    "amount": -3,
+                    "count": 0,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "test_modify_vibe",
+            "displayName": "Test: Vibe +5 All",
+            "nameEs": "Test: Vibe +5 All",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/test_modify_vibe.asset",
+            "kind": "Action",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Conito",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/Conito/conito.png",
+            "text": "Inflige 5 de Vibe a todo el público",
+            "inspirationCost": 0,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "ModifyVibe",
+                    "statusKey": "",
+                    "targetType": "AllAudienceCharacters",
+                    "stacksDelta": 0,
+                    "amount": 5,
+                    "count": 0,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "wink",
+            "displayName": "WINK!",
+            "nameEs": "¡GUIÑO!",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/wink.asset",
+            "kind": "Action",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Cantante",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/Ziggy/Card_Ziggy_06.png",
+            "text": "Aplica +2  Cautivado a este espectador",
+            "inspirationCost": 0,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "HealVibe",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "ApplyStatusEffect",
+                    "statusKey": "captivated",
+                    "targetType": "AudienceCharacter",
+                    "stacksDelta": 2,
+                    "amount": 0,
+                    "count": 0,
+                    "delay": 0.5,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "Cantante_Composition_002",
+            "displayName": "Nebula Falsetto",
+            "nameEs": "Falsete Nebulosa",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/Cantante_Composition_002.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Cantante",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "Track",
+            "trackRole": "Melody",
+            "styleBundlePath": "Assets/Resources/Data/Melody Configs/Melody Singing Field - Hook.asset",
+            "spritePath": "Assets/Resources/Sprites/Cards/CardSegmented.png",
+            "text": "Pista ·  Melodía\nEstilo: Melody Singing Field - Hook",
+            "inspirationCost": 0,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": []
+        },
+        {
+            "id": "Cantante_Composition_003",
+            "displayName": "Nebula Scale",
+            "nameEs": "Escala Nebulosa",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/Cantante_Composition_003.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Cantante",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "Track",
+            "trackRole": "Melody",
+            "styleBundlePath": "Assets/Resources/Data/Cards/Composition/Melody Tracks/MelodyCardConfigs/DiffNoteAscendOctaves_CardConfig.asset",
+            "spritePath": "Assets/Resources/Sprites/Cards/CardSegmented.png",
+            "text": "Pista ·  Melodía\nEstilo: DiffNoteAscendOctaves_CardConfig",
+            "inspirationCost": 0,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": []
+        },
+        {
+            "id": "Gusano_C_Bassline_001_WormWalk",
+            "displayName": "Worm Walk",
+            "nameEs": "Paseo del Gusano",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/Gusano_C_Bassline_001_WormWalk.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Gusano",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "Track",
+            "trackRole": "Bassline",
+            "styleBundlePath": "Assets/Resources/Data/Characters/StyleBundles/Bassline/Gusano_C_Bassline_001_WormWalk_Payload_Bassline_StyleBundle.asset",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/Sibi/Sibi - telekinesis.png",
+            "text": "Pista ·  Bajo\nEstilo: Gusano_C_Bassline_001_WormWalk_Payload_Bassline_StyleBundle",
+            "inspirationCost": 0,
+            "inspirationGenerated": 2,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": []
+        },
+        {
+            "id": "Gusano_C_Bassline_002_WormPulse",
+            "displayName": "Worm Pulse",
+            "nameEs": "Pulso del Gusano",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/Gusano_C_Bassline_002_WormPulse.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Gusano",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "Track",
+            "trackRole": "Bassline",
+            "styleBundlePath": "Assets/Resources/Data/Characters/StyleBundles/Bassline/Gusano_C_Bassline_002_WormPulse_Payload_Bassline_StyleBundle.asset",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/Sibi/Sibi - telekinesis.png",
+            "text": "Pista ·  Bajo\nEstilo: Gusano_C_Bassline_002_WormPulse_Payload_Bassline_StyleBundle",
+            "inspirationCost": 0,
+            "inspirationGenerated": 2,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": []
+        },
+        {
+            "id": "Starter_half_time",
+            "displayName": "Half Time",
+            "nameEs": "Medio Tiempo",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/Starter_half_time.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Robot",
+            "cardType": "TCH",
+            "rarity": "Common",
+            "primaryKind": "Track",
+            "trackRole": "Rhythm",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Art/Cards/Composicion/Bateria/c2_half_time.png",
+            "text": "Pista ·  Ritmo\n\nModificadores\n  -  ×0,66   Parte actual   Próximo bucle",
+            "inspirationCost": 0,
+            "inspirationGenerated": 1,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [
+                "TempoEffect_HalfTime"
+            ],
+            "effects": []
+        },
+        {
+            "id": "Starter_key_lift",
+            "displayName": "Key Lift",
+            "nameEs": "Subida de Tono",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/Starter_key_lift.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Gusano",
+            "cardType": "EMT",
+            "rarity": "Common",
+            "primaryKind": "Track",
+            "trackRole": "Backing",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Art/Cards/Composicion/Organo/organo4.png",
+            "text": "Pista ·  Acompañamiento\n\nModificadores\n  -  Modula a Mediante    Parte actual   Próximo bucle",
+            "inspirationCost": 0,
+            "inspirationGenerated": 1,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [
+                "ModulationEffect_KeyLift_Degree3"
+            ],
+            "effects": []
+        },
+        {
+            "id": "Starter_psychic_waves",
+            "displayName": "Psychic Waves",
+            "nameEs": "Ondas Psíquicas",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/Starter_psychic_waves.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Gusano",
+            "cardType": "EMT",
+            "rarity": "Common",
+            "primaryKind": "None",
+            "trackRole": "Rhythm",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/Sibi/Card_Sibi_07.png",
+            "text": "Solo en el último loop. Añade un loop final con el solo de este músico.\nInflige 10 de Vibe a todo el público",
+            "inspirationCost": 3,
+            "inspirationGenerated": 0,
+            "isFinisher": true,
+            "isTest": false,
+            "audioType": "None",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "ModifyVibe",
+                    "statusKey": "",
+                    "targetType": "AllAudienceCharacters",
+                    "stacksDelta": 0,
+                    "amount": 10,
+                    "count": 0,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "Starter_push_it",
+            "displayName": "Push It",
+            "nameEs": "Dale Caña",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/Starter_push_it.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Robot",
+            "cardType": "TCH",
+            "rarity": "Common",
+            "primaryKind": "Track",
+            "trackRole": "Rhythm",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Art/Cards/Composicion/Bateria/c2_push_it.png",
+            "text": "Pista ·  Ritmo\n\nModificadores\n  -  ×1,25   Parte actual   Próximo bucle",
+            "inspirationCost": 0,
+            "inspirationGenerated": 1,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [
+                "TempoEffect_PushIt"
+            ],
+            "effects": []
+        },
+        {
+            "id": "c2_redoble_final",
+            "displayName": "Redoble Final",
+            "nameEs": "Redoble Final",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/c2_redoble_final.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Robot",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "None",
+            "trackRole": "Rhythm",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/RobotC2/Card_RobotC2_01.png",
+            "text": "Solo en el último loop. Añade un loop final con el solo de este músico.\nInflige 6 de Vibe a todo el público",
+            "inspirationCost": 3,
+            "inspirationGenerated": 0,
+            "isFinisher": true,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "ModifyVibe",
+                    "statusKey": "",
+                    "targetType": "AllAudienceCharacters",
+                    "stacksDelta": 0,
+                    "amount": 6,
+                    "count": 0,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "conito_ballad_hold",
+            "displayName": "Ballad Hold",
+            "nameEs": "",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/conito_ballad_hold.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Conito",
+            "cardType": "TCH",
+            "rarity": "Common",
+            "primaryKind": "Track",
+            "trackRole": "Bassline",
+            "styleBundlePath": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BassPalette_Ballad.asset",
+            "spritePath": "Assets/Art/Cards/Composicion/Guitarra/guitarra2.png",
+            "text": "Pista ·  Bajo\nEstilo: BassPalette_Ballad\n\nModificadores\n  -  Fingered Bass   Sólo esta pista   Próximo bucle",
+            "inspirationCost": 0,
+            "inspirationGenerated": 1,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "None",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [
+                "InstrumentEffect_FingeredBass"
+            ],
+            "effects": []
+        },
+        {
+            "id": "conito_jazz_funk",
+            "displayName": "Jazz Funk",
+            "nameEs": "",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/conito_jazz_funk.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Conito",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "Track",
+            "trackRole": "Bassline",
+            "styleBundlePath": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BassPalette_JazzFunk.asset",
+            "spritePath": "Assets/Art/Cards/Composicion/Guitarra/guitarra1.png",
+            "text": "Pista ·  Bajo\nEstilo: BassPalette_JazzFunk\n\nModificadores\n  -  Fingered Bass   Sólo esta pista   Próximo bucle",
+            "inspirationCost": 0,
+            "inspirationGenerated": 1,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "voltage",
+            "resourceCostAmount": 1,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [
+                "InstrumentEffect_FingeredBass"
+            ],
+            "effects": []
+        },
+        {
+            "id": "conito_overload",
+            "displayName": "Overload",
+            "nameEs": "Sobrecarga",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/conito_overload.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Conito",
+            "cardType": "CHR",
+            "rarity": "Rare",
+            "primaryKind": "None",
+            "trackRole": "Rhythm",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/Conito/Card_Conito_08.png",
+            "text": "Solo en el último loop. Añade un loop final con el solo de este músico.",
+            "inspirationCost": 3,
+            "inspirationGenerated": 0,
+            "isFinisher": true,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": []
+        },
+        {
+            "id": "conito_root_fills",
+            "displayName": "Root & Fills",
+            "nameEs": "",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/conito_root_fills.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Conito",
+            "cardType": "TCH",
+            "rarity": "Common",
+            "primaryKind": "Track",
+            "trackRole": "Bassline",
+            "styleBundlePath": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BassCard_RootFills.asset",
+            "spritePath": "Assets/Art/Cards/Composicion/Guitarra/guitarra2.png",
+            "text": "Pista ·  Bajo\nEstilo: BassCard_RootFills\n\nModificadores\n  -  Fingered Bass   Sólo esta pista   Próximo bucle",
+            "inspirationCost": 0,
+            "inspirationGenerated": 1,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "None",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [
+                "InstrumentEffect_FingeredBass"
+            ],
+            "effects": []
+        },
+        {
+            "id": "conito_root_five",
+            "displayName": "Root Five",
+            "nameEs": "",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/conito_root_five.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Conito",
+            "cardType": "TCH",
+            "rarity": "Common",
+            "primaryKind": "Track",
+            "trackRole": "Bassline",
+            "styleBundlePath": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BassCard_RootFive.asset",
+            "spritePath": "Assets/Art/Cards/Composicion/Guitarra/guitarra2.png",
+            "text": "Pista ·  Bajo\nEstilo: BassCard_RootFive\n\nModificadores\n  -  Fingered Bass   Sólo esta pista   Próximo bucle",
+            "inspirationCost": 0,
+            "inspirationGenerated": 1,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "None",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [
+                "InstrumentEffect_FingeredBass"
+            ],
+            "effects": []
+        },
+        {
+            "id": "conito_root_line",
+            "displayName": "Root Line",
+            "nameEs": "",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/conito_root_line.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Conito",
+            "cardType": "TCH",
+            "rarity": "Common",
+            "primaryKind": "Track",
+            "trackRole": "Bassline",
+            "styleBundlePath": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BassPalette_Root.asset",
+            "spritePath": "Assets/Art/Cards/Composicion/Guitarra/guitarra2.png",
+            "text": "Pista ·  Bajo\nEstilo: BassPalette_Root\n\nModificadores\n  -  Fingered Bass   Sólo esta pista   Próximo bucle",
+            "inspirationCost": 0,
+            "inspirationGenerated": 1,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "None",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [
+                "InstrumentEffect_FingeredBass"
+            ],
+            "effects": []
+        },
+        {
+            "id": "conito_root_pump",
+            "displayName": "Root Pump",
+            "nameEs": "",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/conito_root_pump.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Conito",
+            "cardType": "TCH",
+            "rarity": "Common",
+            "primaryKind": "Track",
+            "trackRole": "Bassline",
+            "styleBundlePath": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BassCard_RootPump.asset",
+            "spritePath": "Assets/Art/Cards/Composicion/Guitarra/guitarra2.png",
+            "text": "Pista ·  Bajo\nEstilo: BassCard_RootPump\n\nModificadores\n  -  Fingered Bass   Sólo esta pista   Próximo bucle",
+            "inspirationCost": 0,
+            "inspirationGenerated": 1,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "None",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [
+                "InstrumentEffect_FingeredBass"
+            ],
+            "effects": []
+        },
+        {
+            "id": "conito_slap_groove",
+            "displayName": "Slap Groove",
+            "nameEs": "Slap Groove",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/conito_slap_groove.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Conito",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "Track",
+            "trackRole": "Bassline",
+            "styleBundlePath": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BassPalette_Slap.asset",
+            "spritePath": "Assets/Art/Cards/Composicion/Guitarra/guitarra1.png",
+            "text": "Pista ·  Bajo\nEstilo: BassPalette_Slap\n\nModificadores\n  -  Slap Bass 2   Sólo esta pista   Próximo bucle",
+            "inspirationCost": 0,
+            "inspirationGenerated": 1,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "voltage",
+            "resourceCostAmount": 1,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [
+                "InstrumentEffect_SlapBass"
+            ],
+            "effects": []
+        },
+        {
+            "id": "conito_super_slap",
+            "displayName": "Super Slap",
+            "nameEs": "Súper Slap",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/conito_super_slap.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Conito",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "Track",
+            "trackRole": "Bassline",
+            "styleBundlePath": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BasslineCardConfig_SuperSlapV1.asset",
+            "spritePath": "Assets/Art/Cards/Composicion/Guitarra/guitarra3.png",
+            "text": "Pista ·  Bajo\nEstilo: BasslineCardConfig_SuperSlapV1\n\nModificadores\n  -  Slap Bass 2   Sólo esta pista   Próximo bucle",
+            "inspirationCost": 0,
+            "inspirationGenerated": 1,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "voltage",
+            "resourceCostAmount": 3,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [
+                "InstrumentEffect_SlapBass"
+            ],
+            "effects": []
+        },
+        {
+            "id": "sibi_backing_modal",
+            "displayName": "Modal Drift",
+            "nameEs": "Deriva Modal",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/sibi_backing_modal.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Gusano",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "None",
+            "trackRole": "Backing",
+            "styleBundlePath": "Assets/Resources/Data/Cards/Composition/Backing Tracks/BackingCardConfigs/Backing Card Config - Modal.asset",
+            "spritePath": "Assets/Art/Cards/Composicion/Organo/organo1.png",
+            "text": "Composición",
+            "inspirationCost": 0,
+            "inspirationGenerated": 1,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": []
+        },
+        {
+            "id": "starter_compound_cycle",
+            "displayName": "Compound Cycle",
+            "nameEs": "Ciclo Compuesto",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/starter_compound_cycle.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Robot",
+            "cardType": "TCH",
+            "rarity": "Common",
+            "primaryKind": "Track",
+            "trackRole": "Rhythm",
+            "styleBundlePath": "Assets/Resources/Data/Characters/StyleBundles/Rhythm/starter_compound_cycle_Payload_Rhythm_StyleBundle.asset",
+            "spritePath": "Assets/Art/Cards/Composicion/Bateria/c2_compound_cycle.png",
+            "text": "Pista ·  Ritmo\nEstilo: starter_compound_cycle_Payload_Rhythm_StyleBundle\n\nModificadores\n  -  6/8   Parte actual   Próximo bucle",
+            "inspirationCost": 0,
+            "inspirationGenerated": 1,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [
+                "MeterEffect_6_8"
+            ],
+            "effects": []
+        },
+        {
+            "id": "starter_default_mode",
+            "displayName": "Default Mode",
+            "nameEs": "Modo por Defecto",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/starter_default_mode.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Robot",
+            "cardType": "TCH",
+            "rarity": "Common",
+            "primaryKind": "Track",
+            "trackRole": "Rhythm",
+            "styleBundlePath": "Assets/Resources/Data/Characters/StyleBundles/Rhythm/starter_default_mode_Payload_Rhythm_StyleBundle.asset",
+            "spritePath": "Assets/Art/Cards/Composicion/Bateria/c2_default_mode.png",
+            "text": "Pista ·  Ritmo\nEstilo: starter_default_mode_Payload_Rhythm_StyleBundle",
+            "inspirationCost": 0,
+            "inspirationGenerated": 1,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": []
+        },
+        {
+            "id": "starter_double_harmony",
+            "displayName": "Double Harmony",
+            "nameEs": "Doble Armonía",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/starter_double_harmony.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Cantante",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "Track",
+            "trackRole": "Harmony",
+            "styleBundlePath": "Assets/Resources/Data/Characters/StyleBundles/Harmony/starter_double_harmony_Payload_Harmony_StyleBundle.asset",
+            "spritePath": "Assets/Art/Cards/Composicion/Voz/voz4.png",
+            "text": "Pista ·  Armonía\nEstilo: starter_double_harmony_Payload_Harmony_StyleBundle",
+            "inspirationCost": 3,
+            "inspirationGenerated": 1,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": []
+        },
+        {
+            "id": "starter_finger_bass",
+            "displayName": "Walking Bass",
+            "nameEs": "Walking Bass",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/starter_finger_bass.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Conito",
+            "cardType": "TCH",
+            "rarity": "Common",
+            "primaryKind": "Track",
+            "trackRole": "Bassline",
+            "styleBundlePath": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BassPalette_Walking.asset",
+            "spritePath": "Assets/Art/Cards/Composicion/Guitarra/guitarra2.png",
+            "text": "Pista ·  Bajo\nEstilo: BassPalette_Walking\n\nModificadores\n  -  Acoustic Bass   Sólo esta pista   Próximo bucle",
+            "inspirationCost": 0,
+            "inspirationGenerated": 1,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "None",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [
+                "InstrumentEffect_AcousticBass"
+            ],
+            "effects": []
+        },
+        {
+            "id": "starter_pentameter",
+            "displayName": "Pentameter",
+            "nameEs": "Pentámetro",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/starter_pentameter.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Robot",
+            "cardType": "TCH",
+            "rarity": "Common",
+            "primaryKind": "Track",
+            "trackRole": "Rhythm",
+            "styleBundlePath": "Assets/Resources/Data/Characters/StyleBundles/Rhythm/starter_pentameter_Payload_Rhythm_StyleBundle.asset",
+            "spritePath": "Assets/Art/Cards/Composicion/Bateria/c2_pentameter.png",
+            "text": "Pista ·  Ritmo\nEstilo: starter_pentameter_Payload_Rhythm_StyleBundle\n\nModificadores\n  -  5/4   Parte actual   Próximo bucle",
+            "inspirationCost": 0,
+            "inspirationGenerated": 1,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [
+                "MeterEffect_5_4"
+            ],
+            "effects": []
+        },
+        {
+            "id": "starter_rise_up",
+            "displayName": "Rise Up",
+            "nameEs": "Levántate",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/starter_rise_up.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Cantante",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "Track",
+            "trackRole": "Melody",
+            "styleBundlePath": "Assets/Resources/Data/Cards/Composition/Melody Tracks/MelodyCardConfigs/RiseUp/MelodyCardConfig_RiseUp.asset",
+            "spritePath": "Assets/Art/Cards/Composicion/Voz/voz5.png",
+            "text": "Pista ·  Melodía\nEstilo: MelodyCardConfig_RiseUp\n\nEfectos\nAplica +1  Cautivado a el primer Alto",
+            "inspirationCost": 0,
+            "inspirationGenerated": 1,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "ApplyStatusEffect",
+                    "statusKey": "captivated",
+                    "targetType": "AudienceTall",
+                    "stacksDelta": 1,
+                    "amount": 0,
+                    "count": 0,
+                    "delay": 0.30000001192092898,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "starter_showtime",
+            "displayName": "Showtime",
+            "nameEs": "Hora del Show",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/starter_showtime.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Cantante",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "Track",
+            "trackRole": "Melody",
+            "styleBundlePath": "Assets/Resources/Data/Cards/Composition/Melody Tracks/MelodyCardConfigs/Showtime/MelodyCardConfig_Showtime.asset",
+            "spritePath": "Assets/Art/Cards/Composicion/Voz/voz2.png",
+            "text": "Pista ·  Melodía\nEstilo: MelodyCardConfig_Showtime",
+            "inspirationCost": 0,
+            "inspirationGenerated": 1,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": []
+        },
+        {
+            "id": "starter_singing_field",
+            "displayName": "Singing Field",
+            "nameEs": "Campo Cantor",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/starter_singing_field.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Gusano",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "Track",
+            "trackRole": "Melody",
+            "styleBundlePath": "Assets/Resources/Data/Melody Configs/Melody Singing Field - Hook.asset",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/Sibi/Card_Sibi_05.png",
+            "text": "Pista ·  Melodía\nEstilo: Melody Singing Field - Hook",
+            "inspirationCost": 0,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": []
+        },
+        {
+            "id": "starter_slap_bass",
+            "displayName": "Slap Bass",
+            "nameEs": "Bajo Slap",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/starter_slap_bass.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Conito",
+            "cardType": "TCH",
+            "rarity": "Common",
+            "primaryKind": "Track",
+            "trackRole": "Bassline",
+            "styleBundlePath": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BasslineCardConfig_SlapV1.asset",
+            "spritePath": "Assets/Art/Cards/Composicion/Guitarra/guitarra4.png",
+            "text": "Pista ·  Bajo\nEstilo: BasslineCardConfig_SlapV1\n\nModificadores\n  -  Slap Bass 2   Sólo esta pista   Próximo bucle",
+            "inspirationCost": 0,
+            "inspirationGenerated": 1,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "None",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [
+                "InstrumentEffect_SlapBass"
+            ],
+            "effects": []
+        },
+        {
+            "id": "starter_waltz_protocol",
+            "displayName": "Waltz Protocol",
+            "nameEs": "Protocolo Vals",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/starter_waltz_protocol.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Robot",
+            "cardType": "TCH",
+            "rarity": "Common",
+            "primaryKind": "Track",
+            "trackRole": "Rhythm",
+            "styleBundlePath": "Assets/Resources/Data/Characters/StyleBundles/Rhythm/starter_waltz_protocol_Payload_Rhythm_StyleBundle.asset",
+            "spritePath": "Assets/Art/Cards/Composicion/Bateria/c2_waltz_protocol.png",
+            "text": "Pista ·  Ritmo\nEstilo: starter_waltz_protocol_Payload_Rhythm_StyleBundle\n\nModificadores\n  -  3/4   Parte actual   Próximo bucle",
+            "inspirationCost": 0,
+            "inspirationGenerated": 1,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [
+                "MeterEffect_3_4"
+            ],
+            "effects": []
+        },
+        {
+            "id": "starter_wormus_major",
+            "displayName": "Wormus Major",
+            "nameEs": "Wormus Mayor",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/starter_wormus_major.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Gusano",
+            "cardType": "EMT",
+            "rarity": "Common",
+            "primaryKind": "Track",
+            "trackRole": "Backing",
+            "styleBundlePath": "Assets/Resources/Data/Cards/Composition/Backing Tracks/BackingCardConfigs/Backing Card Config - Core Major.asset",
+            "spritePath": "Assets/Art/Cards/Composicion/Organo/organo3.png",
+            "text": "Pista ·  Acompañamiento\nEstilo: Backing Card Config - Core Major\n\nModificadores\n  -  Alegre   Parte actual   Próximo bucle",
+            "inspirationCost": 0,
+            "inspirationGenerated": 1,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [
+                "TonalityEffect_Ionian"
+            ],
+            "effects": []
+        },
+        {
+            "id": "starter_wormus_minor",
+            "displayName": "Wormus Minor",
+            "nameEs": "Wormus Menor",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/starter_wormus_minor.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Gusano",
+            "cardType": "EMT",
+            "rarity": "Common",
+            "primaryKind": "Track",
+            "trackRole": "Backing",
+            "styleBundlePath": "Assets/Resources/Data/Cards/Composition/Backing Tracks/BackingCardConfigs/Backing Card Config - Core Minor.asset",
+            "spritePath": "Assets/Art/Cards/Composicion/Organo/organo2.png",
+            "text": "Pista ·  Acompañamiento\nEstilo: Backing Card Config - Core Minor\n\nModificadores\n  -  Triste   Sólo esta pista   Próximo bucle",
+            "inspirationCost": 0,
+            "inspirationGenerated": 1,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [
+                "TonalityEffect_Aeolian"
+            ],
+            "effects": []
+        },
+        {
+            "id": "test_bass",
+            "displayName": "TEST Bass",
+            "nameEs": "",
+            "assetPath": "Assets/Dev/TestCards/TEST_Bass.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Conito",
+            "cardType": "TCH",
+            "rarity": "Common",
+            "primaryKind": "Track",
+            "trackRole": "Bassline",
+            "styleBundlePath": "Assets/Dev/TestCards/TEST_Bass_StyleBundle.asset",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/Conito/Card_Conito_06.png",
+            "text": "Pista ·  Bajo\nEstilo: TEST_Bass_StyleBundle",
+            "inspirationCost": 0,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": true,
+            "audioType": "None",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": []
+        },
+        {
+            "id": "test_chords",
+            "displayName": "TEST Chords",
+            "nameEs": "",
+            "assetPath": "Assets/Dev/TestCards/TEST_Chords.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Gusano",
+            "cardType": "EMT",
+            "rarity": "Common",
+            "primaryKind": "Track",
+            "trackRole": "Backing",
+            "styleBundlePath": "Assets/Dev/TestCards/TEST_Chords_StyleBundle.asset",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/Sibi/Card_Sibi_02.png",
+            "text": "Pista ·  Acompañamiento\nEstilo: TEST_Chords_StyleBundle",
+            "inspirationCost": 0,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": true,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": []
+        },
+        {
+            "id": "test_melody",
+            "displayName": "TEST Melody",
+            "nameEs": "",
+            "assetPath": "Assets/Dev/TestCards/TEST_Melody.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Cantante",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "Track",
+            "trackRole": "Melody",
+            "styleBundlePath": "Assets/Dev/TestCards/TEST_Melody_StyleBundle.asset",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/Ziggy/Card_Ziggy_05.png",
+            "text": "Pista ·  Melodía\nEstilo: TEST_Melody_StyleBundle",
+            "inspirationCost": 0,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": true,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": []
+        },
+        {
+            "id": "test_melodyfigure",
+            "displayName": "TEST Melody Figure",
+            "nameEs": "",
+            "assetPath": "Assets/Dev/TestCards/TEST_MelodyFigure.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Cantante",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "Track",
+            "trackRole": "Melody",
+            "styleBundlePath": "Assets/Dev/TestCards/TEST_MelodyFigure_StyleBundle.asset",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/Ziggy/Card_Ziggy_05.png",
+            "text": "Pista ·  Melodía\nEstilo: TEST_MelodyFigure_StyleBundle",
+            "inspirationCost": 0,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": true,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": []
+        },
+        {
+            "id": "test_rhythm",
+            "displayName": "TEST Rhythm",
+            "nameEs": "",
+            "assetPath": "Assets/Dev/TestCards/TEST_Rhythm.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Robot",
+            "cardType": "TCH",
+            "rarity": "Common",
+            "primaryKind": "Track",
+            "trackRole": "Rhythm",
+            "styleBundlePath": "Assets/Dev/TestCards/TEST_Rhythm_StyleBundle.asset",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/RobotC2/Card_RobotC2_01.png",
+            "text": "Pista ·  Ritmo\nEstilo: TEST_Rhythm_StyleBundle",
+            "inspirationCost": 0,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": true,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": []
+        },
+        {
+            "id": "wormus_bossa",
+            "displayName": "Wormus Bossa",
+            "nameEs": "Wormus Bossa",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/wormus_bossa.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Gusano",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "Track",
+            "trackRole": "Backing",
+            "styleBundlePath": "Assets/Resources/Data/Characters/StyleBundles/Backing/wormus_bossa_Payload_Backing_StyleBundle.asset",
+            "spritePath": "Assets/Art/Cards/Composicion/Organo/organo4.png",
+            "text": "Pista ·  Acompañamiento\nEstilo: wormus_bossa_Payload_Backing_StyleBundle",
+            "inspirationCost": 0,
+            "inspirationGenerated": 1,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": []
+        },
+        {
+            "id": "wormus_modal",
+            "displayName": "Wormus Modal",
+            "nameEs": "Wormus Modal",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/wormus_modal.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Gusano",
+            "cardType": "CHR",
+            "rarity": "Rare",
+            "primaryKind": "Track",
+            "trackRole": "Backing",
+            "styleBundlePath": "Assets/Resources/Data/Characters/StyleBundles/Backing/wormus_modal_Payload_Backing_StyleBundle.asset",
+            "spritePath": "Assets/Art/Cards/Composicion/Organo/organo1.png",
+            "text": "Pista ·  Acompañamiento\nEstilo: wormus_modal_Payload_Backing_StyleBundle",
+            "inspirationCost": 1,
+            "inspirationGenerated": 1,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": []
+        },
+        {
+            "id": "zig_balada",
+            "displayName": "Balada",
+            "nameEs": "",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/zig_balada.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Cantante",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "Track",
+            "trackRole": "Melody",
+            "styleBundlePath": "Assets/Resources/Data/Cards/Composition/Melody Tracks/MelodyCardConfigs/Balada/MelodyCardConfig_Balada.asset",
+            "spritePath": "Assets/Art/Cards/Composicion/Voz/voz2.png",
+            "text": "Pista ·  Melodía\nEstilo: MelodyCardConfig_Balada",
+            "inspirationCost": 0,
+            "inspirationGenerated": 1,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": []
+        },
+        {
+            "id": "zig_blues",
+            "displayName": "Blues",
+            "nameEs": "",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/zig_blues.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Cantante",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "Track",
+            "trackRole": "Melody",
+            "styleBundlePath": "Assets/Resources/Data/Cards/Composition/Melody Tracks/MelodyCardConfigs/Blues/MelodyCardConfig_Blues.asset",
+            "spritePath": "Assets/Art/Cards/Composicion/Voz/voz2.png",
+            "text": "Pista ·  Melodía\nEstilo: MelodyCardConfig_Blues",
+            "inspirationCost": 0,
+            "inspirationGenerated": 1,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": []
+        },
+        {
+            "id": "zig_gran_final",
+            "displayName": "Gran Final",
+            "nameEs": "Gran Final",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/zig_gran_final.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Cantante",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "None",
+            "trackRole": "Rhythm",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/Ziggy/Card_Ziggy_05.png",
+            "text": "Solo en el último loop. Añade un loop final con el solo de este músico.\nInflige 8 de Vibe a todo el público",
+            "inspirationCost": 3,
+            "inspirationGenerated": 0,
+            "isFinisher": true,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "ModifyVibe",
+                    "statusKey": "",
+                    "targetType": "AllAudienceCharacters",
+                    "stacksDelta": 0,
+                    "amount": 8,
+                    "count": 0,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "zig_grito",
+            "displayName": "Grito",
+            "nameEs": "",
+            "assetPath": "Assets/Resources/Data/Characters/Musicians/zig_grito.asset",
+            "kind": "Composition",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Cantante",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "Track",
+            "trackRole": "Melody",
+            "styleBundlePath": "Assets/Resources/Data/Cards/Composition/Melody Tracks/MelodyCardConfigs/Grito/MelodyCardConfig_Grito.asset",
+            "spritePath": "Assets/Art/Cards/Composicion/Voz/voz2.png",
+            "text": "Pista ·  Melodía\nEstilo: MelodyCardConfig_Grito",
+            "inspirationCost": 0,
+            "inspirationGenerated": 1,
+            "isFinisher": false,
+            "isTest": false,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": []
+        }
+    ],
+    "styleBundles": [
+        {
+            "path": "Assets/CompositionSmoke/BassLineTest.asset",
+            "name": "BassLineTest",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [],
+            "usedBy": []
+        },
+        {
+            "path": "Assets/Dev/TestCards/TEST_Bass_StyleBundle.asset",
+            "name": "TEST_Bass_StyleBundle",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [
+                "Bassline"
+            ],
+            "usedBy": [
+                "test_bass"
+            ]
+        },
+        {
+            "path": "Assets/Dev/TestCards/TEST_Chords_StyleBundle.asset",
+            "name": "TEST_Chords_StyleBundle",
+            "bundleType": "BackingCardConfigSO",
+            "roles": [
+                "Backing"
+            ],
+            "usedBy": [
+                "test_chords"
+            ]
+        },
+        {
+            "path": "Assets/Dev/TestCards/TEST_MelodyFigure_StyleBundle.asset",
+            "name": "TEST_MelodyFigure_StyleBundle",
+            "bundleType": "MelodyCardConfigSO",
+            "roles": [
+                "Melody"
+            ],
+            "usedBy": [
+                "test_melodyfigure"
+            ]
+        },
+        {
+            "path": "Assets/Dev/TestCards/TEST_Melody_StyleBundle.asset",
+            "name": "TEST_Melody_StyleBundle",
+            "bundleType": "MelodyCardConfigSO",
+            "roles": [
+                "Melody"
+            ],
+            "usedBy": [
+                "test_melody"
+            ]
+        },
+        {
+            "path": "Assets/Dev/TestCards/TEST_Rhythm_StyleBundle.asset",
+            "name": "TEST_Rhythm_StyleBundle",
+            "bundleType": "RhythmCardConfigSO",
+            "roles": [
+                "Rhythm"
+            ],
+            "usedBy": [
+                "test_rhythm"
+            ]
+        },
+        {
+            "path": "Assets/Resources/Data/Cards/Composition/Backing Tracks/BackingCardConfigs/Backing Card Config - Core Major.asset",
+            "name": "Backing Card Config - Core Major",
+            "bundleType": "BackingCardConfigSO",
+            "roles": [
+                "Backing"
+            ],
+            "usedBy": [
+                "starter_wormus_major"
+            ]
+        },
+        {
+            "path": "Assets/Resources/Data/Cards/Composition/Backing Tracks/BackingCardConfigs/Backing Card Config - Core Minor.asset",
+            "name": "Backing Card Config - Core Minor",
+            "bundleType": "BackingCardConfigSO",
+            "roles": [
+                "Backing"
+            ],
+            "usedBy": [
+                "starter_wormus_minor"
+            ]
+        },
+        {
+            "path": "Assets/Resources/Data/Cards/Composition/Backing Tracks/BackingCardConfigs/Backing Card Config - Modal.asset",
+            "name": "Backing Card Config - Modal",
+            "bundleType": "BackingCardConfigSO",
+            "roles": [
+                "Backing"
+            ],
+            "usedBy": [
+                "sibi_backing_modal"
+            ]
+        },
+        {
+            "path": "Assets/Resources/Data/Cards/Composition/Melody Tracks/MelodyCardConfigs/Balada/MelodyCardConfig_Balada.asset",
+            "name": "MelodyCardConfig_Balada",
+            "bundleType": "MelodyCardConfigSO",
+            "roles": [
+                "Melody"
+            ],
+            "usedBy": [
+                "zig_balada"
+            ]
+        },
+        {
+            "path": "Assets/Resources/Data/Cards/Composition/Melody Tracks/MelodyCardConfigs/Blues/MelodyCardConfig_Blues.asset",
+            "name": "MelodyCardConfig_Blues",
+            "bundleType": "MelodyCardConfigSO",
+            "roles": [
+                "Melody"
+            ],
+            "usedBy": [
+                "zig_blues"
+            ]
+        },
+        {
+            "path": "Assets/Resources/Data/Cards/Composition/Melody Tracks/MelodyCardConfigs/DiffNoteAscendOctaves_CardConfig.asset",
+            "name": "DiffNoteAscendOctaves_CardConfig",
+            "bundleType": "MelodyCardConfigSO",
+            "roles": [
+                "Melody"
+            ],
+            "usedBy": [
+                "Cantante_Composition_003"
+            ]
+        },
+        {
+            "path": "Assets/Resources/Data/Cards/Composition/Melody Tracks/MelodyCardConfigs/Grito/MelodyCardConfig_Grito.asset",
+            "name": "MelodyCardConfig_Grito",
+            "bundleType": "MelodyCardConfigSO",
+            "roles": [
+                "Melody"
+            ],
+            "usedBy": [
+                "zig_grito"
+            ]
+        },
+        {
+            "path": "Assets/Resources/Data/Cards/Composition/Melody Tracks/MelodyCardConfigs/RiseUp/MelodyCardConfig_RiseUp.asset",
+            "name": "MelodyCardConfig_RiseUp",
+            "bundleType": "MelodyCardConfigSO",
+            "roles": [
+                "Melody"
+            ],
+            "usedBy": [
+                "starter_rise_up"
+            ]
+        },
+        {
+            "path": "Assets/Resources/Data/Cards/Composition/Melody Tracks/MelodyCardConfigs/SameNoteAscendOctaves_CardConfig.asset",
+            "name": "SameNoteAscendOctaves_CardConfig",
+            "bundleType": "MelodyCardConfigSO",
+            "roles": [],
+            "usedBy": []
+        },
+        {
+            "path": "Assets/Resources/Data/Cards/Composition/Melody Tracks/MelodyCardConfigs/SameNoteDescendOctaves_CardConfig.asset",
+            "name": "SameNoteDescendOctaves_CardConfig",
+            "bundleType": "MelodyCardConfigSO",
+            "roles": [],
+            "usedBy": []
+        },
+        {
+            "path": "Assets/Resources/Data/Cards/Composition/Melody Tracks/MelodyCardConfigs/ScaleAltIntervals_CardConfig.asset",
+            "name": "ScaleAltIntervals_CardConfig",
+            "bundleType": "MelodyCardConfigSO",
+            "roles": [],
+            "usedBy": []
+        },
+        {
+            "path": "Assets/Resources/Data/Cards/Composition/Melody Tracks/MelodyCardConfigs/Showtime/MelodyCardConfig_Showtime.asset",
+            "name": "MelodyCardConfig_Showtime",
+            "bundleType": "MelodyCardConfigSO",
+            "roles": [
+                "Melody"
+            ],
+            "usedBy": [
+                "starter_showtime"
+            ]
+        },
+        {
+            "path": "Assets/Resources/Data/Cards/Composition/Rhythm Tracks/RhythmCardConfigs/Rhythm - Card Config SO.asset",
+            "name": "Rhythm - Card Config SO",
+            "bundleType": "RhythmCardConfigSO",
+            "roles": [],
+            "usedBy": []
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/Musicians/Robot_Cards/StyleBundles/Rhythm/4_Composition_002_CompositionPayload_Rhythm_StyleBundle.asset",
+            "name": "4_Composition_002_CompositionPayload_Rhythm_StyleBundle",
+            "bundleType": "RhythmCardConfigSO",
+            "roles": [],
+            "usedBy": []
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Backing/wormus_bossa_Payload_Backing_StyleBundle.asset",
+            "name": "wormus_bossa_Payload_Backing_StyleBundle",
+            "bundleType": "BackingCardConfigSO",
+            "roles": [
+                "Backing"
+            ],
+            "usedBy": [
+                "wormus_bossa"
+            ]
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Backing/wormus_modal_Payload_Backing_StyleBundle.asset",
+            "name": "wormus_modal_Payload_Backing_StyleBundle",
+            "bundleType": "BackingCardConfigSO",
+            "roles": [
+                "Backing"
+            ],
+            "usedBy": [
+                "wormus_modal"
+            ]
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BassCard_BalladHalf.asset",
+            "name": "BassCard_BalladHalf",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [],
+            "usedBy": []
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BassCard_BalladHold.asset",
+            "name": "BassCard_BalladHold",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [],
+            "usedBy": []
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BassCard_BalladHold1c.asset",
+            "name": "BassCard_BalladHold1c",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [],
+            "usedBy": []
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BassCard_BalladHoldSparse1c.asset",
+            "name": "BassCard_BalladHoldSparse1c",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [],
+            "usedBy": []
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BassCard_BalladRoot.asset",
+            "name": "BassCard_BalladRoot",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [],
+            "usedBy": []
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BassCard_BalladRoot1c.asset",
+            "name": "BassCard_BalladRoot1c",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [],
+            "usedBy": []
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BassCard_ChordToneWalk.asset",
+            "name": "BassCard_ChordToneWalk",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [],
+            "usedBy": []
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BassCard_ChordToneWalk_TEST.asset",
+            "name": "BassCard_ChordToneWalk_TEST",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [],
+            "usedBy": []
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BassCard_FunkSlapPhrases.asset",
+            "name": "BassCard_FunkSlapPhrases",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [],
+            "usedBy": []
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BassCard_JazzFunk1c.asset",
+            "name": "BassCard_JazzFunk1c",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [],
+            "usedBy": []
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BassCard_JazzFunkSlap1c.asset",
+            "name": "BassCard_JazzFunkSlap1c",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [],
+            "usedBy": []
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BassCard_JazzWalk1c.asset",
+            "name": "BassCard_JazzWalk1c",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [],
+            "usedBy": []
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BassCard_JazzWalkDouble1c.asset",
+            "name": "BassCard_JazzWalkDouble1c",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [],
+            "usedBy": []
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BassCard_JazzWalkTwoFeel1c.asset",
+            "name": "BassCard_JazzWalkTwoFeel1c",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [],
+            "usedBy": []
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BassCard_RootFills.asset",
+            "name": "BassCard_RootFills",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [
+                "Bassline"
+            ],
+            "usedBy": [
+                "conito_root_fills"
+            ]
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BassCard_RootFive.asset",
+            "name": "BassCard_RootFive",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [
+                "Bassline"
+            ],
+            "usedBy": [
+                "conito_root_five"
+            ]
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BassCard_RootPump.asset",
+            "name": "BassCard_RootPump",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [
+                "Bassline"
+            ],
+            "usedBy": [
+                "conito_root_pump"
+            ]
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BassCard_W2_Improv.asset",
+            "name": "BassCard_W2_Improv",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [],
+            "usedBy": []
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BassCard_WalkDouble1c.asset",
+            "name": "BassCard_WalkDouble1c",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [],
+            "usedBy": []
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BassCard_WalkImprov.asset",
+            "name": "BassCard_WalkImprov",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [],
+            "usedBy": []
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BassCard_WalkTriad.asset",
+            "name": "BassCard_WalkTriad",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [],
+            "usedBy": []
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BassCard_WalkTurn1c.asset",
+            "name": "BassCard_WalkTurn1c",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [],
+            "usedBy": []
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BassPalette_Ballad.asset",
+            "name": "BassPalette_Ballad",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [
+                "Bassline"
+            ],
+            "usedBy": [
+                "conito_ballad_hold"
+            ]
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BassPalette_JazzFunk.asset",
+            "name": "BassPalette_JazzFunk",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [
+                "Bassline"
+            ],
+            "usedBy": [
+                "conito_jazz_funk"
+            ]
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BassPalette_Root.asset",
+            "name": "BassPalette_Root",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [
+                "Bassline"
+            ],
+            "usedBy": [
+                "conito_root_line"
+            ]
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BassPalette_Slap.asset",
+            "name": "BassPalette_Slap",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [
+                "Bassline"
+            ],
+            "usedBy": [
+                "conito_slap_groove"
+            ]
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BassPalette_Walking.asset",
+            "name": "BassPalette_Walking",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [
+                "Bassline"
+            ],
+            "usedBy": [
+                "starter_finger_bass"
+            ]
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/Bass_Phrase_Aeroplane4.asset",
+            "name": "Bass_Phrase_Aeroplane4",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [],
+            "usedBy": []
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BasslineCardConfig_Bend1.asset",
+            "name": "BasslineCardConfig_Bend1",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [],
+            "usedBy": []
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BasslineCardConfig_SlapGroove.asset",
+            "name": "BasslineCardConfig_SlapGroove",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [],
+            "usedBy": []
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BasslineCardConfig_SlapV1.asset",
+            "name": "BasslineCardConfig_SlapV1",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [
+                "Bassline"
+            ],
+            "usedBy": [
+                "starter_slap_bass"
+            ]
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BasslineCardConfig_SlapV2.asset",
+            "name": "BasslineCardConfig_SlapV2",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [],
+            "usedBy": []
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BasslineCardConfig_SlapV3.asset",
+            "name": "BasslineCardConfig_SlapV3",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [],
+            "usedBy": []
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BasslineCardConfig_SlapV4.asset",
+            "name": "BasslineCardConfig_SlapV4",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [],
+            "usedBy": []
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BasslineCardConfig_SlapV5.asset",
+            "name": "BasslineCardConfig_SlapV5",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [],
+            "usedBy": []
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/BasslineCardConfig_SuperSlapV1.asset",
+            "name": "BasslineCardConfig_SuperSlapV1",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [
+                "Bassline"
+            ],
+            "usedBy": [
+                "conito_super_slap"
+            ]
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/Gusano_C_Bassline_001_WormWalk_Payload_Bassline_StyleBundle.asset",
+            "name": "Gusano_C_Bassline_001_WormWalk_Payload_Bassline_StyleBundle",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [
+                "Bassline"
+            ],
+            "usedBy": [
+                "Gusano_C_Bassline_001_WormWalk"
+            ]
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/Gusano_C_Bassline_002_WormPulse_Payload_Bassline_StyleBundle.asset",
+            "name": "Gusano_C_Bassline_002_WormPulse_Payload_Bassline_StyleBundle",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [
+                "Bassline"
+            ],
+            "usedBy": [
+                "Gusano_C_Bassline_002_WormPulse"
+            ]
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/starter_finger_bass_Payload_Bassline_StyleBundle.asset",
+            "name": "starter_finger_bass_Payload_Bassline_StyleBundle",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [],
+            "usedBy": []
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Bassline/starter_slap_bass_Payload_Bassline_StyleBundle.asset",
+            "name": "starter_slap_bass_Payload_Bassline_StyleBundle",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [],
+            "usedBy": []
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Harmony/starter_double_harmony_Payload_Harmony_StyleBundle.asset",
+            "name": "starter_double_harmony_Payload_Harmony_StyleBundle",
+            "bundleType": "HarmonyCardConfigSO",
+            "roles": [
+                "Harmony"
+            ],
+            "usedBy": [
+                "starter_double_harmony"
+            ]
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Rhythm/cmp_flow_rhythm_Payload_Rhythm_StyleBundle.asset",
+            "name": "cmp_flow_rhythm_Payload_Rhythm_StyleBundle",
+            "bundleType": "RhythmCardConfigSO",
+            "roles": [],
+            "usedBy": []
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Rhythm/starter_compound_cycle_Payload_Rhythm_StyleBundle.asset",
+            "name": "starter_compound_cycle_Payload_Rhythm_StyleBundle",
+            "bundleType": "RhythmCardConfigSO",
+            "roles": [
+                "Rhythm"
+            ],
+            "usedBy": [
+                "starter_compound_cycle"
+            ]
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Rhythm/starter_default_mode_Payload_Rhythm_StyleBundle.asset",
+            "name": "starter_default_mode_Payload_Rhythm_StyleBundle",
+            "bundleType": "RhythmCardConfigSO",
+            "roles": [
+                "Rhythm"
+            ],
+            "usedBy": [
+                "starter_default_mode"
+            ]
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Rhythm/starter_pentameter_Payload_Rhythm_StyleBundle.asset",
+            "name": "starter_pentameter_Payload_Rhythm_StyleBundle",
+            "bundleType": "RhythmCardConfigSO",
+            "roles": [
+                "Rhythm"
+            ],
+            "usedBy": [
+                "starter_pentameter"
+            ]
+        },
+        {
+            "path": "Assets/Resources/Data/Characters/StyleBundles/Rhythm/starter_waltz_protocol_Payload_Rhythm_StyleBundle.asset",
+            "name": "starter_waltz_protocol_Payload_Rhythm_StyleBundle",
+            "bundleType": "RhythmCardConfigSO",
+            "roles": [
+                "Rhythm"
+            ],
+            "usedBy": [
+                "starter_waltz_protocol"
+            ]
+        },
+        {
+            "path": "Assets/Resources/Data/Melody Configs/Melody Card Config - Test.asset",
+            "name": "Melody Card Config - Test",
+            "bundleType": "MelodyCardConfigSO",
+            "roles": [],
+            "usedBy": []
+        },
+        {
+            "path": "Assets/Resources/Data/Melody Configs/Melody Singing Field - Hook.asset",
+            "name": "Melody Singing Field - Hook",
+            "bundleType": "MelodyCardConfigSO",
+            "roles": [
+                "Melody"
+            ],
+            "usedBy": [
+                "Cantante_Composition_002",
+                "starter_singing_field"
+            ]
+        },
+        {
+            "path": "Assets/Resources/Data/Melody Configs/TEST Bassline Card Config SO.asset",
+            "name": "TEST Bassline Card Config SO",
+            "bundleType": "BasslineCardConfigSO",
+            "roles": [],
+            "usedBy": []
+        }
+    ],
+    "warnings": []
+}

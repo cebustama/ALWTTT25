@@ -498,7 +498,7 @@
       "path": "Assets/Resources/Data/Encounters/Gig - El Megafono.asset",
       "displayName": "El Megáfono",
       "venueType": "Venue1",
-      "numberOfSongs": 2,
+      "numberOfSongs": 3,
       "fansOnWin": 0,
       "cohesionPenaltyOnLoss": 2,
       "audience": [
@@ -510,7 +510,7 @@
       "launchConfig": {
         "path": "Assets/Settings/Gig/LaunchConfig - El Megafono.asset",
         "copyFrom": "",
-        "requiredSongCount": 2
+        "requiredSongCount": 3
       }
     }
   ]

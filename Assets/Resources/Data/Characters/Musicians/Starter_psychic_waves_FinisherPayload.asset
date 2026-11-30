@@ -30,4 +30,4 @@ MonoBehaviour:
       type: {class: ModifyVibeSpec, ns: ALWTTT.Cards.Effects, asm: Assembly-CSharp}
       data:
         targetType: 2
-        amount: 5
+        amount: 10

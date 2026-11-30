@@ -55,7 +55,7 @@ namespace ALWTTT.UI
             foreach (var kv in c) _combo[kv.Key] = kv.Value;
 
             if (sig.Length > 0)
-                Debug.Log($"[S10] Pistas que entran este loop: {sig}");
+                Debug.Log($"[S10] Músicos que entran este loop (ids): {sig}");
             Changed?.Invoke();
         }
 
