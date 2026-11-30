@@ -1,5 +1,10 @@
 # Capturas — noviembre de 2026
 
+## 2026-11-30 · *RollerCoaster Tycoon*: la jugada que gana siempre y el ruido que crece
+- **Tipo y origen:** video, Silvarret, «20 Years of RollerCoaster Tycoon - A Retrospective», https://youtu.be/nyQ1g1EUcX4 (20:56, 2019). Entrada principal en Islands: `../../../../Islands/Documentation~/research/2026-11-capturas.md`.
+- 💡 **Uso posible aquí:** (1) **BALANCE-1**: en RCT copiar y pegar el mismo *shuttle loop* gana casi todo (8:19); vigilar que ninguna carta o combo sea esa jugada. (2) **El ruido como progreso** (6:16–7:04): el parque vacío casi no suena y el lleno es un «muro» de murmullos; la sala podría sonar más llena al subir la Vibe (sin comprobar si ya existe algo así). Después de la demo.
+- **Estado:** semilla
+
 ## 2026-11-29 · El tono dice el tamaño: combos que suben y sonidos del público (*Dynamic Frequency In Games*)
 - **Tipo y origen:** video, Daryl Talks Games (Psych of Play), «Dynamic Frequency In Games», https://youtu.be/hhcNjRTOzcY (15 min, ~2018). Transcripción leída entera.
 - **Lo que dijo Claudio:** «Guarda todo.»
