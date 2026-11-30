@@ -30,7 +30,7 @@ una línea que empieza con `clave=` continúa la anterior. Todo es solo para ese
 |---|---|
 | `clear` | (sin claves) vacía la columna: cartas, formación, BPM |
 | `bench` | `seed=` · `bpm=` · `pattern=<DrumPatternData>` (o `-`) · `progression=<ChordProgressionData>` (o `-`) · `card=` (para `pattern`) |
-| `melody` | `card=` (def. `starter_rise_up`) · `who=` (def. Ziggy). Sin ajustes por render |
+| `melody` | `card=` (def. `starter_rise_up`; con claves `fig…` y sin `card=`, def. `TEST_MelodyFigure`) · `who=` (def. Ziggy; `_` = espacio) · **figura (MEL-FIG-BENCH, 2026-11-30):** `fig.<campo>=<valor>` para cualquier campo de `MelodyFigurePlanner.Settings` con su nombre de C# (`figure`, `up`, `down`, `range`, `direction`, `atTop`, `rhythm`, `density`, `syncopation`, `rests`, `swing`, `variation`, `postLeap`, `chordOnStrong`, `cadence`, `repeat`, `crescendo`, `signature`, `phraseBars`, `period`, `pedal`, `form`, `motifBars`, `climax`, `randomFigure`, `holds`, `slides`, `blueNotes`, `rise`) · `figseed=N` (`figureSeed`) · `figvary=0\|1` (`figureVaryPerSong`) · `figbase=card\|defaults` (parte de los valores de la carta o de los por defecto del taller, `new Settings()`) |
 | `chords` | `card=` (def. TEST_Chords) · `who=` (def. Sibi) · `expr` · `rate` · `sched` · `phrase` (≥2) · `every` (≥1) · `inst` · `lines=off\|on\|top\|double\|seconds\|root\|low\|card` (`noseconds` = `on`) · `push=off\|8\|16\|swing` · `restrike=on\|off` · `breath=off\|16\|8` · `pushdens=0..1` · `lead=off\|a\|b\|c` · `leadevery=1\|2` (WH-1d) |
 | `bass` | `card=` (def. TEST_Bass) · `who=` (def. Conito) · `expr` · `sched` · `phrase` · `every` · `inst` · `tone` · `pstyle` · `ptech` · `psnare` · `pdead` · `pseed` · `variant` · `hrfollow=on\|off` |
 | `drums` (WH-1d) | `card=` (def. TEST_Rhythm) · `who=` (def. Robot C2; `_` = espacio) · `pattern=` · `kick=off\|move\|add` · `crash=off\|all\|alt\|phrase` · `hat=keep\|mute` · `snare=` · `openhat=` · `setup=` · `leadin=` (`on\|off`) · `fills=N` (fill cada N compases, solo este render) |
@@ -38,6 +38,24 @@ una línea que empieza con `clave=` continúa la anterior. Todo es solo para ese
 
 `card` como valor (`push=card`, `lines=card`…) vuelve al de la carta. Una clave mal escrita sale como «⚠ not understood».
 Una línea desconocida, como «⚠ unknown line».
+
+**Figura de la melodía desde la receta** (para reproducir en el juego, con instrumentos reales y la voz de Zig, un caso
+de una página de oído sin crear un asset por caso):
+
+```
+melody fig.figure=ZigZag fig.density=0.45 fig.syncopation=0.3 fig.swing=0 figseed=7 figvary=0 figbase=defaults
+```
+
+- Los ajustes van a una **copia** del `MelodyCardConfigSO` de la carta (como los demás ajustes del banco): el asset no se toca.
+- Valores: números con punto decimal (InvariantCulture); booleanos `1|0|true|false|on|off`; enums por nombre
+  (`ZigZag`, sin distinguir mayúsculas) o por número (`fig.figure=1`). Un campo desconocido o un valor que no se lee sale
+  en el log como «⚠ not understood» y se ignora; el resto se aplica.
+- Cada línea `melody` **sustituye** los ajustes de figura anteriores (una línea `melody` sin claves `fig…` vuelve a la carta).
+  La carta los muestra en una fila «Figure (recipe): …» con un botón **clear**.
+- Si la carta está en modo Procedural, el render la pasa a Figure (aviso en la lista del render). Si tiene
+  `patternOverride`, ese patrón gana y la figura no se oye (aviso). El modo figura solo actúa en 4/4.
+- Caché: el banco no usa la caché de stems (`RenderSinglePart` sin hashes y un `MidiMusicManager` nuevo en cada render),
+  así que dos recetas con distinta figura nunca comparten stem. En el gig la clave usa `GetInstanceID()` del bundle.
 
 **Batería de pruebas** (sección plegable «Test battery», arriba de todo; código en `CardBenchBattery.cs`, clase parcial
 de la ventana). Carga un JSON de pruebas A/B que genera MidiGenPlay. Primer uso real: WH-1d (2026-11-30, `MidiGenPlay/Documentation~/research/2026-11-28-wh1d-pruebas/juego.json`, 21 pruebas, sin problemas):
@@ -90,7 +108,7 @@ Todo esto exige el define **`ALWTTT_DEV`**. Docs: `ALW/Docs/systems/SSoT_Dev_Mod
 | Audio Mix | F12 ▸ Audio Mix · `DevAudioMixTab.cs` | Volumen global, por músico, SFX (en editor guarda en `AudioMixSettingsSO`) | — | (cabecera del código) |
 | Composition | F12 ▸ Composition · `DevCompositionDebugTab.cs` | Log por pista (intención vs resuelto, `*`), **semilla fijada**, loop infinito, forzar patrón / progresión / instrumento / tonalidad / BPM / articulación, tocar una carta (R2a) | Texto en pantalla | §18 |
 | Inspiración | F12 ▸ Inspiración · `DevInspirationRulesTab.cs` | Reglas de ECON-2, en vivo y en build (PlayerPrefs) | Log `[ECON-2]` | §21 |
-| Ajustes | **F5** · `DevTuningTab.cs` | Variables de gameplay (p. ej. compases por loop) | — | §23–24 |
+| Ajustes | **F5** · `DevTuningTab.cs` | Variables de gameplay (p. ej. compases por loop). Grupo **Balance** (BAL-1, 2026-11-30): vida del público en % (`publico.vida`), Hype al empezar cada canción (`hype.inicio`) y multiplicador de la Vibe de los Finishers (`finisher.vibe`); logs `[BAL-1]`. El texto de la carta Finisher sigue mostrando el valor del asset | — | §23–24 |
 | Saltar canción | **F6** o botón | Avance rápido de la canción | — | §23 |
 | GigDevSettings | Asset `GigDevSettingsSO` | **Semilla fijada** (recomendado), **mazo fijo JSON**, cartas TEST, volcado MIDI | Aviso al hacer build si algo sigue encendido | §20 |
 | Cartas TEST | `ALWTTT/Dev/Create Test Cards` · `DevMode/Editor/DevTestCardsCreator.cs` | TEST_Chords, TEST_Bass, TEST_Rhythm… | Assets | §20.1 |
@@ -104,7 +122,7 @@ sonido (MGP-REPRO-1, verificado por Claudio). El log dice el origen: `[Session] 
 |---|---|---|---|
 | Volcado MIDI (`DevDumpMidi`) | `persistentDataPath/MidiDumps/<fecha>_<canción>_<clave>.mid` | Con `debugDumpMidi` en los ajustes del `MidiMusicManager` | `MidiMusicManager.cs` (no encontré sección propia en SSoT). Para leerlo: `MidiGenPlay/Tools~/midi_dump_scan.py <.mid> [--after N]` (notas por compás y pista, último evento = largo del loop, eventos desde el compás N; LOOP-COMPASES-1, 2026-11-28) |
 | Log de composición | `ALW/DevTelemetry/composicion_<fecha>_<hora>.log` (build: `persistentDataPath`) | Cada loop: ▶ LOOP START / ■ LOOP END, avisos HUECO, VACÍO, CANAL MUDO | SSoT_Dev_Mode §22 |
-| Telemetría de partidas | `ALW/DevTelemetry/gig_runs_<fecha>.jsonl` | Una línea JSON por gig (elección de cartas, victorias) | §17 |
+| Telemetría de partidas | `ALW/DevTelemetry/gig_runs_<fecha>.jsonl` y `ultimo_gig.json` (build: `persistentDataPath`) | Una línea JSON por gig (elección de cartas, victorias). Desde BAL-1 (esquema v4), con `balance`: Big Num previsto y real por loop, combos, ★, Finishers y público al empezar y acabar cada canción. `ultimo_gig.json` se reescribe al cerrar cada canción, también si se abandona el gig. Indicadores: `python Tools/telemetria/resumen.py` (último gig; `--hoy`, `--fecha`, `--carpeta`). Un indicador nuevo es una función en ese script, sin recompilar. Consola: líneas `[BAL-1]` por loop, por canción (con proyección «a este ritmo GANAS/PIERDES») y al acabar el gig | §17 |
 | Editor.log / consola | Log de Unity | Etiquetas útiles: `[CardBench]`, `[Session]`, `[ChordTrackComposer]`, `[BassTrackComposer]`, `[MelodyTrackComposer]`, `[SongOrchestrator]`, `[TonalityAudit]`, `[COMP-LOG-1]`, `[ECON-2]`, `[VOZ-3]`, `[MUSICA-1]` | §19 (niveles de log) |
 | Filtro de logs | `ALWTTT/Logs ▸ Crear o abrir el filtro de logs` · `DevMode/LogFilter.cs` | Oculta categorías de `Debug.Log` (errores siempre pasan). **Ojo:** puede esconder la evidencia que buscas | (cabecera del código) |
 
@@ -173,8 +191,10 @@ sonido (MGP-REPRO-1, verificado por Claudio). El log dice el origen: `[Session] 
 | Por qué una pista sonó vacía o muda en el juego | Log de composición (`DevTelemetry/composicion_*.log`) |
 | Oír la voz de Zig | Card Bench ▶ with voice / .wav |
 | Balance (pick rate, victorias) | Telemetría `gig_runs_*.jsonl` + F12 ▸ Stats |
+| ¿Se gana este gig? ¿Cuánto paga cada canción? | `python Tools/telemetria/resumen.py` sobre `ultimo_gig.json` (Claude lo lee directo de `DevTelemetry/` cuando juegas en el editor) |
 | Probar una carta concreta en partida | F12 ▸ Catalogue, o mazo fijo JSON en `GigDevSettings` |
 | Cambiar reglas o números sin tocar assets | F5 ▸ Ajustes, F12 ▸ Inspiración |
+| Probar la dificultad de un gig (vida, Hype inicial, Finishers) sin recompilar | F5 ▸ Ajustes ▸ Balance |
 | Revisar qué assets existen y su salud | Composition Inventory |
 | Una pista sale distinta a lo esperado | Editor.log por etiqueta (`[ChordTrackComposer]`…) + F12 ▸ Composition (resuelto `*`) |
 | Pasar una tanda de pruebas de oído | Página de pruebas + script de sesión + Card Bench ▸ Test battery (JSON de la tanda, «Copy results») |

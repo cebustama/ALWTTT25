@@ -107,6 +107,14 @@ namespace ALWTTT.Music.EditorTools
             public int drSetup = -1;             // 0 / 1
             public int drLeadIn = -1;            // 0 / 1
             public int drFills = -1;             // fillEveryNMeasures for this render (recipe «fills=4»; 0 = none)
+            // [MEL-FIG-BENCH] melody cards: figure overrides for this render (recipe line
+            // «melody fig.density=0.45 fig.figure=ZigZag figseed=3 figvary=0 figbase=defaults»),
+            // applied to a copy of the card's MelodyCardConfigSO. Every melody line replaces them.
+            public string melFig = "";           // validated "field=value" tokens (MelodyFigurePlanner.Settings), space-separated
+            public bool melFigDefaults;          // figbase=defaults: start from new Settings() instead of the card's
+            public bool melFigSeedSet;           // figseed= given
+            public int melFigSeed;               // figureSeed
+            public int melFigVary = -1;          // figureVaryPerSong: -1 = the card; 0 / 1
             public bool showAccentBlock;
             public bool accentCustom;
             public AccentFollowSettings accentBlock;
@@ -463,6 +471,7 @@ namespace ALWTTT.Music.EditorTools
                 }
                 DrawPatternRow(c, slot);
                 DrawDrumMarkRows(c, i, slot);   // [WH-1d]
+                DrawMelodyFigRow(slot);         // [MEL-FIG-BENCH]
                 DrawFollowerRows(c, i, slot);   // [MGP-COMP-ACCENT-2]
             }
             using (new EditorGUILayout.HorizontalScope())
@@ -921,6 +930,75 @@ namespace ALWTTT.Music.EditorTools
             s.drKick >= 0 || s.drCrash >= 0 || s.drHat >= 0 || s.drSnare >= 0 ||
             s.drOpenHat >= 0 || s.drSetup >= 0 || s.drLeadIn >= 0 || s.drFills >= 0;
 
+        // [MEL-FIG-BENCH] melody figure overrides (recipe only).
+        private static bool MelodyFigOverridden(Slot s) =>
+            !string.IsNullOrEmpty(s.melFig) || s.melFigDefaults || s.melFigSeedSet || s.melFigVary >= 0;
+
+        private static string MelodyFigSummary(Slot s)
+        {
+            var p = new List<string>();
+            if (s.melFigDefaults) p.Add("figbase=defaults");
+            if (!string.IsNullOrEmpty(s.melFig))
+                p.AddRange(s.melFig.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Select(t => "fig." + t));
+            if (s.melFigSeedSet) p.Add("figseed=" + s.melFigSeed);
+            if (s.melFigVary >= 0) p.Add("figvary=" + s.melFigVary);
+            return string.Join(" ", p);
+        }
+
+        // [MEL-FIG-BENCH] Sets one MelodyFigurePlanner.Settings field by its C# name
+        // (case-insensitive). int / double / float: InvariantCulture; bool: 1|0|true|false|on|off;
+        // enum: name or number. False + why when the field is unknown or the value doesn't parse.
+        private static bool TrySetFigField(MelodyFigurePlanner.Settings st, string name, string value, out string why)
+        {
+            why = null;
+            var f = typeof(MelodyFigurePlanner.Settings).GetField(name ?? "",
+                System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance |
+                System.Reflection.BindingFlags.IgnoreCase);
+            if (f == null) { why = $"fig.{name}: unknown field"; return false; }
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            var ft = f.FieldType;
+            object v = null;
+            string hint;
+            if (ft == typeof(int))
+            {
+                hint = "an integer";
+                if (int.TryParse(value, System.Globalization.NumberStyles.Integer, inv, out var i)) v = i;
+            }
+            else if (ft == typeof(double))
+            {
+                hint = "a number (dot decimal)";
+                if (double.TryParse(value, System.Globalization.NumberStyles.Float, inv, out var d)) v = d;
+            }
+            else if (ft == typeof(float))
+            {
+                hint = "a number (dot decimal)";
+                if (float.TryParse(value, System.Globalization.NumberStyles.Float, inv, out var fl)) v = fl;
+            }
+            else if (ft == typeof(bool))
+            {
+                hint = "1|0|true|false|on|off";
+                if (value == "1" || string.Equals(value, "true", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(value, "on", StringComparison.OrdinalIgnoreCase)) v = true;
+                else if (value == "0" || string.Equals(value, "false", StringComparison.OrdinalIgnoreCase) ||
+                         string.Equals(value, "off", StringComparison.OrdinalIgnoreCase)) v = false;
+            }
+            else if (ft.IsEnum)
+            {
+                hint = string.Join("|", Enum.GetNames(ft)) + " or its number";
+                if (int.TryParse(value, System.Globalization.NumberStyles.Integer, inv, out var e))
+                { if (Enum.IsDefined(ft, e)) v = Enum.ToObject(ft, e); }
+                else
+                {
+                    var match = Enum.GetNames(ft).FirstOrDefault(n => n.Equals(value, StringComparison.OrdinalIgnoreCase));
+                    if (match != null) v = Enum.Parse(ft, match);
+                }
+            }
+            else { why = $"fig.{f.Name}: type {ft.Name} not supported by the bench"; return false; }
+            if (v == null) { why = $"fig.{f.Name}={value}: expected {hint}"; return false; }
+            f.SetValue(st, v);
+            return true;
+        }
+
         // The other column's card of the same role: same position first, else the first one.
         private Slot Counterpart(Column c, int index, TrackRole role)
         {
@@ -1186,6 +1264,27 @@ namespace ALWTTT.Music.EditorTools
             }
         }
 
+        // [MEL-FIG-BENCH] Read-only line with the melody figure overrides (set by the recipe), and a clear button.
+        private void DrawMelodyFigRow(Slot slot)
+        {
+            if (!MelodyFigOverridden(slot)) return;
+            if (BundleOf<MelodyCardConfigSO>(LoadCard(slot.cardGuid), TrackRole.Melody) == null)
+            {
+                slot.melFig = ""; slot.melFigDefaults = false; slot.melFigSeedSet = false; slot.melFigVary = -1;
+                return;
+            }
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                GUILayout.Space(94);
+                EditorGUILayout.LabelField(new GUIContent("Figure (recipe): " + MelodyFigSummary(slot),
+                    "Melody figure overrides for this render only, on a copy of the card's MelodyCardConfigSO. " +
+                    "Recipe: melody fig.<field>=<value> figseed=N figvary=0|1 figbase=card|defaults."),
+                    EditorStyles.miniLabel);
+                if (GUILayout.Button(new GUIContent("clear", "Back to the card's figure settings."), GUILayout.Width(50)))
+                { slot.melFig = ""; slot.melFigDefaults = false; slot.melFigSeedSet = false; slot.melFigVary = -1; }
+            }
+        }
+
         // [WH-1b] Harmonic rhythm (MidiGenPlay): push / re-strike / breath / density, only for this render.
         // [WH-1d] drum cards: how the drums mark the chord card's harmonic-rhythm plan.
         private void DrawDrumMarkRows(Column c, int index, Slot slot)
@@ -1337,12 +1436,14 @@ namespace ALWTTT.Music.EditorTools
                                        string.IsNullOrEmpty(slot.forcedInstrument) &&
                                        slot.lineMode < 0 && slot.hrPush < 0 && slot.hrRestrike < 0 &&
                                        slot.hrBreath < 0 && slot.hrDensity < 0f && slot.hrFollow < 0 &&
-                                       slot.hrLead < 0 && slot.hrLeadEvery < 0 && !DrumMarkOverridden(slot))) continue;
+                                       slot.hrLead < 0 && slot.hrLeadEvery < 0 && !DrumMarkOverridden(slot) &&
+                                       !MelodyFigOverridden(slot))) continue;
 
                 TrackRole role;
                 if (BundleOf<BackingCardConfigSO>(card, TrackRole.Backing) != null) role = TrackRole.Backing;
                 else if (BundleOf<BasslineCardConfigSO>(card, TrackRole.Bassline) != null) role = TrackRole.Bassline;
                 else if (RhythmBundleOf(card) != null) role = TrackRole.Rhythm;   // [WH-1d] the drum mark
+                else if (BundleOf<MelodyCardConfigSO>(card, TrackRole.Melody) != null) role = TrackRole.Melody;   // [MEL-FIG-BENCH]
                 else continue;
                 var bundle = card.CompositionPayload.TrackAction.styleBundle;
                 var entry = part0.tracks.FirstOrDefault(e => e != null && e.musicianId == target.CharacterId &&
@@ -1557,6 +1658,32 @@ namespace ALWTTT.Music.EditorTools
                                   $"N={bt.articulationPhraseBars}, figure {bt.chordExpression}" +
                                   (bt.chordExpression != ChordExpressionType.Random ? " (fixed: the schedule does nothing)" : ""));
                 }
+                // [MEL-FIG-BENCH] melody figure: a fresh Settings on the copy (the asset is never touched).
+                if (copy is MelodyCardConfigSO mc && MelodyFigOverridden(slot))
+                {
+                    var st = slot.melFigDefaults ? new MelodyFigurePlanner.Settings()
+                           : (mc.figureSettings ?? new MelodyFigurePlanner.Settings()).Clone();
+                    foreach (var tok in (slot.melFig ?? "").Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        int eq = tok.IndexOf('=');
+                        string why = eq <= 0 ? $"fig.{tok}: no value"
+                                   : TrySetFigField(st, tok.Substring(0, eq), tok.Substring(eq + 1), out var w) ? null : w;
+                        if (why != null) info.Add($"⚠ «{card.DisplayName}»: {why} (ignored).");
+                    }
+                    mc.figureSettings = st;
+                    if (slot.melFigSeedSet) mc.figureSeed = slot.melFigSeed;
+                    if (slot.melFigVary >= 0) mc.figureVaryPerSong = slot.melFigVary == 1;
+                    if (mc.melodyMode != MelodyCardConfigSO.MelodyMode.Figure)
+                    {
+                        mc.melodyMode = MelodyCardConfigSO.MelodyMode.Figure;
+                        parts.Add("Figure mode (the card is Procedural)");
+                    }
+                    if (mc.patternOverride != null)
+                        info.Add($"⚠ «{card.DisplayName}» has a patternOverride ({mc.patternOverride.name}): it wins, the figure overrides are not heard.");
+                    parts.Add("figure " + MelodyFigSummary(slot));
+                    Debug.Log($"[MEL-FIG-BENCH] Bench: «{card.DisplayName}» figure={st.figure} density={st.density} " +
+                              $"seed={mc.figureSeed} varyPerSong={mc.figureVaryPerSong} · {MelodyFigSummary(slot)}");
+                }
                 if (copy is BasslineCardConfigSO bs && slot.accentMode >= 0)
                 {
                     bs.accentFollowSettings ??= new AccentFollowSettings();
@@ -1763,11 +1890,56 @@ namespace ALWTTT.Music.EditorTools
                 }
                 // [MUSICA-1c, Claudio 2026-11-22] «melody card=starter_rise_up who=Ziggy»:
                 // the melody card enters the column (no per-render overrides yet).
+                // [MEL-FIG-BENCH] «melody fig.density=0.45 fig.figure=ZigZag figseed=3 figvary=0
+                // figbase=defaults»: the card's figure settings for this render (a copy; the asset
+                // is never touched). With fig keys and no card=, the base is TEST_MelodyFigure.
                 if (kind == "melody")
                 {
+                    bool figKeys = kv.Keys.Any(k => k.StartsWith("fig", StringComparison.OrdinalIgnoreCase));
                     var ms = EnsureSlot(c, cd => BundleOf<MelodyCardConfigSO>(cd, TrackRole.Melody) != null,
-                        Get("card") ?? "starter_rise_up", Get("who") ?? "Ziggy", log);
-                    if (ms == null) log.Add("⚠ no melody card in the column");
+                        Get("card") ?? (figKeys ? "TEST_MelodyFigure" : "starter_rise_up"),
+                        (Get("who") ?? "Ziggy").Replace("_", " "), log);
+                    if (ms == null) { log.Add("⚠ no melody card in the column"); continue; }
+                    ms.melFig = ""; ms.melFigDefaults = false; ms.melFigSeedSet = false; ms.melFigVary = -1;
+                    var mbad = new List<string>();
+                    var good = new List<string>();
+                    var probe = new MelodyFigurePlanner.Settings();
+                    foreach (var pair in kv)
+                    {
+                        var k = pair.Key;
+                        if (k.StartsWith("fig.", StringComparison.OrdinalIgnoreCase))
+                        {
+                            var fname = k.Substring(4);
+                            if (TrySetFigField(probe, fname, pair.Value, out var why)) good.Add(fname + "=" + pair.Value);
+                            else mbad.Add(why);
+                        }
+                        else if (k.Equals("figseed", StringComparison.OrdinalIgnoreCase))
+                        {
+                            if (int.TryParse(pair.Value, System.Globalization.NumberStyles.Integer, inv, out var fs))
+                            { ms.melFigSeedSet = true; ms.melFigSeed = fs; }
+                            else mbad.Add($"figseed={pair.Value}: expected an integer");
+                        }
+                        else if (k.Equals("figvary", StringComparison.OrdinalIgnoreCase))
+                        {
+                            var fv = pair.Value.ToLowerInvariant();
+                            if (fv == "1" || fv == "on" || fv == "true") ms.melFigVary = 1;
+                            else if (fv == "0" || fv == "off" || fv == "false") ms.melFigVary = 0;
+                            else if (fv != "card") mbad.Add($"figvary={pair.Value}: expected 0|1");
+                        }
+                        else if (k.Equals("figbase", StringComparison.OrdinalIgnoreCase))
+                        {
+                            if (pair.Value.Equals("defaults", StringComparison.OrdinalIgnoreCase)) ms.melFigDefaults = true;
+                            else if (!pair.Value.Equals("card", StringComparison.OrdinalIgnoreCase))
+                                mbad.Add($"figbase={pair.Value}: expected card|defaults");
+                        }
+                        else if (!k.Equals("card", StringComparison.OrdinalIgnoreCase) &&
+                                 !k.Equals("who", StringComparison.OrdinalIgnoreCase))
+                            mbad.Add($"{k}: unknown key");
+                    }
+                    ms.melFig = string.Join(" ", good);
+                    var msum = MelodyFigSummary(ms);
+                    log.Add("melody " + (msum.Length > 0 ? msum : "(card)") +
+                            (mbad.Count > 0 ? $" — ⚠ not understood: {string.Join("; ", mbad)}" : ""));
                     continue;
                 }
                 // [WH-1d] «drums card=TEST_Rhythm who=Robot_C2 pattern=FF_Rock8c kick=add crash=alt hat=mute
