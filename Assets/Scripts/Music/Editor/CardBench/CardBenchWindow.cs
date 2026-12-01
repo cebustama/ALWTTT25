@@ -154,7 +154,14 @@ namespace ALWTTT.Music.EditorTools
             public int drumSoloVariant = -1;  // -1 = by seed
             public int drumSoloHalfTimeAboveBpm = 150; // [D-SOLO-BPM] 0 = never
             public int bpm;                   // 0 = el que da la semilla (como el gig)
+            // [MGP-BAND-CONNECTION-1] the part's connection level for this render
+            // (BandConnection: 0 = the cards rule; 1..4 = levels 0..3). Recipe «bench conn=cards|0|1|2|3».
+            public int connection;
         }
+        private static readonly string[] ConnectionLabels =
+        {
+            "By cards", "0 · Independent", "1 · Listening", "2 · Conversation (own phrases)", "3 · Conversation (echo)",
+        };
         [Serializable]
         private class State
         {
@@ -403,6 +410,12 @@ namespace ALWTTT.Music.EditorTools
             c.bpm = Mathf.Clamp(EditorGUILayout.IntField(new GUIContent("BPM (0 = seed)",
                 "0: the tempo the seed draws, as in the gig. Any other value forces it " +
                 "(then the bytes no longer match the gig dump)."), c.bpm), 0, 300);
+            // [MGP-BAND-CONNECTION-1] how much the voice and the bass interact, over the cards.
+            c.connection = EditorGUILayout.Popup(new GUIContent("Connection",
+                "How much the voice and the bass interact in this render. By cards = each card's own " +
+                "blocks. Any level overrides the melody card's «Listen to the band» mode and turns, and " +
+                "the bass card's «Answer the voice» mode and echo; every other field stays the card's."),
+                Mathf.Clamp(c.connection, 0, ConnectionLabels.Length - 1), ConnectionLabels);
 
             // [BATERIA-SOLO-1] ▶ Solo: the rhythm tracks play as a drum solo.
             c.drumSolo = EditorGUILayout.ToggleLeft(
@@ -630,6 +643,13 @@ namespace ALWTTT.Music.EditorTools
                     rng: new System.Random(seed),
                     songSeed: seed);
                 if (cfg == null) { res.error = "SongConfigBuilder returned no config."; return res; }
+                // [MGP-BAND-CONNECTION-1] the column's connection level (0 = the cards rule).
+                if (c.connection > 0)
+                {
+                    cfg.Parts[0].Connection = (BandConnection)c.connection;
+                    res.info.Add($"connection: {ConnectionLabels[Mathf.Clamp(c.connection, 0, ConnectionLabels.Length - 1)]}");
+                    Debug.Log($"{Tag} {c.label}: connection={(BandConnection)c.connection}");
+                }
 
                 go = new GameObject("CardBench_OfflineRender") { hideFlags = HideFlags.HideAndDontSave };
                 var mm = go.AddComponent<MidiMusicManager>();
@@ -1945,7 +1965,7 @@ namespace ALWTTT.Music.EditorTools
                 // otherwise ignored when a card of the same role is already there).
                 if (kind == "clear")
                 {
-                    c.slots.Clear(); c.lineup.Clear(); c.bpm = 0;
+                    c.slots.Clear(); c.lineup.Clear(); c.bpm = 0; c.connection = 0;
                     log.Add("column cleared");
                     continue;
                 }
@@ -1954,6 +1974,13 @@ namespace ALWTTT.Music.EditorTools
                     if (Get("bpm") is string bpm && int.TryParse(bpm, out var b)) { c.bpm = b; log.Add($"BPM {b}"); }
                     // [MUSICA-1c] «seed=N»: the column's seed (with «B usa la semilla de A», B follows A).
                     if (Get("seed") is string sd && int.TryParse(sd, out var sv)) { c.seed = sv; log.Add($"seed {sv}"); }
+                    // [MGP-BAND-CONNECTION-1] «conn=cards|0|1|2|3»: the connection level of this render.
+                    if (Get("conn") is string cn)
+                    {
+                        if (cn.Equals("cards", StringComparison.OrdinalIgnoreCase)) { c.connection = 0; log.Add("connection by cards"); }
+                        else if (int.TryParse(cn, out var cl) && cl >= 0 && cl <= 3) { c.connection = cl + 1; log.Add($"connection {cl}"); }
+                        else log.Add($"⚠ conn «{cn}» not understood (cards, 0, 1, 2, 3)");
+                    }
                     if (Get("pattern") is string pn)
                     {
                         var slot = EnsureSlot(c, cd => RhythmBundleOf(cd) != null, Get("card") ?? "TEST_Rhythm", "Robot C2", log);

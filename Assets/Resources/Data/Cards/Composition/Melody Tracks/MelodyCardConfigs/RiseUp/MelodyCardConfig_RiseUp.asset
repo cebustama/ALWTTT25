@@ -50,4 +50,20 @@ MonoBehaviour:
     rise: 7
   figureSeed: 7
   figureVaryPerSong: 1
+  listen:
+    mode: 1
+    threshold: 0.6
+    breatheInFills: 1
+    breatheChance: 1
+    landAfterFill: 1
+    magnet: 0
+    holdOnCrash: 0
+    anticipateKick: 2
+    dodgeSnare: 0
+    pushWithBand: 0
+    pushAttack: 12
+    pushBreath: 0
+    bandHits: 0
+    shortUnison: 1
+    turnsWithBass: 0
   progressionOverride: {fileID: 0}

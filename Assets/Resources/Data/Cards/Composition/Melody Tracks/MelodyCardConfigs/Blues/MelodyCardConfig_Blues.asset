@@ -49,4 +49,20 @@ MonoBehaviour:
     blueNotes: 0.5
   figureSeed: 23
   figureVaryPerSong: 1
+  listen:
+    mode: 1
+    threshold: 0.6
+    breatheInFills: 1
+    breatheChance: 0.5
+    landAfterFill: 0
+    magnet: 0
+    holdOnCrash: 0
+    anticipateKick: 0
+    dodgeSnare: 0
+    pushWithBand: 0
+    pushAttack: 12
+    pushBreath: 0
+    bandHits: 1
+    shortUnison: 1
+    turnsWithBass: 1
   progressionOverride: {fileID: 0}
