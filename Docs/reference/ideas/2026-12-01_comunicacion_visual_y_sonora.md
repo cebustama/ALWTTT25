@@ -56,6 +56,19 @@ Fuente: *How to Make an Indie Game Trailer* (GMTK). Detalle en `../../planning/a
 | D2 | Cortes sobre los compases del loop; los SFX no se silencian | Sonoro | [💡] |
 | D3 | Anotar la semilla de cada buen momento para repetir la toma | — | [💡] |
 
+## E. Que se note lo que pasó (efectos y sonido)
+
+Fuente: *The Effects Animation of Hollow Knight* (New Frame Plus): los efectos y el sonido cargan con casi toda la información de juego; la animación del personaje sola no se lee.
+
+| # | Propuesta | Canal | Marca |
+| --- | --- | --- | --- |
+| E1 | **Recibir Stress se nota**: sonido propio y un parón breve cuando un músico recibe Stress. En `Design_Sensory_Contract_v0_1.md` la fila «Stress change (musician)» figura sin SFX (la tabla es de julio; puede estar desfasada) | Sonoro y visual | [💡] |
+| E2 | **Fases con el mismo dibujo**: en un conteo (Tentáculos, los huevos de la Reina), el efecto alrededor dice en qué paso va; no hace falta una pose nueva por paso. En *Hollow Knight* «cargando» y «cargado» usan los mismos cuatro dibujos (2:40) | Visual y sonoro | [💡]; refuerza B4 y B5. Las poses de Tentáculos ya están pedidas a Matías (pedido #12): esto sería el respaldo si no llegan |
+| E3 | **Efecto proporcional al número**: el golpe doble tiene más de todo (5:20). Un +8 de Vibe se ve y suena más grande que un +2; un nivel 3 más que un nivel 1 | Visual y sonoro | [💡]; enlaza con A1 |
+| E4 | **La prueba de quitar**: grabar una jugada sin efectos ni sonido y ver si todavía se entiende qué pasó (5:44). Sirve para decidir qué efecto falta y cuál sobra | Método | [💡] |
+
+**Aviso [💡]:** *Hollow Knight* es acción en tiempo real; ALWTTT va por turnos y se puede pausar. Destellos y sacudidas de juego de acción pueden tapar lo que aquí tiene que oírse, que es la música. En ALWTTT el efecto más fuerte debería ser sonoro y musical antes que visual. Lo que ya hay: `S11AudienceJuice` (los iconos de estado laten al reaplicarse) y el golpe con partículas de JUICE-PW.
+
 ## Por dónde empezar, si se quiere una sola (💡 agente)
 
 **B4 + B5**, el conteo. Usa mecánicas que ya existen (Tentáculos y la Reina), toca vista y oído a la vez, y hace que el jefe final examine algo que el jugador ya aprendió. Aviso: el mapa se bifurca tras el gig 1 (Tentáculos o El jefe), así que no todos los jugadores llegan a la Reina habiendo visto a Tentáculos.

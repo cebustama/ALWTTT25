@@ -2,6 +2,21 @@
 
 ⭐ = destacada por Claudio. Las propuestas visuales y sonoras de todas las capturas están reunidas en [`2026-12-01_comunicacion_visual_y_sonora.md`](2026-12-01_comunicacion_visual_y_sonora.md).
 
+## 2026-12-01 · Los efectos y el sonido dicen lo que pasó (*Hollow Knight*)
+- **Tipo y origen:** video, New Frame Plus (Dan, animador profesional), «The Effects Animation of Hollow Knight», https://youtu.be/SIJtfr-PO4Y (7:18, hace unos 7 años). Transcripción leída entera (subtítulos en español).
+- **Lo que dijo Claudio:** «Guarda todo»
+- **En sencillo:**
+  - La claridad manda: la animación confirma que tu orden llegó y avisa de lo que viene (0:01).
+  - Con mucho en pantalla y un personaje pequeño, los efectos y el sonido hacen el trabajo pesado (1:46–2:24).
+  - Crystal Dash: los mismos cuatro dibujos al cargar y ya cargado; la diferencia la dan viento, cristales, destello y sacudida (2:24–3:29).
+  - Abyss Shriek: el personaje solo anticipa; alcance y duración los dice la explosión (3:54–4:42).
+  - Recibir un golpe: tres dibujos, pero parón de unos 20 cuadros, destello, sacudida y sonido; el golpe doble, más de todo (4:48–5:27).
+  - Sin efectos ni sonido, el ataque básico «ya no parece nada» (5:44).
+- 💡 **Uso posible aquí:** sección E de [`2026-12-01_comunicacion_visual_y_sonora.md`](2026-12-01_comunicacion_visual_y_sonora.md): que recibir Stress se note, fases de un conteo con el mismo dibujo, efecto proporcional al número y la prueba de quitar.
+- **Te cuestiono:** es un juego de acción en tiempo real; ALWTTT va por turnos y lo que tiene que oírse es la música. El efecto más fuerte, sonoro y musical antes que visual.
+- **Para profundizar:** Jan Willem Nijman, «The Art of Screenshake» (2013); Jonasson y Purho, «Juice it or lose it» (2012).
+- **Estado:** semilla; después de la demo.
+
 ## 2026-12-01 · Jefe a jefe: cada gig enseña algo y el final lo examina (*Scott Pilgrim*)
 - **Tipo y origen:** video, Wisecrack, «Scott Pilgrim: How Video Games Tell Stories», https://youtu.be/DrPdBUlc4iY (16:18, hace unos 7 años). Transcripción leída entera.
 - **Wrapped didáctico:** https://claude.ai/artifact/GTNfeUG3os4SDcbLKNYo5T (fuente: [`2026-12-01_scott_pilgrim_wrapped.html`](2026-12-01_scott_pilgrim_wrapped.html)).
