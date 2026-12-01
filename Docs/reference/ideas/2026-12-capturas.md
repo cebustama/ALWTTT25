@@ -1,5 +1,37 @@
 # Capturas — diciembre de 2026
 
+⭐ = destacada por Claudio.
+
+## ⭐ 2026-12-01 · El hub: para qué sirve la nave (*The Hidden Purpose of Hub Worlds*)
+- **Tipo y origen:** video, Adam Millard (The Architect of Games), «The Hidden Purpose of Hub Worlds», https://youtu.be/-KUJawKKDdU (14:56, hace unos 7 años). Transcripción leída entera.
+- **Wrapped didáctico:** https://claude.ai/artifact/QPGa1yxnDsjGVZ2HVgSi55 (fuente: [`2026-12-01_hub_worlds_wrapped.html`](2026-12-01_hub_worlds_wrapped.html)).
+- **Lo que dijo Claudio:** «Guarda todo, me gustó muchísimo. Ponle una estrellita o algo así para que destaque ajajaj»
+- **Qué es:** ensayo de diseño sobre el *hub*, la zona central a la que el jugador vuelve entre niveles, con Firelink Shrine (*Dark Souls*) como hilo. Planning, no autoridad.
+- **En sencillo:**
+  1. **Enseña sin riesgo** (0:57–3:41): patio de prácticas; es el único sitio al que el diseñador sabe que volverás, así que la ayuda va ahí (*Mario 64*, Firelink).
+  2. **Es el estribillo** (3:50–6:00): repite el tema del juego hasta fijarlo; los rituales sin función crean camaradería (Dalaran, *Deep Rock Galactic*).
+  3. **Muestra cuánto has crecido** (6:08–6:50): vuelves y aplastas lo que antes te aplastaba.
+  4. **Da descanso** (6:56–9:20): el cerebro se acostumbra; otra cosa entre misiones refresca la acción. Dato sin fuente: casi el doble de gente terminó *Wolfenstein: The New Order* que *Doom* (2016).
+  5. **Si cambia, cambia todo** (9:45–11:00): es lo único fijo, así que alterarlo cambia el tono del juego (*Deus Ex: Mankind Divided*, *Mass Effect 2*, *Nier: Automata*).
+  - El hub puede no ser un lugar: el grupo en *Final Fantasy XV*, la base en *XCOM* (11:31–12:20). En una frase: un «emulsionante» que une partes que solas no encajan (12:26–12:48).
+- 💡 **Uso posible aquí:**
+  - **ENSAYO-1** (`../../planning/active/POST-DEMO_Plan_de_Sesiones.md`, A4) es la función 1: el sitio para enseñar combos y estilos nuevos sin alargar el tutorial.
+  - **La nave repite el tema** «una banda de gira» con detalles sin función y música ambiente ([`2026-11-17_musica_ambiente_nave.md`](2026-11-17_musica_ambiente_nave.md)).
+  - **Huellas de la gira** en la nave (un recuerdo por local, la Cohesión visible en cómo están juntos); enlaza con «niveles por relación» de [`2026-11-30_estilos_niveles_y_protagonismo.md`](2026-11-30_estilos_niveles_y_protagonismo.md). Propuesta del agente.
+  - **La banda como hub:** la Cohesión es la única derrota; la nave sería el sitio donde esa relación se ve. Propuesta del agente.
+- **Comprobación para la nave** (según los planes, sin abrir el juego):
+  | ¿La nave… | Hoy | Siguiente paso posible |
+  | --- | --- | --- |
+  | enseña sin riesgo? | Todavía no | ENSAYO-1 |
+  | repite el tema? | En parte: el dormitorio elige la banda | Detalles sin función y música ambiente |
+  | muestra tu avance? | No | Huellas de la gira |
+  | da descanso? | No hace falta | Nada |
+  | cambia con la partida? | No | Que refleje la Cohesión |
+- **Te cuestiono:** en un roguelike de partidas cortas, un hub que obliga a pasear antes de cada gig es fricción (*Slay the Spire* no tiene; *Hades* sí, y lo llena de diálogos nuevos). Sin contenido que cambie, la nave es un menú lento. El gig ya alterna ritmos, así que la función 4 no hace falta.
+- **Para profundizar:** la Casa de Hades en *Hades*; Game Maker's Toolkit, «The World Design of Dark Souls».
+- **Conecta con:** `../../../../videojuego-colonizacion/historia/2026-12-capturas.md` (el poblado como hub que cambia sin vuelta atrás); `../../../../mundo-islas/ideas/2026-10-24-ideas-desde-keep.md` (#160).
+- **Estado:** semilla destacada; después de la demo.
+
 ## 2026-12-01 · *Blocking*: colocar y mover figuras para que el escenario se lea solo (*High and Low*)
 - **Tipo y origen:** video, CineFix, «3 Brilliant Moments of Blocking (in Kurosawa's High and Low)», https://youtu.be/LC8KYm85zig (13:55, 2019). Transcripción leída entera.
 - **Lo que dijo Claudio:** «Guarda todo lo que mencionas, sobretodo lo de ALWTTT para mejorar la parte visual.»

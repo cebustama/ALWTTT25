@@ -1,0 +1,296 @@
+<title>El sitio al que vuelves</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: una baraja horizontal de tarjetas (una idea por tarjeta); cada tarjeta = lo que dice el video arriba, "en tus proyectos" abajo. Noche de campamento: azul profundo, una hoguera ámbar en el centro. */
+:root{
+  --bg:#10202b; --surface:#182d3a; --surface-2:#203a4a; --line:#2f4c5d;
+  --fg:#e9f0f2; --muted:#9db3bd; --ember:#f2a03d; --ember-ink:#1b1206; --teal:#6fd0c0; --warn:#f0c674;
+  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){
+  --bg:#e8eef1; --surface:#f7fafb; --surface-2:#dde7ec; --line:#bccbd3;
+  --fg:#12232e; --muted:#4d6470; --ember:#b85f08; --ember-ink:#fff6ea; --teal:#0d7566; --warn:#8a5a00;
+  color-scheme:light; } }
+:root[data-theme="light"]{
+  --bg:#e8eef1; --surface:#f7fafb; --surface-2:#dde7ec; --line:#bccbd3;
+  --fg:#12232e; --muted:#4d6470; --ember:#b85f08; --ember-ink:#fff6ea; --teal:#0d7566; --warn:#8a5a00;
+  color-scheme:light; }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.55;margin:0}
+.wrap{max-width:860px;margin:0 auto;padding-block:20px 28px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.bar .src{font-family:var(--mono);font-size:12.5px;color:var(--muted);flex:1 1 220px;min-width:0}
+.bar .src a{color:var(--teal)}
+.nav{display:flex;align-items:center;gap:8px}
+.nav button{font:600 15px var(--body);color:var(--fg);background:var(--surface-2);border:1px solid var(--line);
+  border-radius:999px;padding:8px 16px;cursor:pointer}
+.nav button:hover{border-color:var(--ember)}
+.nav button:focus-visible,.dots button:focus-visible,a:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+.nav button:disabled{opacity:.4;cursor:default}
+.count{font-family:var(--mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:52px;text-align:center}
+
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;align-items:flex-start;scrollbar-width:thin}
+.card{flex:0 0 100%;min-width:0;scroll-snap-align:start;background:var(--surface);border:1px solid var(--line);
+  border-radius:14px;padding:clamp(20px,4vw,36px);display:flex;flex-direction:column;gap:16px}
+.eyebrow{font-family:var(--mono);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ember);display:flex;gap:12px;flex-wrap:wrap}
+.eyebrow .min{color:var(--muted);letter-spacing:0;text-transform:none}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(38px,8vw,66px)}
+h2{font-size:clamp(28px,5.4vw,42px)}
+p{margin:0;max-width:64ch}
+.lead{font-size:1.12em}
+ul{margin:0;padding-left:1.15em;display:flex;flex-direction:column;gap:8px;max-width:64ch}
+.games{display:flex;flex-wrap:wrap;gap:8px}
+.games span{font-size:14px;border:1px solid var(--line);border-radius:999px;padding:3px 12px;color:var(--muted)}
+.games span i{font-style:italic;color:var(--fg)}
+.yours{border-top:1px dashed var(--line);padding-top:16px;display:flex;flex-direction:column;gap:10px}
+.yours h3{font:600 12.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0}
+.tag{font:600 11.5px var(--mono);border-radius:4px;padding:1px 6px;margin-right:6px;white-space:nowrap}
+.tag.ok{background:var(--teal);color:var(--bg)}
+.tag.idea{background:var(--ember);color:var(--ember-ink)}
+.tag.warn{border:1px solid var(--warn);color:var(--warn)}
+.note{font-size:14.5px;color:var(--muted)}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:center}
+.hero > *{min-width:0}
+@media (max-width:640px){.hero{grid-template-columns:1fr}}
+svg{max-width:100%;height:auto;display:block}
+.hub-line{stroke:var(--line);stroke-width:2;fill:none}
+.hub-back{stroke:var(--ember);stroke-width:2;stroke-dasharray:4 5;fill:none}
+.hub-node{fill:var(--surface-2);stroke:var(--line);stroke-width:2}
+.hub-core{fill:var(--ember)}
+.hub-glow{fill:var(--ember);opacity:.16}
+.hub-txt{font:600 12px var(--mono);fill:var(--muted);text-anchor:middle}
+.hub-core-txt{font:800 15px var(--display);fill:var(--ember-ink);text-anchor:middle}
+@media (prefers-reduced-motion:no-preference){.hub-glow{animation:breathe 4s ease-in-out infinite;transform-origin:150px 130px}
+  @keyframes breathe{50%{transform:scale(1.18);opacity:.28}}}
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:520px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.dots button{width:22px;height:8px;border-radius:4px;border:0;background:var(--line);cursor:pointer;padding:0}
+.dots button[aria-current="true"]{background:var(--ember)}
+a{color:var(--teal)}
+</style>
+
+<div class="wrap">
+  <div class="bar">
+    <div class="src">Adam Millard, «The Hidden Purpose of Hub Worlds» · 14:56 · <a href="https://youtu.be/-KUJawKKDdU">ver el video</a></div>
+    <div class="nav">
+      <button id="prev" type="button" aria-label="Tarjeta anterior">←</button>
+      <span class="count" id="count">1 / 11</span>
+      <button id="next" type="button" aria-label="Tarjeta siguiente">→</button>
+    </div>
+  </div>
+
+  <div class="deck" id="deck" tabindex="0" aria-label="Tarjetas del resumen">
+
+    <section class="card">
+      <div class="hero">
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="eyebrow">Wrapped de una captura · 1-dic-2026</div>
+          <h1>El sitio al que vuelves</h1>
+          <p class="lead">Un <em>hub</em> es la zona central de un juego: sales de ahí a un nivel y vuelves ahí al terminar. El video explica las cinco cosas que hace sin que lo notes, y aquí va cada una con su uso en tus proyectos.</p>
+          <p class="note">Avanza con las flechas del teclado, los botones o deslizando.</p>
+        </div>
+        <svg viewBox="0 0 300 260" role="img" aria-label="Diagrama: un hub en el centro, cinco niveles alrededor, y el camino de ida y vuelta">
+          <circle class="hub-glow" cx="150" cy="130" r="58"/>
+          <g>
+            <line class="hub-line" x1="150" y1="130" x2="150" y2="34"/>
+            <line class="hub-line" x1="150" y1="130" x2="241" y2="100"/>
+            <line class="hub-line" x1="150" y1="130" x2="206" y2="208"/>
+            <line class="hub-line" x1="150" y1="130" x2="94" y2="208"/>
+            <line class="hub-line" x1="150" y1="130" x2="59" y2="100"/>
+            <path class="hub-back" d="M164 40 Q215 60 190 110"/>
+          </g>
+          <circle class="hub-node" cx="150" cy="34" r="18"/><circle class="hub-node" cx="241" cy="100" r="18"/>
+          <circle class="hub-node" cx="206" cy="208" r="18"/><circle class="hub-node" cx="94" cy="208" r="18"/>
+          <circle class="hub-node" cx="59" cy="100" r="18"/>
+          <circle class="hub-core" cx="150" cy="130" r="36"/>
+          <text class="hub-core-txt" x="150" y="135">HUB</text>
+          <text class="hub-txt" x="150" y="38">1</text><text class="hub-txt" x="241" y="104">2</text>
+          <text class="hub-txt" x="206" y="212">3</text><text class="hub-txt" x="94" y="212">4</text><text class="hub-txt" x="59" y="104">5</text>
+          <text class="hub-txt" x="236" y="58">y vuelves</text>
+        </svg>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">La pregunta <span class="min">0:00–0:32</span></div>
+      <h2>¿Por qué no un menú?</h2>
+      <p class="lead">Un hub no tiene retos ni grandes momentos de historia. Un menú sería más barato de hacer y te llevaría antes a lo que quieres jugar.</p>
+      <p>La respuesta del autor: el hub hace trabajo invisible. Te ayuda a entender el juego y a interpretarlo bien. Usa de ejemplo Firelink Shrine, el santuario de <em>Dark Souls</em>, y vuelve a él después de cada punto, como si fuera el hub del video.</p>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p>Es la pregunta que hay que hacerle a la nave de ALWTTT: ¿qué hace que un menú no haría? Las cinco tarjetas siguientes son cinco respuestas posibles.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Función 1 <span class="min">0:57–3:41</span></div>
+      <h2>Enseña sin riesgo</h2>
+      <p class="lead">Es un patio de prácticas: pruebas cosas sin castigo antes de que el juego te examine.</p>
+      <ul>
+        <li>El castillo de <em>Mario 64</em> enseña a moverse en 3D: el camino obvio te obliga a girar la cámara y te pasa junto al foso, donde practicas nadar.</li>
+        <li>Firelink enseña cómo funciona el mundo: los esqueletos del cementerio te destrozan hasta que exploras y encuentras el arma buena. Lección: pelea con cabeza.</li>
+        <li>El hub es el único sitio al que el diseñador sabe que volverás. Por eso la ayuda va ahí.</li>
+      </ul>
+      <div class="games"><span><i>Super Mario 64</i></span><span><i>Super Mario Sunshine</i></span><span><i>Dark Souls</i></span></div>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Ya planeado</span><strong>ALWTTT, ENSAYO-1.</strong> La sala de ensayo, jugar cartas sin público y oír las combinaciones, es exactamente esto. Es el sitio natural para enseñar combos y estilos nuevos sin alargar el tutorial.</p>
+        <p class="note">Fuente: POST-DEMO_Plan_de_Sesiones.md, A4.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Función 2 <span class="min">3:50–6:00</span></div>
+      <h2>Es el estribillo</h2>
+      <p class="lead">Si los niveles son las estrofas de una canción, el hub es el estribillo: repite el tema del juego hasta que se te queda.</p>
+      <ul>
+        <li>Dalaran, en <em>World of Warcraft</em>: una ciudad pequeña donde dos bandos enemigos comparten tiendas a regañadientes. Sin decir una palabra cuenta que la situación es desesperada.</li>
+        <li><em>Deep Rock Galactic</em>: un barracón de empresa con bar y un jefe que te cobra hasta los gorros de fiesta. El grupo del autor inventó un ritual antes de cada misión que no servía para nada, y fue lo mejor del juego.</li>
+      </ul>
+      <div class="games"><span><i>WoW: Wrath of the Lich King</i></span><span><i>Deep Rock Galactic</i></span></div>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag idea">Propuesta</span><strong>ALWTTT, la nave.</strong> El tema es «una banda de gira». La nave puede repetirlo con cosas pequeñas y sin función: quién duerme, quién ensaya solo, qué suena de fondo. Tu humor absurdo cabe aquí mejor que en el gig.</p>
+        <p><span class="tag ok">Ya apuntado</span>La música ambiente de la nave (Eno y <em>Spore</em>): un bucle cansa en un sitio donde se pasa mucho rato.</p>
+        <p class="note">Fuente: reference/ideas/2026-11-17_musica_ambiente_nave.md.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Función 3 <span class="min">6:08–6:50</span></div>
+      <h2>Te enseña cuánto has crecido</h2>
+      <p class="lead">Al volver al mismo sitio te comparas con quien eras la última vez que estuviste ahí.</p>
+      <p><em>Dark Souls</em> te devuelve a Firelink tras cada jefe. Los esqueletos que te humillaron al principio siguen ahí, y ahora los atraviesas sin pensar. El juego no te dice que mejoraste: te lo deja comprobar.</p>
+      <div class="games"><span><i>Dark Souls</i></span></div>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag idea">Propuesta</span><strong>ALWTTT.</strong> Que la nave guarde huellas de la gira: un recuerdo por local ganado, el cartel del último gig, la Cohesión de la banda visible en cómo están juntos. Enlaza con tu idea de «niveles por relación».</p>
+        <p class="note">La idea de relación está en reference/ideas/2026-11-30_estilos_niveles_y_protagonismo.md; lo de las huellas en la nave es del agente.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Función 4 <span class="min">6:56–9:20</span></div>
+      <h2>Da descanso</h2>
+      <p class="lead">El cerebro se acostumbra a un estímulo repetido. Un rato de otra cosa entre misiones hace que la acción vuelva a sentirse nueva.</p>
+      <ul>
+        <li><em>Doom</em> (2016) no para nunca, y para mucha gente deja de ser emocionante hacia la mitad.</li>
+        <li><em>Wolfenstein: The New Order</em> te manda a un refugio entre misiones: charlas, recados, explorar sin peligro.</li>
+        <li>Firelink marca el principio y el final natural de cada sesión de juego.</li>
+      </ul>
+      <p><span class="tag warn">Sin fuente</span>El autor dice que casi el doble de jugadores terminó <em>Wolfenstein</em> que <em>Doom</em>. No cita de dónde sale el dato, y que la causa sea el hub es suposición suya.</p>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag warn">Ojo</span><strong>ALWTTT.</strong> Es la función que menos necesitas. El gig ya alterna ritmos (elegir cartas, escuchar la canción, turno del público) y hay mapa entre gigs. La nave no tiene que justificarse como pausa.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Función 5 · la que solo el hub puede hacer <span class="min">9:45–11:00</span></div>
+      <h2>Si cambia, cambia todo</h2>
+      <p class="lead">Un nivel se juega y se olvida. El hub es lo único fijo, así que alterarlo cambia el tono del juego entero.</p>
+      <ul>
+        <li><em>Deus Ex: Mankind Divided</em>: estalla un motín y la ciudad segura pasa a ser el mapa más peligroso.</li>
+        <li><em>Mass Effect 2</em> empieza destruyendo tu nave, la Normandy. Anuncia un juego más oscuro.</li>
+        <li><em>Nier: Automata</em>: la ciudad verde se llena de cráteres a medida que la historia se complica.</li>
+      </ul>
+      <div class="games"><span><i>Deus Ex: Mankind Divided</i></span><span><i>Mass Effect 2</i></span><span><i>Nier: Automata</i></span><span><i>Oxygen Not Included</i></span></div>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Conexión fuerte</span><strong>Videojuego de la colonización.</strong> El poblado es el hub, y los afuerinos son lo que lo cambia. Es tu «antes y después» de la captura de <em>Ocarina of Time</em>: conoces el hogar intacto, así que sabes qué se perdió.</p>
+        <p><span class="tag warn">Ojo</span>En los tres ejemplos el hub se recupera o el daño es decorado. En tu juego el cambio no se deshace, y eso es lo que lo distingue.</p>
+        <p class="note">Fuente: videojuego-colonizacion/historia/2026-11-capturas.md, entrada del 28-nov.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Una vuelta más <span class="min">11:31–12:20</span></div>
+      <h2>El hub no tiene que ser un lugar</h2>
+      <p class="lead">Puede ser una idea que te sirve de base para entender todo lo demás.</p>
+      <ul>
+        <li><em>Final Fantasy XV</em>: el hub son los cuatro amigos. El juego gira alrededor de su relación.</li>
+        <li><em>XCOM</em>: en la base ves la vida de los soldados fuera del combate, y mandarlos a morir pesa más.</li>
+      </ul>
+      <p class="note">El propio autor admite que aquí estira la definición.</p>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag idea">Propuesta</span><strong>ALWTTT.</strong> Tu hub ya puede ser la banda, no la nave. La Cohesión es la única forma de perder: es la relación entre los cuatro lo que sostiene la partida. La nave sería solo el sitio donde esa relación se ve.</p>
+        <p><span class="tag ok">Ya apuntado</span><strong>mundo-islas.</strong> Tu nota de Keep n.º 160: «Hub world with team in the matrix».</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">La idea en una frase <span class="min">12:26–12:48</span></div>
+      <h2>Un emulsionante</h2>
+      <p class="lead">Como el que une el aceite y el agua: el hub junta partes del juego que solas no encajarían, y al jugador con ellas.</p>
+      <p>Suaviza el paso entre formas de jugar distintas y entre momentos de la historia, y reúne en un solo sitio todo aquello de lo que trata el juego. De Firelink dice que es <em>Dark Souls</em> en miniatura: su principio y su final.</p>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p>ALWTTT tiene muchas piezas distintas: cartas, música generada, mapa, banda, público. La nave es candidata a ser lo que las une. Hoy esa unión la hace el mapa.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Comprobación para la nave de ALWTTT</div>
+      <h2>Cinco preguntas</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>¿La nave…</th><th>Hoy</th><th>Siguiente paso posible</th></tr></thead>
+        <tbody>
+          <tr><td>enseña sin riesgo?</td><td>Todavía no</td><td>ENSAYO-1, ya en el plan de después de la demo</td></tr>
+          <tr><td>repite el tema?</td><td>En parte: el dormitorio elige la banda</td><td>Detalles sin función y música ambiente</td></tr>
+          <tr><td>muestra tu avance?</td><td>No</td><td>Huellas de la gira (propuesta)</td></tr>
+          <tr><td>da descanso?</td><td>No hace falta</td><td>Nada</td></tr>
+          <tr><td>cambia con la partida?</td><td>No</td><td>Que refleje la Cohesión (propuesta)</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">«Hoy» sale de lo que dicen tus planes (NAVE-1 y NAVE-2 en DEMO-1211_Plan_de_Sesiones.md); el agente no puede abrir el juego. Corrígelo si la nave ya hace más.</p>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Antes de aplicarlo</div>
+      <h2>Te cuestiono</h2>
+      <ul>
+        <li>En un roguelike de partidas cortas, un hub que obliga a pasear antes de cada gig es fricción. <em>Slay the Spire</em> no tiene hub. <em>Hades</em> sí, y lo llena de diálogos nuevos en cada vuelta.</li>
+        <li>Sin contenido que cambie, la nave es un menú lento. La función 5 es la que justifica el coste; las demás se pueden resolver de otra forma, y el propio video lo reconoce (9:28).</li>
+        <li>El video elige solo hubs que funcionan. No analiza ninguno que estorbe.</li>
+      </ul>
+      <div class="yours"><h3>Foco</h3>
+        <p>Nada de esto entra antes de la prueba cerrada del 11-dic: la nave de la demo ya está cerrada. Va al plan de después de la demo.</p></div>
+      <div class="yours"><h3>Para profundizar</h3>
+        <p>La Casa de Hades en <em>Hades</em> (Supergiant), el hub de roguelike mejor resuelto. Game Maker's Toolkit, «The World Design of Dark Souls».</p></div>
+    </section>
+
+  </div>
+  <div class="dots" id="dots" aria-label="Ir a una tarjeta"></div>
+</div>
+
+<script>
+(function(){
+  var deck=document.getElementById('deck'), cards=[].slice.call(deck.children);
+  var prev=document.getElementById('prev'), next=document.getElementById('next');
+  var count=document.getElementById('count'), dots=document.getElementById('dots'), i=0;
+  cards.forEach(function(c,n){
+    var b=document.createElement('button'); b.type='button';
+    b.setAttribute('aria-label','Tarjeta '+(n+1));
+    b.addEventListener('click',function(){go(n)}); dots.appendChild(b);
+  });
+  function paint(){
+    count.textContent=(i+1)+' / '+cards.length;
+    prev.disabled=i===0; next.disabled=i===cards.length-1;
+    [].forEach.call(dots.children,function(d,n){d.setAttribute('aria-current',n===i?'true':'false')});
+  }
+  function go(n){
+    i=Math.max(0,Math.min(cards.length-1,n));
+    var smooth=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    deck.scrollTo({left:cards[i].offsetLeft-deck.offsetLeft,behavior:smooth?'smooth':'auto'});
+    paint();
+  }
+  prev.addEventListener('click',function(){go(i-1)});
+  next.addEventListener('click',function(){go(i+1)});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'){e.preventDefault();go(i+1)}
+    if(e.key==='ArrowLeft'){e.preventDefault();go(i-1)}
+  });
+  var t; deck.addEventListener('scroll',function(){
+    clearTimeout(t); t=setTimeout(function(){
+      var best=0,d=1e9; cards.forEach(function(c,n){var x=Math.abs(c.offsetLeft-deck.offsetLeft-deck.scrollLeft); if(x<d){d=x;best=n}});
+      i=best; paint();
+    },90);
+  });
+  paint();
+})();
+</script>
