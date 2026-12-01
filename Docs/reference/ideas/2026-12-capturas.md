@@ -1,6 +1,35 @@
 # Capturas — diciembre de 2026
 
-⭐ = destacada por Claudio.
+⭐ = destacada por Claudio. Las propuestas visuales y sonoras de todas las capturas están reunidas en [`2026-12-01_comunicacion_visual_y_sonora.md`](2026-12-01_comunicacion_visual_y_sonora.md).
+
+## 2026-12-01 · Jefe a jefe: cada gig enseña algo y el final lo examina (*Scott Pilgrim*)
+- **Tipo y origen:** video, Wisecrack, «Scott Pilgrim: How Video Games Tell Stories», https://youtu.be/DrPdBUlc4iY (16:18, hace unos 7 años). Transcripción leída entera.
+- **Wrapped didáctico:** https://claude.ai/artifact/GTNfeUG3os4SDcbLKNYo5T (fuente: [`2026-12-01_scott_pilgrim_wrapped.html`](2026-12-01_scott_pilgrim_wrapped.html)).
+- **Lo que dijo Claudio:** «Esto está genial, guarda todo lo que propones sobretodo respecto a mejoras de comunicación visual y sonora de ALWTTT.» (Señaló la tarjeta de la ficha de presentación de los jefes y las onomatopeyas.)
+- **Qué es:** lectura de la película de Edgar Wright (2010) con una teoría de guion. Planning, no autoridad.
+- **En sencillo:**
+  - Los juegos enseñan a jugar: empiezan fáciles y suben porque el jugador aprende (3:31).
+  - El cine usa atajos que ya conoces (lluvia = miedo, cicatriz = malo) y así se salta los «primeros niveles» (4:14).
+  - Para una mezcla sin atajos propios, Wright los toma de los videojuegos y los enseña desde el primer fotograma: logo en 8 bits, fichas de personaje, sonidos escritos en pantalla, barras (5:21).
+  - La meta de fuera exige un cambio por dentro (6:11).
+  - El fractal de John Yorke: cada secuencia repite la forma del todo, meta → crisis → lección. Una mazmorra de *Zelda* hace lo mismo (7:24).
+  - Cada ex enseña una habilidad, y lo que servía deja de bastar (9:08). El jefe final examina todo (12:19).
+- 💡 **Uso posible aquí:**
+  - **Comunicación visual y sonora** (lo prioritario para Claudio): ficha de presentación de cada jefe, firma sonora por jefe, onomatopeyas dibujadas, conteo audible con tono que sube y la misma señal para Tentáculos y la Reina. Están en la sección B de [`2026-12-01_comunicacion_visual_y_sonora.md`](2026-12-01_comunicacion_visual_y_sonora.md).
+  - **Qué enseña cada gig** (rellenada con `_comun/foco.md` y los planes; las lecciones son lectura del agente, por corregir):
+    | Gig | Lo que hace | Lección posible | ¿La examina la Reina? |
+    | --- | --- | --- | --- |
+    | Ranas y Rayas | El coro de las ranas | Por definir | Sin comprobar |
+    | Tentáculos | Cuenta hasta tres y golpea | Leer el aviso y prepararse a tiempo | Sí: huevo, huevo, eclosión |
+    | El jefe y su banda | Si cae el Alto, cobra el de detrás; el Abucheo mete cartas | Elegir a quién convencer primero; cuidar el mazo | Sin comprobar |
+    | La Reina Gusano | Eclosión a toda la banda; grita a Sibi; la cría como reloj | El examen | — |
+  - **Balance:** que cada público anule la jugada que ganó el anterior; es la solución de diseño a «la jugada que gana siempre» ([`2026-11-capturas.md`](2026-11-capturas.md), *RollerCoaster Tycoon*).
+  - **Dos capas:** por fuera, convencer al público; por dentro, la Cohesión. La gira como la historia de una banda que aprende a aguantarse.
+  - **Un gig de duelo de bajos** para Conito (en la película, Scott vence a Todd con el bajo).
+- **Te cuestiono:** la película fracasó en taquilla; inventar señales cuesta público. El mapa se bifurca tras el gig 1, así que la Reina no puede dar por aprendidas dos lecciones. En un roguelike el fractal sirve para la primera partida; a la décima se busca variedad.
+- **Para profundizar:** John Yorke, *Into the Woods* (2013); Every Frame a Painting, «Edgar Wright – How to Do Visual Comedy» (2014).
+- **Conecta con:** *Scott Pilgrim* ya figura como referencia en [`2026-10-27_letterboxd_band_manager.md`](2026-10-27_letterboxd_band_manager.md).
+- **Estado:** semilla; después de la demo.
 
 ## 2026-12-01 · Cómo hacer el tráiler: gancho, curva de intensidad y legibilidad
 - **Tipo y origen:** video, Game Maker's Toolkit, «How to Make an Indie Game Trailer», https://youtu.be/4CSYA9R70R8 (14:31, hace unos 7 años). Transcripción leída entera.

@@ -1,0 +1,283 @@
+<title>Jefe a jefe</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&family=Silkscreen:wght@400;700&display=swap">
+<style>
+/* Layout: baraja horizontal de tarjetas, una idea por tarjeta; arriba la fuente, abajo "en tus proyectos". Pantalla de selección de combate: azul noche, rosa de golpe, amarillo de moneda; el dibujo central es el fractal meta-crisis-lección. */
+:root{
+  --bg:#12172e; --surface:#1b2242; --surface-2:#263058; --line:#3a4677;
+  --fg:#eef0fb; --muted:#a3abd0; --hit:#ff5fa2; --hit-ink:#2a0516; --coin:#ffe14a; --coin-ink:#2b2300; --warn:#8fe3ff;
+  --display:"Bowlby One","Arial Black",Impact,sans-serif;
+  --body:"Nunito Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --pixel:"Silkscreen",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){
+  --bg:#eceefa; --surface:#fbfbff; --surface-2:#dfe3f6; --line:#b9c0e2;
+  --fg:#141a36; --muted:#4f5880; --hit:#b3125a; --hit-ink:#fff0f6; --coin:#7a5400; --coin-ink:#fff8dd; --warn:#075e7d;
+  color-scheme:light; } }
+:root[data-theme="light"]{
+  --bg:#eceefa; --surface:#fbfbff; --surface-2:#dfe3f6; --line:#b9c0e2;
+  --fg:#141a36; --muted:#4f5880; --hit:#b3125a; --hit-ink:#fff0f6; --coin:#7a5400; --coin-ink:#fff8dd; --warn:#075e7d;
+  color-scheme:light; }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.55;margin:0}
+.wrap{max-width:880px;margin:0 auto;padding-block:20px 28px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.bar .src{font-size:13.5px;color:var(--muted);flex:1 1 220px;min-width:0}
+a{color:var(--hit)}
+.nav{display:flex;align-items:center;gap:8px}
+.nav button{font:700 15px var(--body);color:var(--fg);background:var(--surface-2);border:2px solid var(--line);
+  border-radius:0;padding:7px 16px;cursor:pointer}
+.nav button:hover{border-color:var(--coin)}
+.nav button:focus-visible,.dots button:focus-visible,a:focus-visible,.deck:focus-visible{outline:2px solid var(--coin);outline-offset:2px}
+.nav button:disabled{opacity:.4;cursor:default}
+.count{font-family:var(--pixel);font-size:12px;color:var(--muted);min-width:60px;text-align:center}
+
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;align-items:flex-start;scrollbar-width:thin}
+.card{flex:0 0 100%;min-width:0;scroll-snap-align:start;background:var(--surface);border:2px solid var(--line);
+  padding:clamp(20px,4vw,36px);display:flex;flex-direction:column;gap:16px}
+.eyebrow{font-family:var(--pixel);font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--coin);display:flex;gap:12px;flex-wrap:wrap}
+.eyebrow .min{color:var(--muted)}
+h1,h2{font-family:var(--display);font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,9vw,76px);color:var(--hit)}
+h2{font-size:clamp(27px,5.2vw,42px)}
+p{margin:0;max-width:64ch}
+.lead{font-size:1.12em}
+ul,ol{margin:0;padding-left:1.25em;display:flex;flex-direction:column;gap:8px;max-width:64ch}
+.games{display:flex;flex-wrap:wrap;gap:8px}
+.games span{font-size:14px;border:1px solid var(--line);padding:3px 10px;color:var(--fg);font-style:italic}
+.yours{border-top:2px dotted var(--line);padding-top:16px;display:flex;flex-direction:column;gap:10px}
+.yours h3{font:700 12px var(--pixel);letter-spacing:.04em;text-transform:uppercase;color:var(--hit);margin:0}
+.tag{font:700 11px var(--pixel);padding:2px 6px;margin-right:6px;white-space:nowrap;text-transform:uppercase}
+.tag.ok{background:var(--hit);color:var(--hit-ink)}
+.tag.idea{background:var(--coin);color:var(--coin-ink)}
+.tag.warn{border:1px solid var(--warn);color:var(--warn)}
+.note{font-size:14.5px;color:var(--muted)}
+.hero{display:flex;flex-direction:column;gap:18px}
+svg{max-width:100%;height:auto;display:block}
+.f-big{stroke:var(--hit);stroke-width:5;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.f-small{stroke:var(--coin);stroke-width:2.5;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.f-base{stroke:var(--line);stroke-width:1.5}
+.f-lbl{font:700 12px var(--pixel);fill:var(--fg);text-anchor:middle}
+.f-sub{font:400 11px var(--pixel);fill:var(--muted);text-anchor:middle}
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:560px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 11px var(--pixel);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.dots button{width:16px;height:16px;border:2px solid var(--line);background:transparent;cursor:pointer;padding:0}
+.dots button[aria-current="true"]{background:var(--coin);border-color:var(--coin)}
+</style>
+
+<div class="wrap">
+  <div class="bar">
+    <div class="src">Wisecrack, «Scott Pilgrim: How Video Games Tell Stories» · 16:18 · <a href="https://youtu.be/DrPdBUlc4iY">ver el video</a></div>
+    <div class="nav">
+      <button id="prev" type="button" aria-label="Tarjeta anterior">←</button>
+      <span class="count" id="count">1 / 11</span>
+      <button id="next" type="button" aria-label="Tarjeta siguiente">→</button>
+    </div>
+  </div>
+
+  <div class="deck" id="deck" tabindex="0" aria-label="Tarjetas del resumen">
+
+    <section class="card">
+      <div class="hero">
+        <div class="eyebrow">Wrapped de una captura · 1-dic-2026</div>
+        <h1>Jefe a jefe</h1>
+        <p class="lead"><em>Scott Pilgrim vs. the World</em> es la película de un bajista que debe vencer a siete ex para estar con una chica. El video defiende que parece un videojuego por una razón de fondo: cuenta su historia como los juegos enseñan a jugar. Aquí va cada idea con su uso en ALWTTT, que también va de una banda contra jefes.</p>
+        <svg viewBox="0 0 660 220" role="img" aria-label="Diagrama del fractal: un arco grande de meta, crisis y lección, formado por siete arcos pequeños con la misma forma, uno por jefe">
+          <line class="f-base" x1="20" y1="170" x2="640" y2="170"/>
+          <path class="f-big" d="M30 165 L330 30 L630 165"/>
+          <path class="f-small" d="M40 165 L80 120 L120 165 M125 165 L165 120 L205 165 M210 165 L250 120 L290 165 M295 165 L335 120 L375 165 M380 165 L420 120 L460 165 M465 165 L505 120 L545 165 M550 165 L590 120 L630 165"/>
+          <text class="f-lbl" x="80" y="190">1</text><text class="f-lbl" x="165" y="190">2</text><text class="f-lbl" x="250" y="190">3</text>
+          <text class="f-lbl" x="335" y="190">4</text><text class="f-lbl" x="420" y="190">5</text><text class="f-lbl" x="505" y="190">6</text><text class="f-lbl" x="590" y="190">7</text>
+          <text class="f-sub" x="330" y="210">cada jefe: meta, crisis, lección</text>
+          <text class="f-lbl" x="60" y="100">meta</text><text class="f-lbl" x="330" y="20">crisis</text><text class="f-lbl" x="600" y="100">lección</text>
+        </svg>
+        <p class="note">La historia entera tiene la misma forma que cada una de sus partes. Avanza con las flechas, los botones o deslizando.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">La pregunta <span class="min">0:06–1:03 · 3:23</span></div>
+      <h2>¿Por qué tenía que parecer un videojuego?</h2>
+      <p class="lead">Edgar Wright adaptó un cómic que ya copiaba la estética de los videojuegos. Podía quedarse en truco visual.</p>
+      <p>La película fracasó en taquilla, y aun así el video sostiene que Wright lo hizo muy bien: unió el aspecto de videojuego con la forma de contar del cine, y esa mezcla enseña algo de los dos medios.</p>
+      <p class="note">La trama, en una línea: Scott deja a Knives por Ramona, pelea con los siete ex de Ramona, pierde ante el último y solo gana cuando admite que él también se portó mal (2:18–3:23).</p>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Ya apuntado</span><strong>ALWTTT.</strong> <em>Scott Pilgrim</em> está en tu lista de películas de referencia para el juego. La pregunta se le puede hacer igual a ALWTTT: ¿la música y las cartas están unidas de fondo, o una es adorno de la otra?</p>
+        <p class="note">Fuente: reference/ideas/2026-10-27_letterboxd_band_manager.md.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Idea 1 <span class="min">3:31–4:06</span></div>
+      <h2>El juego te enseña a jugarlo</h2>
+      <p class="lead">Los juegos empiezan fáciles y se vuelven difíciles porque el jugador aprende por el camino. El video lo llama adquisición de conocimiento.</p>
+      <p>El primer nivel de <em>Super Mario Bros.</em> enseña lo básico: moverte a la derecha, saltar, recoger monedas, pisar enemigos. Todo eso hará falta después, en niveles más enrevesados.</p>
+      <div class="games"><span>Super Mario Bros.</span></div>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Ya planeado</span><strong>ALWTTT.</strong> Es tu criterio de la demo: «que se entienda sin explicarla». El Tutorial con el cuarteto fijo hace de primer nivel.</p>
+        <p class="note">Fuente: _comun/foco.md, S10 y el criterio de terminado.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Idea 2 <span class="min">4:14–5:21</span></div>
+      <h2>Los atajos del cine</h2>
+      <p class="lead">El principio de una película te enseña a verla. Como llevas toda la vida viendo cine, al director le bastan señales cortas.</p>
+      <ul>
+        <li>Llueve y está oscuro: da miedo.</li>
+        <li>Un tipo con una cicatriz: es el malo.</li>
+      </ul>
+      <p>Esas señales te dejan saltarte los «primeros niveles» de casi cualquier película. Nadie te lleva de la mano como si fuera tu primera vez.</p>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Ya lo usas</span><strong>ALWTTT.</strong> Tus cartas se apoyan en los atajos de los deckbuilders: el coste arriba a la izquierda, el número grande, el marco por tipo. Quien jugó a otro ya sabe leerlas.</p>
+        <p><span class="tag idea">Propuesta</span>El otro vocabulario gratis es el de los conciertos: focos, público que salta, mecheros, abucheos. Todo el mundo sabe qué significa cada cosa.</p>
+        <p class="note">La cara de las cartas: _comun/foco.md, CARTAS-ARTE-1.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Idea 3 <span class="min">5:21–6:11</span></div>
+      <h2>Inventar atajos nuevos</h2>
+      <p class="lead">Para una mezcla de película y videojuego no había atajos. Wright los tomó prestados de los juegos y los enseñó desde el primer fotograma.</p>
+      <ul>
+        <li>El logo del estudio con música de 8 bits.</li>
+        <li>Fichas de presentación de cada personaje.</li>
+        <li>Efectos de sonido que se ven escritos en pantalla.</li>
+        <li>Barras e indicadores, como en un juego.</li>
+      </ul>
+      <p>Al principio descolocan. Después te preparan para algo que no habías visto.</p>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Ya existe</span><strong>ALWTTT.</strong> Los gritos del público con frases por músico y la viñeta del jefe van por este camino.</p>
+        <p><span class="tag idea">Propuesta, parte visual</span>Dos préstamos directos: una ficha de presentación cuando entra cada jefe del público (nombre, una línea, su manía), y onomatopeyas dibujadas cuando un golpe musical acierta.</p>
+        <p class="note">Fuente: _comun/foco.md, S8 (GRITOS-1). Las dos propuestas son del agente.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Idea 4 <span class="min">6:11–7:24</span></div>
+      <h2>Meta por fuera, cambio por dentro</h2>
+      <p class="lead">En un juego y en una película hay que saber la meta. En las historias, además, la meta solo se alcanza si el héroe cambia algo de sí mismo.</p>
+      <ul>
+        <li>Meta de Scott: vencer a los siete ex.</li>
+        <li>Cambio que necesita: enfrentarse al pasado. Al de Ramona, que viene a pegarle, y al suyo.</li>
+      </ul>
+      <p>Nadie cambia de golpe. Hace falta un viaje que acaba en una crisis, y la crisis deja una lección.</p>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag idea">Propuesta</span><strong>ALWTTT.</strong> Ya tienes las dos capas. Por fuera: convencer al público de cada local. Por dentro: la Cohesión, que es la única forma de perder. La historia de la gira puede ser la de una banda que aprende a aguantarse.</p>
+        <p class="note">La Cohesión como única derrota: _comun/foco.md, plan de la demo.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Idea 5 · el centro del video <span class="min">7:24–9:08</span></div>
+      <h2>El fractal</h2>
+      <p class="lead">Según el teórico John Yorke, el gran cambio del final sale de cambios pequeños en cada paso, y cada paso tiene la misma forma que el todo: meta, crisis, lección.</p>
+      <p>El video dice que eso describe exactamente un videojuego. En <em>Zelda: A Link to the Past</em>, una mazmorra te da el arco. Su jefe aguanta dieciséis espadazos por caballero: crisis. Pruebas el arco y caen con tres flechas: lección. La necesitarás contra el jefe final.</p>
+      <div class="games"><span>The Legend of Zelda: A Link to the Past</span></div>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag idea">Propuesta</span><strong>ALWTTT.</strong> Cada gig como fractal: una meta (este público), una crisis (lo que venías haciendo no basta) y una lección que te llevas al siguiente.</p>
+        <p><span class="tag ok">Conexión</span><strong>Tu forma de ver el mundo.</strong> «Sistemas dentro de sistemas, fractalmente infinitos». En tu música ya pasa: la frase que sostiene y gira en su último compás tiene la forma de la canción, y la canción la del gig.</p>
+        <p class="note">La frase que gira: _comun/foco.md, MGP-ARTIC-SCHED-1 (HoldThenTurn). Llevarlo hasta el gig es lectura del agente.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Idea 6 <span class="min">9:08–12:11</span></div>
+      <h2>Cada ex, una habilidad</h2>
+      <ul>
+        <li><strong>Matthew Patel:</strong> le basta la fuerza.</li>
+        <li><strong>Lucas Lee:</strong> la fuerza no alcanza. Improvisa y lo engaña: aprende a usar el ingenio.</li>
+        <li><strong>Todd, el vegano:</strong> más ingenio, y por primera vez su talento: un duelo de bajos.</li>
+        <li>Después: trabajo en equipo y, al final, pelear por alguien.</li>
+      </ul>
+      <p>Igual que en <em>Zelda</em>: crees que el arco lo resuelve todo, y el siguiente jefe casi no lo nota. Lo que te hizo ganar deja de bastar, y sales más completo.</p>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Ya apuntado</span><strong>ALWTTT, balance.</strong> Es la otra cara de tu nota de <em>RollerCoaster Tycoon</em>: vigilar que ninguna carta o combo sea «la jugada que gana siempre». Aquí la solución es de diseño de jefes: que cada público anule la jugada anterior.</p>
+        <p><span class="tag idea">Propuesta</span>El duelo de bajos es un gig de Conito esperando a existir.</p>
+        <p class="note">Fuente: reference/ideas/2026-11-capturas.md, entrada de RollerCoaster Tycoon.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Idea 7 <span class="min">12:19–14:38</span></div>
+      <h2>El jefe final es un examen</h2>
+      <p class="lead">Al último jefe llegas con todo lo aprendido, y la pelea te lo pide todo a la vez.</p>
+      <ul>
+        <li>En <em>Zelda</em>, los ataques del jefe final repiten los de jefes anteriores: murciélagos en círculo, golpes en diagonal, riesgo de caerte, teletransporte.</li>
+        <li>Scott llega con fuerza, ingenio, talento y equipo, y aun así pierde. Le falta el último ex: él mismo.</li>
+        <li>Recibe una vida extra, pide perdón y gana con «el poder del respeto por sí mismo».</li>
+      </ul>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Ya existe en parte</span><strong>ALWTTT.</strong> Tentáculos cuenta «uno, dos, tres» antes de golpear. La Reina Gusano hace «huevo, huevo, eclosión». Es la misma lección, examinada con más daño y a toda la banda.</p>
+        <p><span class="tag warn">Ojo</span>El mapa se bifurca tras el gig 1: Tentáculos o El jefe. La Reina no puede dar por aprendidas las dos lecciones, solo una.</p>
+        <p class="note">Fuente: _comun/foco.md (S7 y S9) y DEMO-1211_Plan_de_Sesiones.md, D-PLAN-6.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Comprobación para los gigs de ALWTTT</div>
+      <h2>¿Qué enseña cada jefe?</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Gig</th><th>Lo que hace (según tus notas)</th><th>Lección posible</th><th>¿La examina la Reina?</th></tr></thead>
+        <tbody>
+          <tr><td>Ranas y Rayas</td><td>El coro de las ranas</td><td>Por definir</td><td>Sin comprobar</td></tr>
+          <tr><td>Tentáculos</td><td>Cuenta hasta tres y golpea</td><td>Leer el aviso y prepararse a tiempo</td><td>Sí: huevo, huevo, eclosión</td></tr>
+          <tr><td>El jefe y su banda</td><td>Si cae el Alto, cobra el de detrás; el Abucheo mete cartas en tu mazo</td><td>Elegir a quién convencer primero; cuidar el mazo</td><td>Sin comprobar</td></tr>
+          <tr><td>La Reina Gusano</td><td>Eclosión a toda la banda; grita a Sibi; la cría como reloj</td><td>El examen</td><td></td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Rellenada con lo que dicen foco.md y los planes; el agente no puede jugar. Las lecciones son lectura suya: corrígelas. La pregunta útil para cada fila es si el jugador sale del gig sabiendo algo que antes no sabía.</p>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Antes de aplicarlo</div>
+      <h2>Te cuestiono</h2>
+      <ul>
+        <li>La película fracasó en taquilla, y el video lo menciona solo de pasada. Inventar señales nuevas tiene un precio: parte del público no las lee. Para ALWTTT, cada señal visual nueva compite con «que se entienda sin explicarla».</li>
+        <li>Es una lectura, no un hecho: aplica una teoría de guion a una película y encaja porque se eligió para que encajara. Las «lecciones» de Scott (fuerza, ingenio) son bastante vagas.</li>
+        <li>En un roguelike el orden de los jefes cambia y las partidas se repiten. El fractal sirve para la primera partida; a la décima, el jugador ya sabe las lecciones y lo que busca es variedad.</li>
+      </ul>
+      <div class="yours"><h3>Foco</h3>
+        <p>Nada de esto entra antes de la prueba cerrada del 11-dic. La tabla sirve después, al diseñar gigs nuevos.</p></div>
+      <div class="yours"><h3>Para profundizar</h3>
+        <p>John Yorke, <em>Into the Woods</em> (2013), el libro del fractal. Every Frame a Painting, «Edgar Wright – How to Do Visual Comedy» (2014).</p></div>
+    </section>
+
+  </div>
+  <div class="dots" id="dots" aria-label="Ir a una tarjeta"></div>
+</div>
+
+<script>
+(function(){
+  var deck=document.getElementById('deck'), cards=[].slice.call(deck.children);
+  var prev=document.getElementById('prev'), next=document.getElementById('next');
+  var count=document.getElementById('count'), dots=document.getElementById('dots'), i=0;
+  cards.forEach(function(c,n){
+    var b=document.createElement('button'); b.type='button';
+    b.setAttribute('aria-label','Tarjeta '+(n+1));
+    b.addEventListener('click',function(){go(n)}); dots.appendChild(b);
+  });
+  function paint(){
+    count.textContent=(i+1)+' / '+cards.length;
+    prev.disabled=i===0; next.disabled=i===cards.length-1;
+    [].forEach.call(dots.children,function(d,n){d.setAttribute('aria-current',n===i?'true':'false')});
+  }
+  function go(n){
+    i=Math.max(0,Math.min(cards.length-1,n));
+    var smooth=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    deck.scrollTo({left:cards[i].offsetLeft-deck.offsetLeft,behavior:smooth?'smooth':'auto'});
+    paint();
+  }
+  prev.addEventListener('click',function(){go(i-1)});
+  next.addEventListener('click',function(){go(i+1)});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'){e.preventDefault();go(i+1)}
+    if(e.key==='ArrowLeft'){e.preventDefault();go(i-1)}
+  });
+  var t; deck.addEventListener('scroll',function(){
+    clearTimeout(t); t=setTimeout(function(){
+      var best=0,d=1e9; cards.forEach(function(c,n){var x=Math.abs(c.offsetLeft-deck.offsetLeft-deck.scrollLeft); if(x<d){d=x;best=n}});
+      i=best; paint();
+    },90);
+  });
+  paint();
+})();
+</script>
