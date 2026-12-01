@@ -96,7 +96,7 @@ namespace ALWTTT.Music.EditorTools
             // bass cards: followHarmonicRhythm (recipe «hrfollow=on|off»). -1 = the card.
             public int hrFollow = -1;
             // [V7x, MGP-BASS-ANSWER-1] bass cards: the "answer the voice" block for this render
-            // (recipe «ans.phrase=Walk ans.yieldToFills=1»), validated "field=value" tokens
+            // (recipe «ans.phrase=Walk ans.fills=Pedal»), validated "field=value" tokens
             // (BassAnswerSettings). "" = the card.
             public string bassAns = "";
             // [WH-1d] chord cards: the plan's lead-in (recipe «lead=off|a|b|c leadevery=1|2»).
@@ -1655,9 +1655,9 @@ namespace ALWTTT.Music.EditorTools
                             if (why != null) info.Add($"⚠ «{card.DisplayName}»: {why} (ignored).");
                         }
                         bt.answer = ab;
-                        parts.Add($"answer {ab.mode} {ab.phrase} {ab.length}" + (ab.octaveUp ? " octaveUp" : "") + (ab.yieldToFills ? " yieldToFills" : ""));
+                        parts.Add($"answer {ab.mode} {ab.phrase} {ab.length} octave={ab.octave} fills={ab.fills}");
                         Debug.Log($"[V7X-ANSWER] Bench: «{card.DisplayName}» answer={ab.mode} phrase={ab.phrase} length={ab.length} " +
-                                  $"octaveUp={ab.octaveUp} yieldToFills={ab.yieldToFills} velocity={ab.velocity}");
+                                  $"octave={ab.octave} fills={ab.fills} velocity={ab.velocity}");
                     }
                     // [MUSICA-1b, MGP-ARTIC-SCHED-3] the bass's bar-plan schedule
                     if (slot.articSchedule >= 0)
@@ -1853,8 +1853,8 @@ namespace ALWTTT.Music.EditorTools
                     if (bb.answer.mode != ad.mode) sb.Append($" ans.mode={bb.answer.mode}");
                     if (bb.answer.phrase != ad.phrase) sb.Append($" ans.phrase={bb.answer.phrase}");
                     if (bb.answer.length != ad.length) sb.Append($" ans.length={bb.answer.length}");
-                    if (bb.answer.octaveUp != ad.octaveUp) sb.Append(" ans.octaveUp=1");
-                    if (bb.answer.yieldToFills != ad.yieldToFills) sb.Append(" ans.yieldToFills=1");
+                    if (bb.answer.octave != ad.octave) sb.Append($" ans.octave={bb.answer.octave}");
+                    if (bb.answer.fills != ad.fills) sb.Append($" ans.fills={bb.answer.fills}");
                     if (bb.answer.velocity != ad.velocity) sb.Append($" ans.velocity={bb.answer.velocity}");
                 }
                 if (bb.chordExpression == ChordExpressionType.Random)

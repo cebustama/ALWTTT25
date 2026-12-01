@@ -526,6 +526,8 @@ namespace ALWTTT.Music
         // renders differently when a melody of the part leaves turns (it answers in bars
         // 3–4), so that fact enters its hash as "|mt:1". The answer can also read the
         // drums (yield to fills, Phrases), so the Rhythm tracks enter too ("|mtr:").
+        // An answer that ECHOES the voice reads what the melody sang, so the melody
+        // tracks (with everything THEY listen to) enter as well ("|mte:").
         // "" when no melody leaves turns (every card today) — hash VALUES unchanged.
         private static string TurnsSegment(
             SongCompositionUI.TrackEntry tr,
@@ -542,7 +544,13 @@ namespace ALWTTT.Music
             var rhythm = partTracks
                 .Where(t => t != null && t.role == TrackRole.Rhythm)
                 .Select(t => (t.musicianId ?? "_") + "~" + ComputeHashFromTrackEntry(t));
-            return "|mt:1|mtr:" + string.Join(";", rhythm);
+            string echo = "";
+            if (bass != null && bass.EchoesVoice())
+                echo = "|mte:" + string.Join(";", partTracks
+                    .Where(t => t != null && t.role == TrackRole.Melody)
+                    .Select(t => (t.musicianId ?? "_") + "~" + ComputeHashFromTrackEntry(t)
+                                 + ListenSegment(t, partTracks) + HarmonicRhythmSegment(t, partTracks)));
+            return "|mt:1|mtr:" + string.Join(";", rhythm) + echo;
         }
 
         private static string ListenSegment(
