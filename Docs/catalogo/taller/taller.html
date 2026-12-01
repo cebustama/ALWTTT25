@@ -416,6 +416,12 @@ async function initCaps() {
   try { S.myId = S.user ? await S.user.id() : null; } catch {}
   let db = null;
   try { db = await window.claude?.use?.("db"); } catch {}
+  if (!db && !window.claude) {
+    // [TALLER-WEB-1 / D8=A] The copy on Claudio's site (/privado/taller-cartas/): same API over localStorage.
+    db = localDb();
+    banner.hidden = false;
+    banner.textContent = "Versión de la web: lo que guardes se queda en este navegador y no se comparte. Lo compartido con Matías está en claude.ai.";
+  }
   if (!db) {
     S.dbState = "sin";
     banner.hidden = false;
@@ -435,6 +441,27 @@ async function initCaps() {
       if (!typing && (S.tab === col || col === "cartas")) render();
     }, e => { clearTimeout(timer); S.dbState = "error"; banner.hidden = false; banner.textContent = "No se pudo leer lo guardado: " + (e?.message || e?.code || "error"); render(); });
   }
+}
+// [TALLER-WEB-1] The db calls this page makes (collection → onSnapshot / add / doc.set / doc.delete), kept in
+// localStorage: one key per collection, saved in this browser only.
+function localDb() {
+  const key = c => "taller-cartas:" + c;
+  const read = c => { try { return JSON.parse(localStorage.getItem(key(c)) || "{}"); } catch { return {}; } };
+  const subs = {};
+  const emit = c => (subs[c] || []).forEach(fn => fn({ docs: Object.entries(read(c)).map(([id, d]) => ({ id, data: () => d })) }));
+  const write = (c, all) => {
+    try { localStorage.setItem(key(c), JSON.stringify(all)); }
+    catch (e) { throw { message: "el navegador no tiene sitio para guardarlo (" + (e?.name || "error") + ")" }; }
+    emit(c);
+  };
+  return { collection: c => ({
+    onSnapshot(fn) { (subs[c] ||= []).push(fn); setTimeout(() => emit(c), 0); return () => {}; },
+    async add(d) { const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); const all = read(c); all[id] = d; write(c, all); return { id }; },
+    doc: id => ({
+      async set(d) { const all = read(c); all[id] = d; write(c, all); },
+      async delete() { const all = read(c); delete all[id]; write(c, all); },
+    }),
+  }) };
 }
 function counts() {
   $("#n-cartas").textContent = S.cartas.length || "";
@@ -468,6 +495,12 @@ async function copyText(txt) {
   catch { toast("No se pudo copiar: selecciona el texto y cópialo a mano."); }
 }
 async function saveFile(name, txt) {
+  if (!S.downloads && !window.claude) {   // [TALLER-WEB-1] on the web, a normal download
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([txt], { type: "application/json" })); a.download = name;
+    document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+    return;
+  }
   if (!S.downloads) { copyText(txt); return; }
   try { await S.downloads.save({ filename: name, data: new Blob([txt], { type: "application/json" }) }); }
   catch (e) { if (e?.code !== "declined") { toast("No se pudo descargar; lo copio."); copyText(txt); } }
