@@ -47,7 +47,9 @@ corto. Plan en `planning/active/DEMO-1211_Plan_de_Sesiones.md`, «Replan del 29-
 - Reservar los nombres de las cuentas (Reddit, Instagram, TikTok, YouTube).
 - Montar el servidor de Discord.
 - Dejar lista la página de itch.io: build, 3 o 4 capturas, un GIF o vídeo de 30 segundos y dos frases.
-- Guardar clips mientras se juega (el momento «juegas una carta y la música cambia»).
+- Guardar clips mientras se juega (el momento «juegas una carta y la música cambia»). Al guardar, anotar la semilla (2026-12-01).
+
+**Tráiler de enero:** posible esqueleto en `planning/active/Esqueleto_Trailer.md` (2026-12-01, captura de Game Maker's Toolkit).
 
 **Para la prueba cerrada:** candidatos entre Video Games Chile, exalumnos de la UTFSM y de Arcos y gente de
 Frisson. Idea de Claudio: chilegames para la apertura (reglas de autopromoción sin comprobar).

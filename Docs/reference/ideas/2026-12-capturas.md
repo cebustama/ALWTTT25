@@ -2,6 +2,13 @@
 
 ⭐ = destacada por Claudio.
 
+## 2026-12-01 · Cómo hacer el tráiler: gancho, curva de intensidad y legibilidad
+- **Tipo y origen:** video, Game Maker's Toolkit, «How to Make an Indie Game Trailer», https://youtu.be/4CSYA9R70R8 (14:31, hace unos 7 años). Transcripción leída entera.
+- **Wrapped didáctico:** https://claude.ai/artifact/Ueb2dMC2AS9NViEy4tnb3w (fuente: [`2026-12-01_trailer_indie_wrapped.html`](2026-12-01_trailer_indie_wrapped.html)).
+- **Lo que dijo Claudio:** «Genial, muy interesante. Guárdalo todo en la planificación de ALWTTT como posible guía/esqueleto»
+- **Dónde está el contenido:** [`../../planning/active/Esqueleto_Trailer.md`](../../planning/active/Esqueleto_Trailer.md) (gancho, cómo explicarlo, la curva de cinco pasos con contenido posible de ALWTTT, legibilidad, sonido y tabla de comprobación).
+- **Estado:** guía posible para el tráiler de enero de 2027; lo único que pide ahora es anotar la semilla de cada clip guardado.
+
 ## ⭐ 2026-12-01 · El hub: para qué sirve la nave (*The Hidden Purpose of Hub Worlds*)
 - **Tipo y origen:** video, Adam Millard (The Architect of Games), «The Hidden Purpose of Hub Worlds», https://youtu.be/-KUJawKKDdU (14:56, hace unos 7 años). Transcripción leída entera.
 - **Wrapped didáctico:** https://claude.ai/artifact/QPGa1yxnDsjGVZ2HVgSi55 (fuente: [`2026-12-01_hub_worlds_wrapped.html`](2026-12-01_hub_worlds_wrapped.html)).

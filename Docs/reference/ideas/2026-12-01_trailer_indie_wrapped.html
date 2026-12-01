@@ -1,0 +1,305 @@
+<title>Noventa segundos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: baraja horizontal de tarjetas, una idea por tarjeta; arriba la fuente, abajo "en tus proyectos". Sala de montaje: berenjena oscuro, amarillo de marquesina, la curva de intensidad como dibujo central. */
+:root{
+  --bg:#1a1422; --surface:#241b30; --surface-2:#30243f; --line:#463659;
+  --fg:#f1ecf5; --muted:#ac9fbb; --mark:#ffd23f; --mark-ink:#1f1700; --cut:#ff8a6b; --warn:#ffb3c7;
+  --display:"Anton","Arial Narrow",Impact,sans-serif;
+  --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){
+  --bg:#efe9f3; --surface:#fbf9fc; --surface-2:#e3d9ea; --line:#c6b7d1;
+  --fg:#1e1528; --muted:#5d4d6c; --mark:#6a2fb0; --mark-ink:#fbf5ff; --cut:#b3401f; --warn:#a31845;
+  color-scheme:light; } }
+:root[data-theme="light"]{
+  --bg:#efe9f3; --surface:#fbf9fc; --surface-2:#e3d9ea; --line:#c6b7d1;
+  --fg:#1e1528; --muted:#5d4d6c; --mark:#6a2fb0; --mark-ink:#fbf5ff; --cut:#b3401f; --warn:#a31845;
+  color-scheme:light; }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.55;margin:0}
+.wrap{max-width:880px;margin:0 auto;padding-block:20px 28px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.bar .src{font-family:var(--mono);font-size:12.5px;color:var(--muted);flex:1 1 220px;min-width:0}
+a{color:var(--cut)}
+.nav{display:flex;align-items:center;gap:8px}
+.nav button{font:600 15px var(--body);color:var(--fg);background:var(--surface-2);border:1px solid var(--line);
+  border-radius:6px;padding:8px 16px;cursor:pointer}
+.nav button:hover{border-color:var(--mark)}
+.nav button:focus-visible,.dots button:focus-visible,a:focus-visible,.deck:focus-visible{outline:2px solid var(--mark);outline-offset:2px}
+.nav button:disabled{opacity:.4;cursor:default}
+.count{font-family:var(--mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:56px;text-align:center}
+
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;align-items:flex-start;scrollbar-width:thin}
+.card{flex:0 0 100%;min-width:0;scroll-snap-align:start;background:var(--surface);border:1px solid var(--line);
+  border-radius:6px;padding:clamp(20px,4vw,36px);display:flex;flex-direction:column;gap:16px}
+.eyebrow{font-family:var(--mono);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mark);display:flex;gap:12px;flex-wrap:wrap}
+.eyebrow .min{color:var(--muted);letter-spacing:0;text-transform:none}
+h1,h2{font-family:var(--display);font-weight:400;line-height:1.02;margin:0;text-wrap:balance;text-transform:uppercase;letter-spacing:.01em}
+h1{font-size:clamp(46px,10vw,84px)}
+h2{font-size:clamp(32px,6.2vw,50px)}
+p{margin:0;max-width:64ch}
+.lead{font-size:1.12em}
+ul,ol{margin:0;padding-left:1.25em;display:flex;flex-direction:column;gap:8px;max-width:64ch}
+.games{display:flex;flex-wrap:wrap;gap:8px}
+.games span{font-size:14px;border:1px solid var(--line);border-radius:4px;padding:3px 10px;color:var(--fg);font-style:italic}
+.quote{border-left:3px solid var(--mark);padding-left:14px;font-size:1.05em}
+.quote cite{display:block;font:400 13px var(--mono);color:var(--muted);font-style:normal;margin-top:4px}
+.yours{border-top:1px dashed var(--line);padding-top:16px;display:flex;flex-direction:column;gap:10px}
+.yours h3{font:600 12.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--cut);margin:0}
+.tag{font:600 11.5px var(--mono);border-radius:3px;padding:1px 6px;margin-right:6px;white-space:nowrap}
+.tag.ok{background:var(--cut);color:var(--bg)}
+.tag.idea{background:var(--mark);color:var(--mark-ink)}
+.tag.warn{border:1px solid var(--warn);color:var(--warn)}
+.note{font-size:14.5px;color:var(--muted)}
+.hero{display:flex;flex-direction:column;gap:18px}
+svg{max-width:100%;height:auto;display:block}
+.g-axis{stroke:var(--line);stroke-width:1.5;fill:none}
+.g-curve{stroke:var(--mark);stroke-width:4;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.g-area{fill:var(--mark);opacity:.12}
+.g-dot{fill:var(--mark)}
+.g-lbl{font:600 12px var(--mono);fill:var(--fg);text-anchor:middle}
+.g-sub{font:400 11px var(--mono);fill:var(--muted);text-anchor:middle}
+.g-tick{stroke:var(--line);stroke-width:1;stroke-dasharray:3 4}
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:540px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+td.t{font-family:var(--mono);font-size:13px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.dots button{width:22px;height:8px;border-radius:2px;border:0;background:var(--line);cursor:pointer;padding:0}
+.dots button[aria-current="true"]{background:var(--mark)}
+</style>
+
+<div class="wrap">
+  <div class="bar">
+    <div class="src">Game Maker's Toolkit, «How to Make an Indie Game Trailer» · 14:31 · <a href="https://youtu.be/4CSYA9R70R8">ver el video</a></div>
+    <div class="nav">
+      <button id="prev" type="button" aria-label="Tarjeta anterior">←</button>
+      <span class="count" id="count">1 / 11</span>
+      <button id="next" type="button" aria-label="Tarjeta siguiente">→</button>
+    </div>
+  </div>
+
+  <div class="deck" id="deck" tabindex="0" aria-label="Tarjetas del resumen">
+
+    <section class="card">
+      <div class="hero">
+        <div class="eyebrow">Wrapped de una captura · 1-dic-2026</div>
+        <h1>Noventa segundos</h1>
+        <p class="lead">Un tráiler son unos 90 segundos de tu juego delante de alguien que no te conoce. El video reúne los consejos de quienes los montan de oficio, sobre todo Derek Lieu. Aquí va cada uno con su uso para el tráiler de ALWTTT de enero.</p>
+        <svg viewBox="0 0 640 230" role="img" aria-label="Curva de intensidad de un tráiler según Derek Lieu: arranque alto, bajada en la presentación, subida en la escalada, pico en el clímax y un remate final">
+          <line class="g-axis" x1="30" y1="170" x2="620" y2="170"/>
+          <line class="g-tick" x1="130" y1="20" x2="130" y2="170"/><line class="g-tick" x1="260" y1="20" x2="260" y2="170"/>
+          <line class="g-tick" x1="470" y1="20" x2="470" y2="170"/><line class="g-tick" x1="560" y1="20" x2="560" y2="170"/>
+          <path class="g-area" d="M30 170 L30 70 L110 60 L150 140 L250 130 L460 40 L500 28 L520 165 L560 165 L585 110 L610 165 L620 170 Z"/>
+          <path class="g-curve" d="M30 70 L110 60 L150 140 L250 130 L460 40 L500 28 L520 165 L560 165 L585 110 L610 165"/>
+          <circle class="g-dot" cx="500" cy="28" r="6"/>
+          <text class="g-lbl" x="80" y="192">1 · Arranque</text><text class="g-sub" x="80" y="208">acción o chiste</text>
+          <text class="g-lbl" x="195" y="192">2 · Presentación</text><text class="g-sub" x="195" y="208">qué se hace</text>
+          <text class="g-lbl" x="365" y="192">3 · Escalada</text><text class="g-sub" x="365" y="208">más y distinto</text>
+          <text class="g-lbl" x="515" y="192">4 · Clímax</text><text class="g-sub" x="515" y="208">y el nombre</text>
+          <text class="g-lbl" x="592" y="192">5</text><text class="g-sub" x="592" y="208">remate</text>
+          <text class="g-sub" x="38" y="30" style="text-anchor:start">intensidad</text>
+        </svg>
+        <p class="note">La curva de intensidad de Derek Lieu, tal como la describe el video (5:14–8:17). Avanza con las flechas, los botones o deslizando.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">El problema <span class="min">0:03–1:03</span></div>
+      <h2>Que sepan que existes</h2>
+      <p class="lead">Cada mes salen cientos de juegos. Lo más difícil puede ser que alguien se entere del tuyo.</p>
+      <p>Un tráiler <strong>no</strong> es:</p>
+      <ul>
+        <li>un montaje de clips al azar;</li>
+        <li>una lista de características;</li>
+        <li>la cinemática de apertura;</li>
+        <li>un anuncio que te dice lo increíble que es el juego.</li>
+      </ul>
+      <p>Su trabajo es uno solo: decir qué hace único a tu juego.</p>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Ya planeado</span><strong>ALWTTT.</strong> Tu plan de difusión pone el tráiler corto en enero, para el empuje amplio hacia desconocidos. Antes solo toca guardar clips.</p>
+        <p class="note">Fuente: reference/ideas/2026-11-23_difusion_despues_de_la_demo.md, «Cambio del 2026-11-29».</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Idea 1 <span class="min">1:03–2:12</span></div>
+      <h2>El gancho</h2>
+      <p class="lead">Todo juego indie conocido tiene un gancho: un dato interesante que empuja a probarlo o a comentarlo.</p>
+      <ul>
+        <li>Puede ser una mecánica (moverte al ritmo de la música), una mezcla de géneros, un mundo nunca visto o un estilo visual.</li>
+        <li>El tráiler se lo explica al jugador y a la prensa, que luego lo repiten.</li>
+      </ul>
+      <p class="quote">Cuanto más simple sea la idea de compartir, más se compartirá.<cite>Derek Lieu, montador de tráilers (1:59), parafraseado</cite></p>
+      <div class="games"><span>Crypt of the NecroDancer</span><span>Undertale</span><span>GRIS</span></div>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Ya apuntado</span><strong>ALWTTT.</strong> Tu gancho ya tiene nombre en el plan: «Carta → sonido», juegas una carta y la música cambia. Es una mecánica, y de las que hay que explicar.</p>
+        <p><span class="tag idea">Propuesta</span>Prueba de la frase: ¿alguien que vio el tráiler puede contárselo a otro en una línea? La frase la escribes tú; esa es la que hay que probar en la prueba cerrada del 11-dic.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Idea 2 <span class="min">2:12–5:01</span></div>
+      <h2>Muéstralo antes que decirlo</h2>
+      <p class="lead">Si el juego puede explicarse solo, déjalo. Quien tiene que deducir qué pasa mira con más atención.</p>
+      <ul>
+        <li><em>Baba Is You</em>: la frase «Baba is You» cambia a «Rock is You» y la roca empieza a moverse. Eso es todo el juego.</li>
+        <li><em>Return of the Obra Dinn</em>: cadáver, reloj, escena de la muerte, anotarlo en el libro.</li>
+        <li>Si la idea es compleja, y el video nombra la <strong>generación procedural</strong>, usa carteles de texto o una voz. En <em>Heaven's Vault</em> la lee la actriz de la protagonista, y así no suena a anuncio.</li>
+      </ul>
+      <p class="quote">Los jugadores no pueden imaginarse dentro de un juego que no entienden.<cite>M Joshua, montador de tráilers (4:51)</cite></p>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag idea">Propuesta</span><strong>ALWTTT, a lo <em>Baba Is You</em>.</strong> Silencio, una carta, entra el bajo. Otra carta, entra la batería. Una tercera, cambia el estilo. En diez segundos se entiende sin texto.</p>
+        <p><span class="tag ok">Ya apuntado</span>Tu propuesta de idioma ya va por aquí: clips que se apoyan en música y texto en pantalla más que en voz.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Idea 3 <span class="min">5:01–8:17</span></div>
+      <h2>La curva</h2>
+      <p class="lead">El ritmo decide si se quedan. Cinco pasos:</p>
+      <ol>
+        <li><strong>Arranque en frío.</strong> Acción, juego o un chiste. Sin explicación y sin logos de estudio que nadie conoce.</li>
+        <li><strong>Presentación.</strong> Baja el ritmo y enseña qué se hace.</li>
+        <li><strong>Escalada.</strong> Más mecánicas, cortes más rápidos y algo distinto en cada corte; si no, piensan «¿esto es todo?».</li>
+        <li><strong>Clímax.</strong> Sube al máximo y corta, dejando una pregunta. Ahí van el nombre, la fecha y <strong>una sola</strong> llamada a la acción.</li>
+        <li><strong>Remate</strong> (opcional): un chiste o una pista después del final.</li>
+      </ol>
+      <div class="games"><span>Firewatch</span><span>Hyper Light Drifter</span></div>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag idea">Propuesta</span><strong>ALWTTT, un posible guion:</strong> arranque con un Gran Final de Zig a pleno volumen; presentación con «carta → sonido»; escalada con los locales, públicos y estilos distintos; clímax cortando cuando aparece la Reina Gusano; remate con tu humor absurdo (Tentáculos contando «uno… dos…»).</p>
+        <p class="note">Las piezas existen según tus planes (Gran Final, Reina Gusano, Tentáculos). El orden es propuesta del agente.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Idea 4 <span class="min">8:30–9:48</span></div>
+      <h2>Que se lea</h2>
+      <p class="lead">Con cortes tan rápidos, cada imagen tiene que entenderse al instante. Quita todo lo que compita por la atención.</p>
+      <ul>
+        <li><em>Papers, Please</em> tiene tres ventanas llenas de información. En el tráiler, Lucas Pope recorta y enseña una cosa cada vez: la cola, las caras, el sello.</li>
+        <li>Esconde la interfaz y el cursor. Usa recortes y primeros planos.</li>
+        <li>Mantén el punto de interés en el mismo sitio de la pantalla entre un corte y el siguiente, para que el ojo no tenga que buscarlo.</li>
+      </ul>
+      <div class="games"><span>Papers, Please</span></div>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag warn">Ojo</span><strong>ALWTTT.</strong> La pantalla del gig tiene mano, Big Num, estados, tooltips y gritos. Tal cual no sirve para un tráiler: habrá que recortar a la carta, al músico o al público.</p>
+        <p><span class="tag ok">Conexión</span>Es la misma lista de foco del <em>blocking</em> de Kurosawa que guardaste hoy: centro, movimiento, quién mira a quién.</p>
+        <p class="note">Fuente: reference/ideas/2026-12-capturas.md. No comprobé si el juego tiene ya una forma de ocultar la interfaz.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Idea 5 <span class="min">9:48–11:00</span></div>
+      <h2>Que se vea y suene bien</h2>
+      <ul>
+        <li>Quien graba es también el actor: juega fino. Lieu repite la misma acción decenas de veces hasta que sale perfecta.</li>
+        <li>No salgas recibiendo daño ni perdiendo, salvo que eso sea el tema.</li>
+        <li>La música sube y baja con la imagen. Los cortes y las acciones caen en el pulso.</li>
+        <li>No silencies los efectos de sonido: sin ellos el tráiler queda seco.</li>
+      </ul>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag ok">Ventaja</span><strong>ALWTTT + MidiGenPlay.</strong> La música del tráiler puede ser la que genera el juego, y como la generación es determinista, la misma semilla da la misma canción: puedes repetir la toma hasta que salga perfecta.</p>
+        <p><span class="tag idea">Propuesta</span>Montar los cortes sobre los compases del propio loop. En un juego donde las cartas entran con la música, el tráiler puede hacer lo mismo.</p>
+        <p><span class="tag ok">Ya apuntado</span>Lo que ningún otro tráiler tiene: tú tocando. Tu formato «De mi guitarra al juego» cabe como arranque o como remate.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Caso práctico <span class="min">11:07–13:14</span></div>
+      <h2>Subnautica, paso a paso</h2>
+      <p>El tráiler que montó Derek Lieu, según lo desglosa el video:</p>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Paso</th><th>Qué se ve</th><th>Qué consigue</th></tr></thead>
+        <tbody>
+          <tr><td>Arranque</td><td>12 segundos de explosiones y una nave que se deshace</td><td>Atención</td></tr>
+          <tr><td>Presentación</td><td>Calma: nadar, recoger, fabricar. Una voz de la cápsula explica el ciclo del juego</td><td>Se entiende qué se hace</td></tr>
+          <tr><td>Escalada</td><td>Todo lo que se puede construir, los animales que te atacan, citas de reseñas</td><td>Hay mucho por descubrir</td></tr>
+          <tr><td>Clímax</td><td>«No debimos bajar tan hondo», una cámara misteriosa, el logo</td><td>Una pregunta sin responder</td></tr>
+        </tbody>
+      </table></div>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p>El truco de la voz sirve de modelo: no es un narrador, es un personaje del juego. En ALWTTT podría hablar el piloto de la nave, o no hablar nadie.</p>
+        <p class="note">El piloto como guía aparece en tus documentos de diseño del tutorial; usarlo en el tráiler es propuesta del agente.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">El aviso final <span class="min">13:14–13:57</span></div>
+      <h2>No lo copies</h2>
+      <p class="lead">Si sigues las reglas al pie de la letra, tu tráiler se parecerá a todos los demás, y vuelves al problema del principio.</p>
+      <p>El de <em>Factorio</em> enseña el gancho, explica el juego y sube la intensidad, pero en una sola toma continua. Las ideas son guías, no una plantilla. Y si dudas, contrata a alguien del oficio.</p>
+      <div class="games"><span>Factorio</span></div>
+      <div class="yours"><h3>En tus proyectos</h3>
+        <p><span class="tag idea">Propuesta</span><strong>ALWTTT.</strong> Tu versión de «una sola toma» sería una canción entera: el tráiler dura lo que dura un gig corto, y la curva de intensidad es la de la propia canción, de la primera carta al Finisher.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Comprobación para el tráiler de ALWTTT</div>
+      <h2>Seis preguntas</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Pregunta</th><th>Hoy</th><th>Siguiente paso posible</th></tr></thead>
+        <tbody>
+          <tr><td>¿El gancho cabe en una frase?</td><td>Tiene nombre («Carta → sonido»), no frase</td><td>La escribes tú y se prueba el 11-dic</td></tr>
+          <tr><td>¿Hay un momento que lo explica sin texto?</td><td>Identificado</td><td>Grabarlo limpio: silencio, carta, instrumento</td></tr>
+          <tr><td>¿Hay clips guardados?</td><td>Decidido guardarlos (1 h por semana)</td><td>Guardar también los momentos de variedad</td></tr>
+          <tr><td>¿La pantalla se lee recortada?</td><td>Sin comprobar</td><td>Probar tres recortes: carta, músico, público</td></tr>
+          <tr><td>¿Se puede repetir una toma?</td><td>Sí, por semilla</td><td>Anotar la semilla de cada buen momento</td></tr>
+          <tr><td>¿Una sola llamada a la acción?</td><td>Métrica definida: descargas de la demo y Discord</td><td>Elegir una de las dos</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">«Hoy» sale de tu plan de difusión y del plan de la demo. El agente no puede abrir el juego ni sabe cuántos clips hay guardados.</p>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Antes de aplicarlo</div>
+      <h2>Te cuestiono</h2>
+      <ul>
+        <li>El video tiene unos siete años y piensa en un tráiler horizontal de 90 segundos para una tienda. Tu embudo empieza en clips verticales cortos, donde solo cabe el arranque y el gancho. La curva completa es para la página del juego.</li>
+        <li>El tráiler es de enero. Lo único que pide ahora es anotar semillas y guardar clips, que ya estaba decidido. Montarlo antes de la prueba cerrada sería trabajar sin saber si el gancho se entiende.</li>
+        <li>Quien habla es un divulgador de diseño que resume a los del oficio. Para montar de verdad, la fuente es Derek Lieu.</li>
+      </ul>
+      <div class="yours"><h3>Para profundizar</h3>
+        <p>Derek Lieu, «The Best Game Trailer Template» (su canal, Video Game Trailer Academy). GDC, «Capturing Great Footage for Game Trailers».</p></div>
+    </section>
+
+  </div>
+  <div class="dots" id="dots" aria-label="Ir a una tarjeta"></div>
+</div>
+
+<script>
+(function(){
+  var deck=document.getElementById('deck'), cards=[].slice.call(deck.children);
+  var prev=document.getElementById('prev'), next=document.getElementById('next');
+  var count=document.getElementById('count'), dots=document.getElementById('dots'), i=0;
+  cards.forEach(function(c,n){
+    var b=document.createElement('button'); b.type='button';
+    b.setAttribute('aria-label','Tarjeta '+(n+1));
+    b.addEventListener('click',function(){go(n)}); dots.appendChild(b);
+  });
+  function paint(){
+    count.textContent=(i+1)+' / '+cards.length;
+    prev.disabled=i===0; next.disabled=i===cards.length-1;
+    [].forEach.call(dots.children,function(d,n){d.setAttribute('aria-current',n===i?'true':'false')});
+  }
+  function go(n){
+    i=Math.max(0,Math.min(cards.length-1,n));
+    var smooth=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    deck.scrollTo({left:cards[i].offsetLeft-deck.offsetLeft,behavior:smooth?'smooth':'auto'});
+    paint();
+  }
+  prev.addEventListener('click',function(){go(i-1)});
+  next.addEventListener('click',function(){go(i+1)});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'){e.preventDefault();go(i+1)}
+    if(e.key==='ArrowLeft'){e.preventDefault();go(i-1)}
+  });
+  var t; deck.addEventListener('scroll',function(){
+    clearTimeout(t); t=setTimeout(function(){
+      var best=0,d=1e9; cards.forEach(function(c,n){var x=Math.abs(c.offsetLeft-deck.offsetLeft-deck.scrollLeft); if(x<d){d=x;best=n}});
+      i=best; paint();
+    },90);
+  });
+  paint();
+})();
+</script>
