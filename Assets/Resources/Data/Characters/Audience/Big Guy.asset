@@ -31,6 +31,15 @@ MonoBehaviour:
       actionValue: 5
       actionDelay: 0
       statusEffect: {fileID: 0}
+      cardToAdd: {fileID: 0}
+      cardDestination: 0
+    - cardActionType: 12
+      actionTargetType: 6
+      actionValue: 1
+      actionDelay: 0
+      statusEffect: {fileID: 0}
+      cardToAdd: {fileID: 11400000, guid: fab0e91bde1f6c8459ef95d51529d182, type: 2}
+      cardDestination: 0
     duetKey: 
     animation:
       animatorTrigger: 

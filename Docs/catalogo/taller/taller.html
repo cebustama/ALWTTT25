@@ -277,7 +277,7 @@ function newCard(kind) {
     inspirationCost: -1, inspirationGenerated: -1, isFinisher: false,
     resourceCostStatusKey: "", resourceCostAmount: 0, exhaustAfterPlay: false,
     overrideRequiresTargetSelection: false, requiresTargetSelectionOverrideValue: false,
-    keywords: [], cardSpritePath: "", effects: [], ethereal: false, fadeEffects: [],
+    keywords: [], cardSpritePath: "", effects: [], ethereal: false, unplayable: false, fadeEffects: [],
     composition: { primaryKind: "Track", trackAction: { role: E("trackRole")[0] || "", styleBundle: "", create: false },
       partAction: { action: "CreatePart", customLabel: "", musicianId: "" }, modifierEffectNames: [] },
     entry: { flags: [], starterCopies: 1, unlockId: "" } };
@@ -323,6 +323,7 @@ function toImport(c) {
   const kws = [];
   if (c.exhaustAfterPlay) kws.push("Exhaust");   // the tooltip tag travels with the rule, never alone
   if (c.ethereal) kws.push("Ethereal");
+  if (c.unplayable) kws.push("Unplayable");   // [ETEREA-2] the keyword is the rule
   if (kws.length) o.keywords = kws;
   if (c.cardSpritePath) o.cardSpritePath = c.cardSpritePath;
   o.effects = c.effects.map(effectRow);
@@ -602,7 +603,9 @@ function cardsView() {
     h("label", { class: "chk", style: "margin-top:8px" }, h("input", { type: "checkbox", id: "c-exh", checked: c.exhaustAfterPlay, onchange: e => { c.exhaustAfterPlay = e.target.checked; renderPreview(); } }),
       "Se agota (Exhaust): al jugarla sale del mazo hasta que termina el gig"),
     h("label", { class: "chk", style: "margin-top:8px" }, h("input", { type: "checkbox", id: "c-eth", checked: c.ethereal, onchange: e => { c.ethereal = e.target.checked; render(); } }),
-      "Etérea (Ethereal): si sigue en tu mano al acabar la canción, se desvanece y queda agotada hasta el final del concierto")));
+      "Etérea (Ethereal): si sigue en tu mano al acabar la canción, se desvanece y queda agotada hasta el final del concierto"),
+    h("label", { class: "chk", style: "margin-top:8px" }, h("input", { type: "checkbox", id: "c-unp", checked: c.unplayable, onchange: e => { c.unplayable = e.target.checked; renderPreview(); } }),
+      "Injugable (Unplayable): no se puede jugar, solo ocupa un sitio en la mano. Con Etérea, se va al acabar la canción y dispara sus efectos al desvanecerse")));
 
   // effects
   const effs = h("fieldset", {}, h("legend", {}, "Efectos"));
@@ -895,6 +898,7 @@ function effectLines(c) {
   if (c.ethereal && c.fadeEffects.length && !(c.kind === "Composition" && !c.isFinisher))
     lines.push(h("div", {}, h("i", {}, "Si se desvanece: efecto extra")));
   if (c.exhaustAfterPlay) lines.push(h("div", { class: "kw" }, "Se agota"));
+  if (c.unplayable) lines.push(h("div", { class: "kw" }, "Injugable"));
   if (c.ethereal) lines.push(h("div", { class: "kw" }, "Etérea"));
   return lines;
 }
@@ -971,6 +975,7 @@ function fromGame(g) {
   };
   c.effects = (g.effects || []).map(fromRow);
   c.ethereal = (g.keywords || []).includes("Ethereal");
+  c.unplayable = (g.keywords || []).includes("Unplayable");
   c.fadeEffects = (g.fadeEffects || []).map(fromRow);
   if (g.kind === "Composition") {
     c.composition.trackAction = { role: g.trackRole || "", styleBundle: g.styleBundlePath || "", create: false };

@@ -58,7 +58,13 @@ namespace ALWTTT.Managers
         FinisherTiming = 8,
 
         // [S10] Tutorial, song 2: one composition per loop, already used this loop.
-        OnePerLoop = 9
+        OnePerLoop = 9,
+
+        // [ETEREA-2 / D1=A] The card carries the Unplayable keyword: never playable.
+        KeywordUnplayable = 10,
+
+        // [KO-1] The card's musician collapsed and is KO for a few loops.
+        PerformerKo = 11
     }
 
     public class GigManager : MonoBehaviour
@@ -117,6 +123,11 @@ namespace ALWTTT.Managers
 
         public float BreakdownStressResetFraction => Mathf.Clamp01(DevTuning.Float(DevTuning.Keys.CollapseStress,
             meters != null ? meters.BreakdownStressResetFraction : 0.5f));   // [DEV-TUNING-1]
+        // [KO-1] Loops a musician is KO (no cards) after a collapse. 0 = off. F5 «colapso.ko».
+        [SerializeField, Min(0), Tooltip("[KO-1] Loops KO tras un colapso: ese músico no puede jugar cartas. 0 = sin KO.")]
+        private int collapseKoLoops = 3;
+        public int CollapseKoLoops => Mathf.Max(0, DevTuning.Int(DevTuning.Keys.CollapseKo, collapseKoLoops));
+        public int CollapseKoLoopsAsset => collapseKoLoops;
         // [S4b] Status left by a breakdown (was hardcoded "shaken").
         public string BreakdownStatusKey => meters != null && !string.IsNullOrEmpty(meters.BreakdownStatusKey) ? meters.BreakdownStatusKey : "exposed";
         public int BreakdownStatusStacks => meters != null ? meters.BreakdownStatusStacks : 1;
@@ -145,6 +156,8 @@ namespace ALWTTT.Managers
         [Header("S11: zoom de cámara (D3=B)")]
         [SerializeField] private S11ZoomSettings zoomSettings = new S11ZoomSettings();
         private S11CameraZoom _zoom;
+        /// <summary>[KO-1] A dramatic zoom is on screen: feedback about someone else can wait for it.</summary>
+        public bool ZoomBusy => _zoom != null && _zoom.Busy;
 
         /// <summary>[S11 / D3=B] Pull the gig camera onto <paramref name="target"/> for a
         /// key moment, if that moment and the F12 master switch are on.</summary>
@@ -2591,6 +2604,7 @@ namespace ALWTTT.Managers
             _songHypeStage = 0; // [B2 / #6] reset stage on song boundary
             _pendingSfxVibe = 0; // [S5a/T1] banked SFX is song-scoped; clear with the stage
             _s11VibePaid.Clear(); // [S11 / D23=A] installments are song-scoped too
+            _s11LoopsDone = 0; _s11LoopsTotal = 0;   // [INDIF-1]
             UpdateAudienceBeatIntensity();
             OnSongHypeChanged01?.Invoke(SongHype01);
 
@@ -2602,6 +2616,10 @@ namespace ALWTTT.Managers
 
         private void OnCompositionLoopFinished(LoopFeedbackContext loopCtx)
         {
+            // [KO-1] One loop less for every knocked-out musician.
+            if (CurrentMusicianCharacterList != null)
+                foreach (var koM in CurrentMusicianCharacterList) koM?.TickKoLoop();
+
             // [R5-c / D-R5-16=A] MUST run before TriggerAudienceMicroReactions:
             // that call is where ComputeHypeDelta runs and where the factor is
             // read (F-R5b-1). Unconditional call — the reset of the per-loop
@@ -2822,6 +2840,7 @@ namespace ALWTTT.Managers
         public bool CanConsumePlay(MusicianBase musician, bool isComposition)
         {
             if (musician == null || musician.Stats == null) return true;
+            if (musician.IsKo) return false;   // [KO-1]
             return musician.Stats.CanConsumePlay(isComposition);
         }
 
@@ -2835,6 +2854,12 @@ namespace ALWTTT.Managers
                 Debug.LogWarning($"{DebugTag} [ECON-1] TryConsumePlay with null " +
                     "musician/stats — play not budgeted.");
                 return true;
+            }
+
+            if (musician.IsKo)   // [KO-1] the one enforcement point of both play paths
+            {
+                Debug.Log($"[KO-1] Jugada DENEGADA: {musician.CharacterName} está KO ({musician.KoLoopsLeft} loop(s)).");
+                return false;
             }
 
             bool ok = musician.Stats.TryConsumePlay(isComposition);
@@ -3181,9 +3206,21 @@ namespace ALWTTT.Managers
         {
             if (def == null) return UnplayableReason.None;
 
+            // 0) [ETEREA-2 / D1=A] Unplayable keyword: first, so the hover names the real
+            //    reason instead of a timing or cost gate that happens to be closed too.
+            if (def.IsUnplayable) return UnplayableReason.KeywordUnplayable;
+
             // 1) Tutorial directive gates (beats 3/5, beat-3 allow-list).
             if (ALWTTT.Tutorial.TutorialInputGate.BlocksCardDrag(def))
                 return UnplayableReason.TutorialGate;
+
+            // 1b) [KO-1] The card's own musician is knocked out. Statically resolvable payers
+            //     only (D5 scoping): an AnyMusician card is denied at the drop, on the KO musician.
+            if (def.FixedPerformerType != MusicianCharacterType.None)
+            {
+                var koPayer = ResolveMusicianByType(def.FixedPerformerType);
+                if (koPayer != null && koPayer.IsKo) return UnplayableReason.PerformerKo;
+            }
 
             // [S10] Tutorial, song 2: the other compositions wait for the next loop
             // (playtest 25-nov: they silently refused to play).
@@ -3890,12 +3927,50 @@ namespace ALWTTT.Managers
         private int S11VibePaid(AudienceCharacterBase a)
             => a != null && _s11VibePaid.TryGetValue(a, out var v) ? v : 0;
 
+        // [INDIF-1] Loops finished / loops of the part, as of the last loop end (0 = not yet).
+        private int _s11LoopsDone, _s11LoopsTotal;
+
+        /// <summary>
+        /// [INDIF-1] How much of what this song still owes a member gets past its Indifference.
+        /// Indifference is spent one stack per blocked hit, and the song pays in instalments
+        /// (S11PayLoopVibe: one per loop but the last, then the song end pays the rest), so the
+        /// first <paramref name="stacks"/> instalments still to come are lost and the others get
+        /// through. Same schedule as the payout, read at today's song value. Not counted: hits
+        /// nobody can foresee (a Finisher, a Vibe card, Earworm), which spend stacks earlier and
+        /// only make the real result better than this number.
+        /// </summary>
+        private int S11ThroughIndifference(int songTotal, int paid, int stacks, out int lost)
+        {
+            lost = 0;
+            int owed = Mathf.Max(0, songTotal - paid);
+            if (stacks <= 0 || owed <= 0) return owed;
+
+            var pd = GameManager != null ? GameManager.PersistentGameplayData : null;
+            bool instalments = s11LoopVibeShare > 0f && !(pd != null && pd.TutorialRun);
+            int total = _s11LoopsTotal > 0 ? _s11LoopsTotal : 2;   // before the first loop ends: the usual 2
+            int done = _s11LoopsTotal > 0 ? _s11LoopsDone : 0;
+
+            int running = paid, through = 0, left = stacks;
+            if (instalments)
+                for (int k = done + 1; k < total; k++)
+                {
+                    int chunk = Mathf.FloorToInt(songTotal * s11LoopVibeShare * k / total) - running;
+                    if (chunk <= 0) continue;            // an empty instalment is not a hit
+                    running += chunk;
+                    if (left > 0) { left--; lost += chunk; } else through += chunk;
+                }
+            int rest = songTotal - running;              // the song-end payout
+            if (rest > 0) { if (left > 0) lost += rest; else through += rest; }
+            return through;
+        }
+
         private void S11PayLoopVibe(LoopFeedbackContext loopCtx)
         {
             if (s11LoopVibeShare <= 0f || CurrentAudienceCharacterList == null) return;
             if (_session != null && _session.LastFinishedLoopWasBonus) return;
             int total = loopCtx.LoopsInPart;
             int done = loopCtx.LoopIndexWithinPart + 1;
+            _s11LoopsDone = done; _s11LoopsTotal = total;   // [INDIF-1] the projection counts the hits left
             if (total <= 1 || done >= total) return;   // last loop: the song end pays the rest
             var pd = GameManager != null ? GameManager.PersistentGameplayData : null;
             if (pd != null && pd.TutorialRun) return;   // the tutorial teaches the song-end payout
@@ -4986,10 +5061,19 @@ namespace ALWTTT.Managers
             var gate = stats != null
                 ? stats.PreviewIncomingVibe(aud.Statuses, p.Subtotal)
                 : new IncomingVibePreview(p.Subtotal, p.Subtotal, 0, 0, 1f);
-            p.Indifferent = gate.IndifferenceStacks > 0;
+            p.IndifferenceStacks = gate.IndifferenceStacks;
+            // [INDIF-1] With stacks, the gate's answer for ONE hit is 0, but the song pays in
+            // several: count the instalments the stacks will eat and gate the rest.
+            if (stats != null && gate.IndifferenceStacks > 0 && p.Subtotal > 0)
+            {
+                int through = S11ThroughIndifference(p.LAfterFlow + sfxPart, S11VibePaid(aud),
+                    gate.IndifferenceStacks, out p.IndifferenceBlocked);
+                gate = stats.PreviewIncomingVibe(aud.Statuses, through, ignoreIndifference: true);
+            }
             p.CaptivatedStacks = gate.CaptivatedStacks;
             p.CaptivatedMult = gate.CaptivatedMult;
             p.Final = p.Blocked ? 0 : gate.Applied;
+            p.Indifferent = p.IndifferenceStacks > 0 && p.Final <= 0;
 
             p.TargetCurrentVibe = stats != null ? stats.CurrentVibe : 0;
             p.Ko = stats != null && !stats.IsConvinced

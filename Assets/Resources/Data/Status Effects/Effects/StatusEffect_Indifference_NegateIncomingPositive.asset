@@ -19,9 +19,9 @@ MonoBehaviour:
   primitiveDatabase: {fileID: 11400000, guid: 4356d2d59e40392479cc4a48e2c2bf0d, type: 2}
   stackMode: 0
   maxStacks: 5
-  decayMode: 1
+  decayMode: 0
   durationTurns: 0
-  tickTiming: 8
+  tickTiming: 0
   valueType: 0
   isBuff: 1
   iconSprite: {fileID: -3721948552527182356, guid: 9b476237b83113e40b8545208c70072f, type: 3}

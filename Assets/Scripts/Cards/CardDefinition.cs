@@ -212,6 +212,11 @@ namespace ALWTTT.Cards
         // hand when the song ends is exhausted (DeckManager.FadeEtherealHand).
         public bool IsEthereal => keywords != null && keywords.Contains(SpecialKeywords.Ethereal);
 
+        // [ETEREA-2 / D1=A] Same idea: the keyword IS the rule. An unplayable card cannot be played
+        // from the hand (GigManager.EvaluateCardPlayability, HandController drag gate); it only
+        // takes a slot. With Ethereal it leaves at song end and fires its fade effects.
+        public bool IsUnplayable => keywords != null && keywords.Contains(SpecialKeywords.Unplayable);
+
         public AudioActionType AudioType => audioType;
         public CardAnimationData MusicianAnimation => musicianAnimation;
 

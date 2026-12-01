@@ -48,6 +48,14 @@ namespace ALWTTT.Cards
             if (card == null) return string.Empty;
             if (!card.HasPayload) return "Missing payload.";   // authoring-error diagnostic
 
+            // [ETEREA-2] An Unplayable card has no "on play": "Sin efectos" + "efecto extra" told the
+            // player nothing (playtest 2026-12-01). Its face says the rule in words and, when it is
+            // Ethereal, the fade effects themselves: the list is the whole meaning of the card and
+            // is short (D6=A moved long lists to the hover; this is the exception, not a reversal).
+            // Same for an action card with nothing on play and something on fade (Abucheo, D5c:
+            // you pay to throw it away).
+            if (card.IsUnplayable || IsFadeOnlyAction(card, stats)) return BuildUnplayableFace(card, stats);
+
             string body;
             if (card.IsFinisher)                                   // [ECON-2]
                 body = BuildFinisherDescription(card, stats, statusGlyphOnly: CardFacePresentation.UseSymbols);
@@ -91,6 +99,30 @@ namespace ALWTTT.Cards
             string fade = FadeEffectsText(card, stats, statusGlyphOnly: false);
             return fade == null ? detail
                 : detail + "\n\n<b>" + GameText.Format(UiCardOnFade) + "</b>\n" + fade;
+        }
+
+        private static bool IsFadeOnlyAction(CardDefinition card, BandCharacterStats stats)
+        {
+            if (!(card.Payload is ActionCardPayload a)) return false;
+            if (a.Effects != null && a.Effects.Count > 0) return false;
+            return FadeEffectsText(card, stats, statusGlyphOnly: false) != null;
+        }
+
+        private static string BuildUnplayableFace(CardDefinition card, BandCharacterStats stats)
+        {
+            var sb = new StringBuilder();
+            var kws = card.Keywords;
+            for (int i = 0; kws != null && i < kws.Count; i++)
+            {
+                ConceptTooltipResolver.TryGetKeywordText(kws[i], out var kwName, out _);
+                if (string.IsNullOrEmpty(kwName)) kwName = kws[i].ToString();
+                if (sb.Length > 0) sb.Append(' ');
+                sb.Append("<b>").Append(kwName).Append(".</b>");
+            }
+            string fade = FadeEffectsText(card, stats, statusGlyphOnly: CardFacePresentation.UseSymbols);
+            if (fade != null)
+                sb.Append('\n').Append("<i>").Append(GameText.Format(UiCardOnFade)).Append("</i> ").Append(fade);
+            return sb.ToString();
         }
 
         /// <summary>[ETEREA-1 / 3c] What the card does if it fades: only Ethereal cards fade,

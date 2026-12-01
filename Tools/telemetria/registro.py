@@ -96,6 +96,8 @@ METRICAS = [
     ("bignum_fallos", m_bignum_fallos),
     # [ETEREA-1] cartas etéreas que se desvanecieron sin jugarse ("" = registro anterior a v5)
     ("desvanecidas", lambda g: "" if g.get("schemaVersion", 0) < 5 else len(g.get("fades") or [])),
+    # [ETEREA-2] cartas que el público metió en la mano o el mazo ("" = registro anterior a v6)
+    ("recibidas", lambda g: "" if g.get("schemaVersion", 0) < 6 else len(g.get("received") or [])),
     ("banda", lambda g: "+".join(g.get("roster") or [])),
     ("de_fabrica", lambda g: "" if g.get("factory") is None else (1 if g["factory"] else 0)),
     ("ajustes", lambda g: g.get("tuning") or ""),

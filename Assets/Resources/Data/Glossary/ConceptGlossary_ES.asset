@@ -147,7 +147,7 @@ MonoBehaviour:
       que inflige este miembro del p\xFAblico; pierde 1 nivel por turno del jugador."
   - id: indifference
     displayName: Indiferencia
-    description: Inmune al Vibe.
+    description: "Bloquea el pr\xF3ximo cobro de <link=vibe>Vibe</link> por cada nivel. Cada cobro bloqueado gasta un nivel."
   - id: shaken
     displayName: Shaken
     description: "Se aplica cuando un m\xFAsico <link=breakdown>colapsa</link>. Dura
@@ -199,8 +199,7 @@ MonoBehaviour:
       y luego le carga el <link=stress>Stress</link>."
   - id: ab_indifference
     displayName: Indiferencia
-    description: 'Pasa de la banda. Gana <link=indifference>Indiferencia</link>:
-      mientras dure, no le llega nada de <link=vibe>Vibe</link>.'
+    description: "Pasa de la banda. Gana <link=indifference>Indiferencia</link>: bloquea los pr\xF3ximos cobros de <link=vibe>Vibe</link>, uno por nivel."
   - id: ab_scathing_review
     displayName: "Cr\xEDtica Mordaz"
     description: "Publica una cr\xEDtica demoledora contra un m\xFAsico. Le carga
@@ -353,8 +352,7 @@ MonoBehaviour:
       m\xE1s el de su <link=hyped>Exaltado</link>."
   - id: ab_boo
     displayName: "\xA1BBUUU!"
-    description: "Abuchea a un m\xFAsico con todo el pecho. Carga <link=stress>Stress</link>;
-      pega m\xE1s si est\xE1 <link=hyped>Exaltado</link>."
+    description: "Abuchea a un m\xFAsico con todo el pecho. Carga <link=stress>Stress</link>; pega m\xE1s si est\xE1 <link=hyped>Exaltado</link>. Mete un Abucheo en tu mano."
   - id: ab_egg_one
     displayName: Primer huevo
     description: Pone un huevo. Recupera <link=vibe>Vibe</link> y gana <link=hyped>Exaltado</link>.
@@ -391,6 +389,9 @@ MonoBehaviour:
     displayName: Resoplido
     description: "Suelta el aire de golpe: carga <link=stress>Stress</link> a un
       m\xFAsico."
+  - id: unplayable
+    displayName: "Injugable"
+    description: "No se puede jugar. Solo ocupa un sitio en tu mano."
   cardNames:
   - id: 3_Action_001
     displayName: Conteo
@@ -524,6 +525,8 @@ MonoBehaviour:
     displayName: Wormus Modal
   - id: wormus_test
     displayName: Wormus Test
+  - id: abucheo
+    displayName: "Abucheo"
   templates:
   - id: fx_no_effects
     text: Sin efectos.
@@ -609,6 +612,8 @@ MonoBehaviour:
     text: "+ {0} SFX \u2192 {1}"
   - id: ui_aud_vibe_indifferent
     text: "{0} \u2192 0"
+  - id: ui_aud_vibe_indifferent_partial
+    text: "{0} \xD7{1}: bloquea {2} \u2192 {3}"
   - id: ui_aud_vibe_ko
     text: "\xA1Esta canci\xF3n lo convence!"
   - id: ui_aud_eff_super
@@ -909,9 +914,10 @@ MonoBehaviour:
     text: Aguante {0}/{1}
   - id: ui_mus_meter_shield
     text: "Aguante {0}/{1} \xB7 Compostura {2}"
+  - id: ui_mus_ko
+    text: "<b>KO</b>: no juega cartas durante {0} loop(s) m\xE1s."
   - id: ui_mus_breakdown_rule
-    text: "A 0 colapsa: queda <link=exposed>Expuesto</link> y la banda pierde 1 de
-      <link=cohesion>cohesi\xF3n</link>."
+    text: "A 0 colapsa: queda KO unos loops (no juega cartas) y <link=exposed>Expuesto</link>, y la banda pierde 1 de <link=cohesion>cohesi\xF3n</link>."
   - id: ui_tip_concepts_hint
     text: "<i>Mant\xE9n Shift para ver los conceptos</i>"
   - id: ui_aud_hit_one
@@ -953,6 +959,10 @@ MonoBehaviour:
     text: "Este m\xFAsico ya us\xF3 una carta de acci\xF3n este turno."
   - id: ui_unplayable_budget_composition
     text: "Este m\xFAsico ya us\xF3 una carta de composici\xF3n este turno."
+  - id: ui_unplayable_keywordunplayable
+    text: "Injugable: esta carta no se puede jugar."
+  - id: ui_unplayable_performerko
+    text: "Su m\xFAsico est\xE1 KO: colaps\xF3 y no puede jugar cartas durante unos loops."
   shouts:
   - id: shout_ab_croak
     lines:

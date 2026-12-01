@@ -44,7 +44,7 @@ namespace ALWTTT.DevMode
     public static class DevRunTelemetryLogger
     {
         private const string Tag = "[DevRunTelemetryLogger]";
-        private const int SchemaVersion = 5; // [S6] v2: lineupId · [DEV-TUNING-1] v3: factory, tuning · [BAL-1] v4: balance · [ETEREA-1] v5: fades
+        private const int SchemaVersion = 6; // [S6] v2: lineupId · [DEV-TUNING-1] v3: factory, tuning · [BAL-1] v4: balance · [ETEREA-1] v5: fades · [ETEREA-2] v6: received
 
         // ---------------------------------------------------------------
         // Record DTOs (JsonUtility-serializable)
@@ -71,6 +71,17 @@ namespace ALWTTT.DevMode
             public List<PlayCountRecord> playCounts = new List<PlayCountRecord>();
             public ALWTTT.Data.BalanceTrace.GigTrace balance;               // [BAL-1] v4: loops, canciones, Finishers
             public List<FadeRecord> fades = new List<FadeRecord>();       // [ETEREA-1] v5: cartas etéreas desvanecidas
+            public List<ReceivedRecord> received = new List<ReceivedRecord>();   // [ETEREA-2] v6: cartas que metió el público
+        }
+
+        /// <summary>[ETEREA-2] A card an audience member slipped into the hand or the piles.</summary>
+        [Serializable]
+        private class ReceivedRecord
+        {
+            public string cardId;
+            public int songIndex;        // PD.CurrentSongIndex when it arrived (songs already played)
+            public string from;          // audience CharacterId
+            public string destination;   // "hand" | "draw" | "discard" (a full hand lands in "discard")
         }
 
         /// <summary>[ETEREA-1 / 3f] An Ethereal card that was still in hand when its song ended.</summary>
@@ -121,6 +132,7 @@ namespace ALWTTT.DevMode
         private static int _loopsThisGig;
         private static readonly List<PlayRecord> _plays = new List<PlayRecord>();
         private static readonly List<FadeRecord> _fades = new List<FadeRecord>();   // [ETEREA-1]
+        private static readonly List<ReceivedRecord> _received = new List<ReceivedRecord>();   // [ETEREA-2]
 
         /// <summary>Full path of the most recent record write (empty until the
         /// first gig resolves). Surfaced by the Dev Stats tab.</summary>
@@ -146,6 +158,7 @@ namespace ALWTTT.DevMode
             bus.Subscribe<GigOutcomeEvent>(OnGigOutcome);
             ALWTTT.Data.BalanceTrace.Changed += OnBalanceChanged;   // [BAL-1]
             DeckManager.EtherealFaded += OnEtherealFaded;           // [ETEREA-1]
+            DeckManager.AudienceCardAdded += OnAudienceCardAdded;   // [ETEREA-2]
             _initialized = true;
             Debug.Log($"{Tag} Initialized (session {SessionId}). Records → {OutputDirectory()}");
         }
@@ -163,6 +176,7 @@ namespace ALWTTT.DevMode
             }
             ALWTTT.Data.BalanceTrace.Changed -= OnBalanceChanged;
             DeckManager.EtherealFaded -= OnEtherealFaded;
+            DeckManager.AudienceCardAdded -= OnAudienceCardAdded;
             _initialized = false;
         }
 
@@ -175,8 +189,23 @@ namespace ALWTTT.DevMode
         {
             _plays.Clear();
             _fades.Clear();
+            _received.Clear();
             _loopsThisGig = 0;
             _requiredSongCount = e.RequiredSongCount;
+        }
+
+        // [ETEREA-2] One record per card the audience adds (DeckManager.AddAudienceCard).
+        private static void OnAudienceCardAdded(ALWTTT.Cards.CardDefinition def, string from, string destination)
+        {
+            if (def == null) return;
+            var pd = GameManager.Instance != null ? GameManager.Instance.PersistentGameplayData : null;
+            _received.Add(new ReceivedRecord
+            {
+                cardId = def.Id,
+                songIndex = pd != null ? pd.CurrentSongIndex : -1,
+                from = from,
+                destination = destination
+            });
         }
 
         // [ETEREA-1 / 3f] Fades fire on OnGigSongFeedbackReady, before GigManager advances
@@ -258,6 +287,7 @@ namespace ALWTTT.DevMode
             {
                 _plays.Clear();
                 _fades.Clear();
+                _received.Clear();
                 _loopsThisGig = 0;
             }
         }
@@ -300,7 +330,8 @@ namespace ALWTTT.DevMode
                 loopsPlayed = _loopsThisGig,
                 requiredSongCount = _requiredSongCount,
                 plays = new List<PlayRecord>(_plays),
-                fades = new List<FadeRecord>(_fades)
+                fades = new List<FadeRecord>(_fades),
+                received = new List<ReceivedRecord>(_received)
             };
 
             // Encounter label — same fallback chain LoseGig uses.

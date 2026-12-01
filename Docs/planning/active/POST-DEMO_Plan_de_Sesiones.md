@@ -145,7 +145,23 @@ Sin sesión asignada todavía; encaja con A7 (EDITORES-1) o con una sesión de U
 
 ## Añadido el 2026-12-01 (ETEREA-1): cartas que el público mete en tu mazo
 
-ETEREA-1 deja hecho Ethereal (se desvanece al acabar la canción, con efectos al desvanecerse). Es la base de esto. Sin sesión asignada.
+ETEREA-1 deja hecho Ethereal (se desvanece al acabar la canción, con efectos al desvanecerse). Es la base de esto.
+
+**Estado (2026-12-01):** ETEREA-2 **hecha** (Injugable, acción de público `AddCardToDeck`, Abucheo de El jefe; `SSoT_Card_System` §3.3.5). Siguen, por orden:
+
+1. **DESCARTE-1 · descartar y agotar cartas de la mano** (`ARRANQUE_DESCARTE-1.md`). Fase A, sin elegir (al azar, con filtro por palabra clave); fase B, elegir la carta (DESCARTE-2 si no cabe). Es la respuesta del jugador a las cartas del público y lo que da sentido a Injugable. Candidata a entrar antes del 11-dic solo en su fase A.
+2. **ETEREA-3 · maldiciones** (alcance: la partida). Ver abajo. Después de la demo salvo decisión de Claudio.
+
+Notas del playtest del 2026-12-01 (Claudio), sin sesión asignada:
+
+- **Cartas de composición con efecto, al menos las de recompensa.** Ejemplos de Claudio: una de Sibi que da 3 de Compostura a un músico al azar cada loop que esté sonando; otra que sube el Flow. Necesita un efecto «por loop mientras suena» (hoy solo existe `AddInspirationPerLoop`) y su texto en la cara de composición. Candidata a CARTAS-EFECTO-1.
+- **Previsión de Vibe con Indiferencia** (INDIF-1): hecha el mismo día (cuenta los cobros que quedan en la canción).
+- **La carta de una habilidad, con Shift.** El tooltip de «¡BBUUU!» solo dice «Mete un Abucheo en tu mano»; con Shift debería salir la carta entera al lado (Monster Train). Va con la sesión de tooltips o con DESCARTE-2.
+- **FOCO-1 · que no se pierda lo que pasa a la vez** (Claudio, 2026-12-01: «con tanto enfoque, se pierde todo lo que ocurre en ese momento»). Cola de presentación con prioridad (un protagonista cada vez, como la cola de acciones de *Slay the Spire*), reglas de cuándo hay zoom (hoy: convencido, colapso, Gran Final y golpe de carta etérea; en una partida se descartaron tres por solaparse), y marcas persistentes para los estados (KO, Indiferencia) en lugar de textos flotantes. Parche ya hecho: los textos de KO esperan a que acabe el zoom. Va con `reference/ideas/2026-12-01_comunicacion_visual_y_sonora.md` y `Design_Sensory_Contract_v0_1.md`.
+- **SFX por personaje.** No hay lista de qué sonidos necesita cada personaje: existen perfiles solo para Kid y Cool Dude (`Resources/Data/Characters/Audience/Sxf Profiles/`) y la auditoría del banco (`SoundBankSO ▸ Audit SFX Coverage`). Hacer el listado (por personaje: ataque, habilidad, convencido, colapso, golpe recibido, bloqueo) como pedido para el equipo de música.
+- **Rayas y Abucheo:** la habilidad se pensó primero para Rayas; si se quiere un espectador de gig 1 que meta cartas, la acción `AddCardToDeck` ya sirve para cualquiera.
+
+Texto original del pedido:
 
 - **ETEREA-2 · cartas de estado del público (alcance: un gig).** Un grito o una acción del público mete una carta en tu
   mano o en tu mazo («Abucheo», «Petición»…). Como *Dazed* o *Wound* de *Slay the Spire*: ocupan sitio y se van al acabar el gig.

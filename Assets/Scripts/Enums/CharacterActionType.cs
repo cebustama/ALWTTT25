@@ -24,6 +24,11 @@ namespace ALWTTT.Enums
         // Reads StatusEffectSO from CharacterActionData.StatusEffect; uses ActionValue as stacksDelta.
         ApplyStatusEffect = 11,
 
+        // [ETEREA-2 / D3] The audience slips a card into the player's hand or piles for this gig
+        // (StS Dazed / Wound). Reads CharacterActionData.CardToAdd + CardDestination; ActionValue
+        // is the number of copies (rounded, min 1). Target the action at Self.
+        AddCardToDeck = 12,
+
         GainInspiration = 100,
         LoseInspiration = 101
     }

@@ -155,6 +155,9 @@ namespace ALWTTT.Tooltips
                 transform.parent = null;
                 Instance = this;
                 DontDestroyOnLoad(gameObject);
+                // [ETEREA-2 / playtest 2026-12-01] This object outlives the scene, its panels with
+                // it: a hover open when the gig ended stayed on the menu. Close them on every load.
+                UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoadedHideTooltips;
             }
             else
             {
@@ -400,6 +403,9 @@ namespace ALWTTT.Tooltips
             TooltipController.Reposition();
             return true;
         }
+
+        private void OnSceneLoadedHideTooltips(UnityEngine.SceneManagement.Scene _,
+            UnityEngine.SceneManagement.LoadSceneMode __) => HideTooltip();
 
         public void HideTooltip()
         {

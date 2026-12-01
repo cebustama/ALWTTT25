@@ -140,6 +140,11 @@ MonoBehaviour:
     m_Name: kw_ethereal
   - m_ElementType: 2
     m_Unicode: 65534
+    m_GlyphIndex: 19
+    m_Scale: 1.6
+    m_Name: kw_unplayable
+  - m_ElementType: 2
+    m_Unicode: 65534
     m_GlyphIndex: 20
     m_Scale: 1.6
     m_Name: sc_trackonly

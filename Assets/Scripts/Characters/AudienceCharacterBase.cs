@@ -1016,7 +1016,9 @@ namespace ALWTTT.Characters.Audience
                 var p = new CharacterActionParameters(
                     value, this, target, ctx,
                     duration: reactionDuration,
-                    statusEffect: action.StatusEffect);
+                    statusEffect: action.StatusEffect,
+                    cardToAdd: action.CardToAdd,               // [ETEREA-2]
+                    cardDestination: action.CardDestination);
 
                 executor.DoAction(p);
 

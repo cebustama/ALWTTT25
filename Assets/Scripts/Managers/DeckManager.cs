@@ -138,6 +138,8 @@ namespace ALWTTT.Managers
         private Vector3 fadeCenterLocal = new Vector3(0f, 1.2f, -0.5f);
         [SerializeField, Min(0f)] private float fadeRiseSeconds = 0.35f;
         [SerializeField, Min(0f)] private float fadeHoldSeconds = 0.7f;
+        [SerializeField, Min(0f), Tooltip("[ETEREA-2] Extra hold when the fade effects hurt a musician, so the hit is read.")]
+        private float fadeHitExtraHoldSeconds = 0.9f;
         [SerializeField, Min(0f)] private float fadeExitSeconds = 0.45f;
         [SerializeField, Min(0.1f)] private float fadePopScale = 1.3f;
         [SerializeField, Min(0.1f)] private float fadeLabelSize = 1f;
@@ -203,11 +205,34 @@ namespace ALWTTT.Managers
                 hc.transform.TransformPoint(fadeLabelOffsetLocal),
                 ALWTTT.Tooltips.GameText.Format(ALWTTT.Tooltips.GameTextTemplateIds.UiCardFading),
                 fadeLabelColor, fadeLabelSize, card.gameObject.layer, 500);
+            // [ETEREA-2 / playtest 2026-12-01] "No se nota": when the fade hurts a musician, say so.
+            // Who took it is read from the Stress pools around the effects (targets are random):
+            // a sound, a zoom on that musician and a longer hold before the card leaves.
+            var gmHit = GigManager.Instance;
+            var band = gmHit != null ? gmHit.CurrentMusicianCharacterList : null;
+            var before = new List<int>();
+            if (band != null) foreach (var m in band) before.Add(m != null && m.MusicianStats != null ? m.MusicianStats.CurrentStress : 0);
             RunFadeEffectsFor(def);
-            for (float e = 0f; e < fadeHoldSeconds; e += Time.deltaTime)
+            ALWTTT.Characters.Band.MusicianBase hurt = null; int worst = 0;
+            if (band != null)
+                for (int i = 0; i < band.Count && i < before.Count; i++)
+                {
+                    var m = band[i];
+                    int d = m != null && m.MusicianStats != null ? Mathf.Abs(m.MusicianStats.CurrentStress - before[i]) : 0;
+                    if (d > worst) { worst = d; hurt = m; }
+                }
+            float hold = fadeHoldSeconds;
+            if (hurt != null)
+            {
+                hold += fadeHitExtraHoldSeconds;
+                AudioManager.Instance?.PlayOneShot(ALWTTT.Characters.S11AudienceJuice.Clip("CardSFX-AddStress"), jitter: false);
+                gmHit.RequestZoom(hurt.transform, S11ZoomMoment.FadeHit);
+                Debug.Log($"[ETEREA-2] golpe al desvanecerse: {hurt.name} ({worst} de Stress) | zoom + espera {hold:0.0}s");
+            }
+            for (float e = 0f; e < hold; e += Time.deltaTime)
             {
                 if (card == null) yield break;
-                float k = e / Mathf.Max(0.0001f, fadeHoldSeconds);
+                float k = e / Mathf.Max(0.0001f, hold);
                 t.localScale = sPop * (1f + 0.06f * Mathf.Sin(k * Mathf.PI));   // a breath, not a shake
                 yield return null;
             }
@@ -345,6 +370,213 @@ namespace ALWTTT.Managers
             }
             HandController?.Hand?.Remove(card);
             if (destroy && card.gameObject != null) Destroy(card.gameObject);
+        }
+
+        // ---- [ETEREA-2] Cards the audience slips in (gig scope) ---------------------------
+        // The card goes into the piles only, never into PersistentGameplayData: GigManager.SetupDeck
+        // (ClearAll + SetGameDeck) rebuilds the piles from the run deck at every gig start and
+        // ClearPiles runs at gig end, so it is gone with the gig and needs no clean-up (D4).
+
+        /// <summary>[ETEREA-2] Raised once per card added by the audience: card, who gave it
+        /// (CharacterId or name), where it landed ("hand" | "draw" | "discard"). Read-only
+        /// listeners (dev telemetry).</summary>
+        public static event Action<CardDefinition, string, string> AudienceCardAdded;
+
+        [Header("Card from the audience (ETEREA-2)")]
+        [SerializeField] private bool animateArrival = true;
+        [SerializeField, Min(0f)] private float arrivalFlySeconds = 0.45f;
+        [SerializeField, Min(0f)] private float arrivalHoldSeconds = 0.6f;
+        [SerializeField, Min(0f)] private float arrivalExitSeconds = 0.4f;
+        [SerializeField] private Color arrivalLabelColor = new Color(0.72f, 0.66f, 0.95f);
+
+        /// <summary>[ETEREA-2 / D2=A] Adds <paramref name="count"/> copies of a card given by an
+        /// audience member. Hand: seen at once; a full hand (or no hand) sends it to the discard
+        /// pile. DrawPile: shuffled in. The piles change in this frame; only the show is animated.</summary>
+        public void AddAudienceCard(CardDefinition def, int count,
+            ALWTTT.Actions.AudienceCardDestination destination, ALWTTT.Characters.CharacterBase source)
+        {
+            if (def == null || count <= 0) return;
+            string from = source is ALWTTT.Characters.Audience.AudienceCharacterBase a && !string.IsNullOrEmpty(a.CharacterId)
+                ? a.CharacterId : (source != null ? source.name : "?");
+
+            for (int i = 0; i < count; i++)
+            {
+                string landed;
+                switch (destination)
+                {
+                    case ALWTTT.Actions.AudienceCardDestination.DrawPile:
+                        DrawPile.Insert(UnityEngine.Random.Range(0, DrawPile.Count + 1), def);
+                        landed = "draw";
+                        break;
+
+                    case ALWTTT.Actions.AudienceCardDestination.DiscardPile:
+                        DiscardPile.Add(def);
+                        landed = "discard";
+                        break;
+
+                    default:
+                        landed = TryAddAudienceCardToHand(def, source) ? "hand" : "discard";
+                        if (landed == "discard") { DiscardPile.Add(def); ShowAudienceCardToDiscard(def, source); }
+                        break;
+                }
+
+                Debug.Log($"[ETEREA-2] carta del público: {CardNames(new[] { def })} ← {from} → " +
+                          $"{(landed == "hand" ? "mano" : landed == "draw" ? "mazo de robo" : "descarte")}" +
+                          (destination == ALWTTT.Actions.AudienceCardDestination.Hand && landed != "hand" ? " (mano llena)" : "") +
+                          $" | mano ({HandPile.Count}/{MaxHandSize}) · mazo {DrawPile.Count} · descarte {DiscardPile.Count}");
+
+                try { AudienceCardAdded?.Invoke(def, from, landed); }
+                catch (Exception ex) { Debug.LogError($"[ETEREA-2] AudienceCardAdded listener failed: {ex}"); }
+            }
+
+            if (UIManager != null && UIManager.GigCanvas != null)
+                UIManager.GigCanvas.SetPileTexts();
+        }
+
+        private bool TryAddAudienceCardToHand(CardDefinition def, ALWTTT.Characters.CharacterBase source)
+        {
+            var hc = HandController;
+            if (hc == null || hc.DrawTransform == null || GameManager == null || GameManager.GameplayData == null)
+                return false;
+            if (HandPile.Count >= MaxHandSize) return false;
+
+            var built = BuildArrivalCard(def, hc);
+            if (built == null) return false;
+
+            hc.AddCardToHand(built);
+            HandPile.Add(def);
+
+            if (animateArrival && isActiveAndEnabled)
+                StartCoroutine(ArrivalRoutine(built, def, hc, source, toDiscard: false));
+            else EndArrivalWithoutShow(hc);
+            return true;
+        }
+
+        // Hand full (or no hand): the pile already has the card; this is only the show. The object
+        // is never in the hand: it flies to the centre like any arrival and then to the discard pile.
+        private void ShowAudienceCardToDiscard(CardDefinition def, ALWTTT.Characters.CharacterBase source)
+        {
+            var hc = HandController;
+            if (!animateArrival || !isActiveAndEnabled || hc == null || hc.DrawTransform == null ||
+                GameManager == null) return;
+            var built = BuildArrivalCard(def, hc);
+            if (built == null) return;
+            StartCoroutine(ArrivalRoutine(built, def, hc, source, toDiscard: true));
+        }
+
+        // The audience acts with the hand hidden (CompositionSession.End hides it). Show it before
+        // building: a card built under an inactive parent starts inactive.
+        private CardBase BuildArrivalCard(CardDefinition def, HandController hc)
+        {
+            bool wasVisible = hc.gameObject.activeSelf;
+            if (animateArrival && !wasVisible) { hc.gameObject.SetActive(true); _arrivalShowedHand = true; }
+
+            var built = GameManager.BuildAndGetCard(def, hc.DrawTransform);
+            if (built == null)
+            {
+                Debug.LogError($"[ETEREA-2] BuildAndGetCard devolvió null para '{def.Id}'.");
+                EndArrivalWithoutShow(hc);
+            }
+            return built;
+        }
+
+        private void EndArrivalWithoutShow(HandController hc)
+        {
+            if (!_arrivalShowedHand || _arrivalsRunning != 0) return;
+            hc.gameObject.SetActive(false);
+            _arrivalShowedHand = false;
+        }
+
+        private int _arrivalsRunning;
+        private bool _arrivalShowedHand;   // an arrival turned the hidden hand on: turn it off after the last one
+
+        // The piles are already true. The show overrides the card's transform after
+        // HandController.Update: it appears over the audience member that gave it, flies to the
+        // centre, shows its name, and then travels to where it really went, with the arrival's
+        // easing in reverse: down into the hand (the hand then pulls it into its slot) or, when the
+        // hand was full, into the discard pile (and the object is destroyed there).
+        private System.Collections.IEnumerator ArrivalRoutine(CardBase card, CardDefinition def,
+            HandController hc, ALWTTT.Characters.CharacterBase source, bool toDiscard)
+        {
+            _arrivalsRunning++;
+            if (_arrivalShowedHand) hc.DisableDragging();
+
+            var t = card.transform;
+            Vector3 sBase = t.localScale;
+            Vector3 center = hc.transform.TransformPoint(fadeCenterLocal);
+            Vector3 start = center + hc.transform.up * 1.5f;
+            var mainCam = Camera.main;
+            var handCam = hc.Cam;
+            if (source != null && mainCam != null && handCam != null)
+            {
+                // Same screen point as the audience member, at the hand's depth in the hand camera.
+                var anchor = source.TextSpawnRoot != null ? source.TextSpawnRoot : source.transform;
+                Vector3 sp = mainCam.WorldToScreenPoint(anchor.position);
+                float depth = handCam.WorldToScreenPoint(center).z;
+                if (sp.z > 0f && depth > 0f)
+                    start = handCam.ScreenToWorldPoint(new Vector3(sp.x, sp.y, depth));
+            }
+            Quaternion rUp = hc.transform.rotation;
+            Vector3 sPop = sBase * fadePopScale;
+
+            // 1) from the audience member to the centre, growing
+            for (float e = 0f; e < arrivalFlySeconds; e += Time.deltaTime)
+            {
+                if (card == null) break;
+                float k = Mathf.SmoothStep(0f, 1f, e / arrivalFlySeconds);
+                t.position = Vector3.Lerp(start, center, k);
+                t.rotation = rUp;
+                t.localScale = Vector3.Lerp(sBase * 0.3f, sPop, k);
+                yield return new WaitForEndOfFrame();   // after HandController.Update: this pose wins
+            }
+
+            // 2) shown to the player, with its name
+            if (card != null)
+            {
+                FxManager.Instance?.SpawnPunchTextOnLayer(
+                    hc.transform.TransformPoint(fadeLabelOffsetLocal),
+                    "+ " + ALWTTT.Tooltips.GameText.CardName(def),
+                    arrivalLabelColor, fadeLabelSize, card.gameObject.layer, 500);
+
+                for (float e = 0f; e < arrivalHoldSeconds; e += Time.deltaTime)
+                {
+                    if (card == null) break;
+                    t.position = center;
+                    t.rotation = rUp;
+                    t.localScale = sPop;
+                    yield return new WaitForEndOfFrame();
+                }
+            }
+
+            // 3) to where it went: the hand (bottom centre) or the discard pile
+            if (card != null)
+            {
+                Vector3 end = toDiscard
+                    ? (hc.DiscardTransform != null ? hc.DiscardTransform.position : center - hc.transform.up * 2f)
+                    : hc.transform.position;
+                Vector3 sEnd = toDiscard ? sBase * 0.3f : sBase;
+                for (float e = 0f; e < arrivalExitSeconds; e += Time.deltaTime)
+                {
+                    if (card == null) break;
+                    float k = Mathf.SmoothStep(0f, 1f, e / arrivalExitSeconds);
+                    t.position = Vector3.Lerp(center, end, k);
+                    t.rotation = rUp;
+                    t.localScale = Vector3.Lerp(sPop, sEnd, k);
+                    yield return new WaitForEndOfFrame();
+                }
+                if (toDiscard && card != null) Destroy(card.gameObject);
+            }
+
+            _arrivalsRunning--;
+            // Give the hand back as it was, unless the player's turn opened meanwhile (GigManager
+            // shows the hand and enables dragging there) or another arrival is still on show.
+            var gm = GigManager.Instance;
+            bool playerTurn = gm != null && gm.CurrentGigPhase == GigPhase.PlayerTurn;
+            if (_arrivalsRunning == 0)
+            {
+                if (_arrivalShowedHand && !playerTurn && hc != null) hc.gameObject.SetActive(false);
+                _arrivalShowedHand = false;
+            }
         }
 
         public void SetGameDeck()
@@ -1189,8 +1421,12 @@ namespace ALWTTT.Managers
             }
 #endif
 
-            bool needComp = !HandHas(c => c.IsComposition) && PilesHave(c => c.IsComposition);
-            bool needAction = !HandHas(c => c.IsAction) && PilesHave(c => c.IsAction);
+            // [ETEREA-2] An Unplayable card is not "an action in hand": it must not switch the
+            // guarantee off, nor be the card the guarantee draws.
+            Func<CardDefinition, bool> isComp = c => c.IsComposition && !c.IsUnplayable;
+            Func<CardDefinition, bool> isAct = c => c.IsAction && !c.IsUnplayable;
+            bool needComp = !HandHas(isComp) && PilesHave(isComp);
+            bool needAction = !HandHas(isAct) && PilesHave(isAct);
 
             // Composition-first tie-break when budget cannot fit both guarantees.
             int reserved = (needComp ? 1 : 0) + (needAction ? 1 : 0);
@@ -1212,16 +1448,16 @@ namespace ALWTTT.Managers
             // Phase 2: re-evaluate guarantees against current hand.
             bool firedComp = false, firedAction = false;
 
-            if (needComp && !HandHas(c => c.IsComposition) && PilesHave(c => c.IsComposition) &&
+            if (needComp && !HandHas(isComp) && PilesHave(isComp) &&
                 HandPile.Count < maxHand)
             {
-                firedComp = DrawCardFiltered(c => c.IsComposition, "M4.5 GuaranteeComp");
+                firedComp = DrawCardFiltered(isComp, "M4.5 GuaranteeComp");
             }
 
-            if (needAction && !HandHas(c => c.IsAction) && PilesHave(c => c.IsAction) &&
+            if (needAction && !HandHas(isAct) && PilesHave(isAct) &&
                 HandPile.Count < maxHand)
             {
-                firedAction = DrawCardFiltered(c => c.IsAction, "M4.5 GuaranteeAction");
+                firedAction = DrawCardFiltered(isAct, "M4.5 GuaranteeAction");
             }
 
             // Phase 3: any unused reserved slots become normal draws.

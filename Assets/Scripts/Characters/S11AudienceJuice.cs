@@ -132,6 +132,14 @@ namespace ALWTTT.Characters
 
         public static string ConvincedText() => English ? "WON OVER!" : "¡CONVENCIDO!";
 
+        // [KO-1] Floaters over a musician knocked out by a collapse.
+        public static string KoText(int loops) => English ? $"KO · {loops}" : $"KO · {loops}";
+        public static string KoBackText() => English ? "BACK!" : "¡DE VUELTA!";
+
+        // [INDIF-1] Floater over a member whose Indifference ate a Vibe hit (was a grey "INDIFFERENT").
+        public static string BlockedText() => English ? "BLOCKED!" : "¡BLOQUEADO!";
+        public static readonly Color BlockedColor = new Color(1f, 0.62f, 0.2f);
+
         // ---- Colour and default sound per action type --------------------------------------
         public static Color ColorFor(CharacterActionType type) => type switch
         {
@@ -140,6 +148,7 @@ namespace ALWTTT.Characters
             CharacterActionType.BlockVibe => new Color(0.55f, 0.85f, 1f),
             CharacterActionType.LoseInspiration => new Color(1f, 0.84f, 0.29f),
             CharacterActionType.MoveToFront => new Color(0.75f, 1f, 0.55f),
+            CharacterActionType.AddCardToDeck => new Color(0.72f, 0.66f, 0.95f),   // [ETEREA-2]
             _ => Color.white,
         };
 
@@ -154,6 +163,7 @@ namespace ALWTTT.Characters
                 CharacterActionType.BlockVibe => "CardSFX-HealVibe",
                 CharacterActionType.LoseInspiration => "PauseSFX-ScratchBack",
                 CharacterActionType.MoveToFront => "Sensory-ReactionNegative",   // [BAL-1] era CrowdJeer (11,5 s, el de perder el gig)
+                CharacterActionType.AddCardToDeck => "Sensory-ReactionNegative",  // [ETEREA-2]
                 _ => null,
             };
             return Clip(name);

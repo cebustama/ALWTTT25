@@ -25,8 +25,13 @@
         /// <summary>[S10] Blocked now, but the tall member in front is projected to fall
         /// first at song end, so this member is paid (Blocked is false then).</summary>
         public bool Uncovered;
-        /// <summary>Indifference stacks &gt; 0 on the member. Gate → 0.</summary>
+        /// <summary>Indifference blocks everything this song still pays (Final = 0).
+        /// [INDIF-1] Stacks are spent per hit, so stacks &gt; 0 no longer means this.</summary>
         public bool Indifferent;
+        /// <summary>[INDIF-1] Indifference stacks on the member now (0 = none).</summary>
+        public int IndifferenceStacks;
+        /// <summary>[INDIF-1] Vibe of this song that the remaining stacks will block.</summary>
+        public int IndifferenceBlocked;
 
         /// <summary>SongHype01 × MaxVibeFromSongHype (band-wide, volatile).</summary>
         public float HypeBase;

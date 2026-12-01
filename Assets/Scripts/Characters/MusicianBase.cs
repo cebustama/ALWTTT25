@@ -127,6 +127,84 @@ namespace ALWTTT.Characters.Band
             SpriteRenderer.sortingOrder = targetOrder;
         }
 
+        // ---- [KO-1 / Claudio 2026-12-01] Knocked out after a collapse ---------------------
+        // "No se sienten las consecuencias": a collapse cost a heart and left Exposed, and the
+        // musician went on as if nothing. Now they are KO for N loops (GigManager.CollapseKoLoops,
+        // F5 «colapso.ko», default 3): no card of theirs can be played (GigManager.CanConsumePlay /
+        // TryConsumePlay and the overlay reason PerformerKo). A song is built from scratch, so a
+        // musician KO between songs is simply absent from the next one until the count runs out;
+        // a track already sounding keeps sounding. Counted at every loop end. Not in the tutorial.
+
+        /// <summary>[KO-1] Loops this musician still cannot play cards (0 = fine).</summary>
+        public int KoLoopsLeft { get; private set; }
+        public bool IsKo => KoLoopsLeft > 0;
+
+        private Color _koBaseColor = Color.white;
+        private bool _koAnimatorWasOn;
+
+        private void StartKo(int loops)
+        {
+            if (loops <= 0) return;
+            var pdKo = GameManager.PersistentGameplayData;
+            if (pdKo != null && pdKo.TutorialRun) return;
+
+            bool already = IsKo;
+            KoLoopsLeft = loops;
+            if (!already)
+            {
+                if (SpriteRenderer != null)
+                {
+                    _koBaseColor = SpriteRenderer.color;
+                    SpriteRenderer.color = new Color(0.42f, 0.42f, 0.5f, _koBaseColor.a);
+                }
+                _koAnimatorWasOn = characterAnimator != null && characterAnimator.enabled;
+                if (characterAnimator != null) characterAnimator.enabled = false;   // knocked out: no dancing
+            }
+            KoFloater(ALWTTT.Characters.S11AudienceJuice.KoText(KoLoopsLeft), new Color(1f, 0.36f, 0.36f));
+            Debug.Log($"[KO-1] {CharacterName} KO: {KoLoopsLeft} loop(s) sin jugar cartas.");
+        }
+
+        /// <summary>[KO-1] Called by GigManager at every loop end.</summary>
+        public void TickKoLoop()
+        {
+            if (!IsKo) return;
+            KoLoopsLeft--;
+            if (IsKo)
+            {
+                KoFloater(ALWTTT.Characters.S11AudienceJuice.KoText(KoLoopsLeft), new Color(1f, 0.36f, 0.36f));
+                Debug.Log($"[KO-1] {CharacterName} sigue KO: quedan {KoLoopsLeft} loop(s).");
+                return;
+            }
+            if (SpriteRenderer != null) SpriteRenderer.color = _koBaseColor;
+            if (characterAnimator != null) characterAnimator.enabled = _koAnimatorWasOn;
+            KoFloater(ALWTTT.Characters.S11AudienceJuice.KoBackText(), new Color(0.55f, 1f, 0.6f));
+            Debug.Log($"[KO-1] {CharacterName} vuelve: ya puede jugar cartas.");
+        }
+
+        // [KO-1 / playtest 2026-12-01] «¡DE VUELTA!» came out while the camera was zoomed on someone
+        // else and nobody saw it. A floater is a one-shot: if a zoom is running, it waits for the
+        // zoom to end (capped), so the message lands when the stage is in view again.
+        private void KoFloater(string text, Color color)
+        {
+            if (FxManager.Instance == null || TextSpawnRoot == null) return;
+            if (isActiveAndEnabled) StartCoroutine(KoFloaterWhenInView(text, color));
+            else FxManager.Instance.SpawnFloatingText(TextSpawnRoot, text, new Vector2(0f, 1.4f), color);
+        }
+
+        private IEnumerator KoFloaterWhenInView(string text, Color color)
+        {
+            float waited = 0f;
+            var gm = GigManager.Instance;
+            while (gm != null && gm.ZoomBusy && waited < 4f)
+            {
+                waited += Time.unscaledDeltaTime;
+                yield return null;
+            }
+            if (waited > 0f) yield return new WaitForSecondsRealtime(0.15f);   // let the camera settle
+            if (FxManager.Instance != null && TextSpawnRoot != null)
+                FxManager.Instance.SpawnFloatingText(TextSpawnRoot, text, new Vector2(0f, 1.4f), color);
+        }
+
         protected void OnBreakdown()
         {
             // M1.2: Removed legacy stats.ApplyStatus(StatusType.Breakdown, 1).
@@ -180,6 +258,8 @@ namespace ALWTTT.Characters.Band
                     $"Add it to StatusEffectCatalogueSO and assign the catalogue to this musician prefab. " +
                     $"Musician='{name}'");
             }
+
+            StartKo(gm != null ? gm.CollapseKoLoops : 0);   // [KO-1]
         }
 
 #if ALWTTT_DEV

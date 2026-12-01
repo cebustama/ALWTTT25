@@ -20,14 +20,22 @@ namespace ALWTTT.Actions
         // CharacterActionType.ApplyStatusEffect.
         public readonly StatusEffectSO StatusEffect;
 
+        // [ETEREA-2 / D3] Meaningful only for CharacterActionType.AddCardToDeck.
+        public readonly CardDefinition CardToAdd;
+        public readonly AudienceCardDestination CardDestination;
+
         public CharacterActionParameters(
             float value,
             CharacterBase performer,
             CharacterBase target,
             CharacterActionContext context = null,
             float duration = 2f,
-            StatusEffectSO statusEffect = null)
+            StatusEffectSO statusEffect = null,
+            CardDefinition cardToAdd = null,
+            AudienceCardDestination cardDestination = AudienceCardDestination.Hand)
         {
+            CardToAdd = cardToAdd;
+            CardDestination = cardDestination;
             Value = value;
             PerformerCharacter = performer;
             TargetCharacter = target;

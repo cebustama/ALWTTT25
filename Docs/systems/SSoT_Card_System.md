@@ -127,12 +127,13 @@ Core contract:
 
 #### 3.3.1 Canonical keyword inventory
 
-The `SpecialKeywords` enum contains exactly 7 values, divided into two categories:
+The `SpecialKeywords` enum contains exactly 8 values, divided into two categories:
 
 **Card-trait keywords** — describe play rules or lifecycle behavior of the card itself:
 - `Consume` — card is permanently removed from the deck after playing. Does not return.
 - `Exhaust` — card moves to the exhaust pile after playing. Returns to the deck for the next gig.
 - `Ethereal` — if still in hand when the song ends, the card fades: exhausted until the gig ends, and it fires its fade effects. **Implemented (ETEREA-1, 2026-12-01), see §3.3.4.** The keyword is the rule: there is no bool.
+- `Unplayable` — the card cannot be played from the hand; it only takes a slot. **Implemented (ETEREA-2, 2026-12-01), see §3.3.5.** The keyword is the rule. No shipped card carries it yet (it waits for discard / exhaust effects, DESCARTE-1).
 
 **Resource / mechanic / audience keywords** — describe concepts that are not status effects and have no `StatusEffectSO` equivalent:
 - `Stress` — musician resource (HP).
@@ -162,9 +163,26 @@ Decisions D1–D7 (Claudio, 2026-12-01):
 - **D4 = A, fade effects are their own list.** `CardPayload.FadeEffects` (`[SerializeReference] List<CardEffectSpec> fadeEffects`), run through the card pipeline (`CardBase.RunEffectList(..., skipBonusLoop: true)`), so they publish the same events and logs as a played card. Performer = the card's fixed musician, or none (then `Self` finds no one). Waits (`delay`) are drained, not honoured.
 - **D5 = A, nobody chooses.** Allowed targets: `All*`, `Random*`, `AudienceTall`, `Self`. A single chosen target (`AudienceCharacter`, `Musician`) is an authoring error, logged by name at runtime and blocked at import. `AudienceLeader` is audience-side only. `GrantBonusLoop` and `AddInspirationPerLoop` do nothing after the song and are not offered.
 - **D6 = A, text.** The face says only «Si se desvanece: efecto extra» (`ui_card_on_fade_face`); the list goes in a hover box of its own tooltip kind `Fade` (misty cyan), with concept links (Stress, Vibe, statuses). D6 = B (icons on the face) is post-demo.
-- **D7 = B, presentation.** The piles change in the same frame (telemetry and the next draw see the truth); the card objects are kept for a show: rise to the centre, «¡Se desvanece!» (`ui_card_fading`), fade effects land, the card dissolves toward the exhaust position. The hand (and the hand camera, which alone draws cards) is kept on during the show and given back its state afterwards. `GigManager.WaitForFadePresentation()` holds the audience turn and the final-song Vibe on `DeckManager.IsFadePresenting`, capped at 10 s. Tunables in the `DeckManager` Inspector («Ethereal fade»).
+- **D7 = B, presentation.** The piles change in the same frame (telemetry and the next draw see the truth); the card objects are kept for a show: rise to the centre, «¡Se desvanece!» (`ui_card_fading`), fade effects land, the card dissolves toward the exhaust position. The hand (and the hand camera, which alone draws cards) is kept on during the show and given back its state afterwards. `GigManager.WaitForFadePresentation()` holds the audience turn and the final-song Vibe on `DeckManager.IsFadePresenting`, capped at 10 s. Tunables in the `DeckManager` Inspector («Ethereal fade»). **The hit is a moment (ETEREA-2).** When the fade effects change a musician's Stress, the show plays the Stress sound, zooms on the musician that took the most (`S11ZoomMoment.FadeHit`, same switch as Collapse) and holds `fadeHitExtraHoldSeconds` longer; log `[ETEREA-2] golpe al desvanecerse: …`.
 
-Telemetry: `fades` records (schema v5), see `Herramientas_de_prueba.md`. Example cards: `Assets/Dev/TestCards/ETEREA-1/` (in no catalogue). Next: ETEREA-2 (status cards the audience adds) and curses, in `POST-DEMO_Plan_de_Sesiones.md`.
+Telemetry: `fades` records (schema v5), see `Herramientas_de_prueba.md`. Example cards: `Assets/Dev/TestCards/ETEREA-1/` (in no catalogue).
+
+**Face of a fade-only card (ETEREA-2, amends D6 for one case).** A card whose whole meaning is its fade (an `Unplayable` card, or an action card with no on-play effects and at least one fade effect) shows its keywords as words and the fade list itself on the face («Etéreo. Agotar.» / «*Si se desvanece:* Inflige 5 de Stress a un compañero al azar»), instead of «Sin efectos» + «efecto extra» (playtest 2026-12-01: that pair told the player nothing). `CardDefinitionDescriptionExtensions.BuildUnplayableFace`. Every other card keeps D6 = A.
+
+#### 3.3.5 Unplayable, and cards the audience adds (ETEREA-2, 2026-12-01)
+
+Decisions (Claudio, 2026-12-01):
+
+- **D1 = A, `Unplayable` is a keyword that is the rule.** `CardDefinition.IsUnplayable => keywords.Contains(Unplayable)`. It is the **first** check of `GigManager.EvaluateCardPlayability` (`UnplayableReason.KeywordUnplayable`, §10.5), and it is enforced where every play starts: `HandController` never picks the card up. The M4.5 turn-draw guarantees ignore unplayable cards (they are neither "an action in hand" nor the card a guarantee draws).
+- **D2 = A, the card lands in the hand** (seen at once); a full hand sends it to the discard pile. `AudienceCardDestination` also has `DrawPile` (shuffled in) and `DiscardPile`.
+- **D3, one generic audience action.** `CharacterActionType.AddCardToDeck = 12`; `CharacterActionData.CardToAdd`, `CardDestination`, and `ActionValue` as the number of copies. Audience side: `SSoT_Audience_and_Reactions.md` §8.
+- **D4, gig scope with no clean-up.** `DeckManager.AddAudienceCard` writes only the gig piles, never `PersistentGameplayData`. `GigManager.SetupDeck` (`ClearAll` + `SetGameDeck`) rebuilds the piles from the run deck at every gig start and `ClearPiles` runs at gig end, so the card is gone with the gig.
+- **Presentation.** The piles change in the same frame; the card object appears over the audience member that gave it (its screen point, at the hand's depth in the hand camera), flies to the centre with «+ <name>» and then travels to where it really went, with the same easing in reverse: down into the hand (which pulls it into its slot) or, when the hand was full, into the discard pile (a show-only object, destroyed there). The hidden hand is shown for the arrival and hidden again, unless the player's turn opened meanwhile. Tunables in the `DeckManager` Inspector («Card from the audience»). Log `[ETEREA-2] carta del público: …`.
+- **D5 / D5b / D5c, content: Abucheo** (`Assets/Resources/Data/Cards/Publico/abucheo.asset`, in no musician catalogue; art `Assets/Art/Cards/Publico/abucheo.png`). `Ethereal` + `Exhaust`, costs 2 Inspiration, no on-play effect, exhausts when played; if it fades, 5 Stress to a random musician. Paying is the way out. Given by El jefe (`big_guy`) as a second action of «¡BBUUU!» (`ab_boo`), after its Stress hit. It shipped first as `Unplayable` + `Ethereal` (1, then 3 Stress) and was changed the same day: with no discard or exhaust effect in the game, an unplayable punishment was a tax, not a decision.
+- **Authoring.** Inspector, Card Editor («Injugable (Unplayable)» toggle beside «Etérea»), JSON (`keywords`), the options exporter (the enum travels by itself) and the web workshop (checkbox). Session tool: `ALWTTT ▸ Sesiones ▸ ETEREA-2 ▸ Crear Abucheo y dárselo a El jefe` (`Assets/Scripts/Editor/ETEREA2_ContenidoTool.cs`, re-runnable).
+- **Glyph.** `kw_unplayable` is a placeholder that shares `kw_ethereal`'s empty glyph in `game_symbols.asset` until art arrives.
+
+Telemetry: `received` records (schema v6), see `Herramientas_de_prueba.md`. Next: DESCARTE-1 (effects that discard / exhaust cards in hand, `planning/active/ARRANQUE_DESCARTE-1.md`) and ETEREA-3 (curses, run scope), in `POST-DEMO_Plan_de_Sesiones.md`.
 
 ---
 
@@ -691,6 +709,7 @@ deliberate — a tutorial directive outranks a domain rule):
 
 | # | `UnplayableReason` | Gate consulted | Owner doc |
 | --- | --- | --- | --- |
+| 0 | `KeywordUnplayable` | `CardDefinition.IsUnplayable` (ETEREA-2: first, so the hover names the real reason) | this SSoT §3.3.5 |
 | 1 | `TutorialGate` | `TutorialInputGate.BlocksCardDrag` (beat-3 allow-list, beat-5 PlayOnly, beat-8 SingleCardOnly) | `Design_Tutorial_System_v0_3` §4 (v0_2 until 2026-09-04) |
 | 2 | `ActionTiming` | `GigManager.CanPlayActionCard` | this SSoT §9.1 |
 | 3 | `FinalLoopLock` | `CompositionSession.IsFinalLoopRunning` | `SSoT_Runtime_CompositionSession_Integration` §5.4 |

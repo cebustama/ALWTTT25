@@ -616,6 +616,9 @@ namespace ALWTTT.Characters
             // Gate. Indifferent prints ALWAYS (it explains the zero). Captivated prints when it moved Final.
             if (p.Indifferent)
                 sb.Append('\n').Append(GameText.Format(UiAudVibeIndifferent, GameText.ConceptName("indifference")));
+            else if (p.IndifferenceStacks > 0)   // [INDIF-1] spent per hit: part of the song gets through
+                sb.Append('\n').Append(GameText.Format(UiAudVibeIndifferentPartial,
+                    GameText.ConceptName("indifference"), p.IndifferenceStacks, p.IndifferenceBlocked, p.Final));
             else if (p.Final != p.Subtotal)
                 sb.Append('\n').Append(GameText.Format(UiAudVibeStatusMult, GameText.Number(p.CaptivatedMult, "0.00"), GameText.ConceptName("captivated"), p.CaptivatedStacks, p.Final));
 

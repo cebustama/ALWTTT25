@@ -92,8 +92,8 @@ namespace ALWTTT.Sensory
             if (e.IntendedDelta > 0)
             {
                 // Blocked by Indifference.
-                text = "INDIFFERENT";
-                color = new Color(0.6f, 0.6f, 0.6f);
+                text = ALWTTT.Characters.S11AudienceJuice.BlockedText();   // [INDIF-1]
+                color = ALWTTT.Characters.S11AudienceJuice.BlockedColor;
                 return true;
             }
 
@@ -136,8 +136,8 @@ namespace ALWTTT.Sensory
 
             if (e.BlockedByIndifference)
             {
-                text = "INDIFFERENT";
-                color = new Color(0.6f, 0.6f, 0.6f);
+                text = ALWTTT.Characters.S11AudienceJuice.BlockedText();   // [INDIF-1]
+                color = ALWTTT.Characters.S11AudienceJuice.BlockedColor;
                 return true;
             }
 

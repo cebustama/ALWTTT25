@@ -33,6 +33,7 @@ namespace ALWTTT.Data
             public const string HandMax = "mano.max";
             public const string InspStart = "insp.inicio";
             public const string CollapseStress = "colapso.stress";
+            public const string CollapseKo = "colapso.ko";             // [KO-1] loops KO tras el colapso (0 = sin KO)
             public const string ComboPair = "combo.pareja";      // [COMBOS-1]
             public const string ComboLayers = "combo.capas";     // [COMBOS-1]
             public const string ComboTrio = "combo.trio";              // [ECON-3 / D57] base del trío (3)

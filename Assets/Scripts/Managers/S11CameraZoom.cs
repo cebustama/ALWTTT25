@@ -4,7 +4,7 @@ using UnityEngine;
 namespace ALWTTT.Managers
 {
     /// <summary>[S11 / D3=B] The moments that pull the camera onto a character.</summary>
-    public enum S11ZoomMoment { Convinced, Collapse, GranFinal }
+    public enum S11ZoomMoment { Convinced, Collapse, GranFinal, FadeHit }   // FadeHit: [ETEREA-2] a faded card hurt a musician
 
     /// <summary>[S11 / D3=B] Zoom settings, on GigManager so they live in the scene and are
     /// edited in its Inspector. Each moment has its own switch; F12 has a master switch.</summary>
@@ -27,7 +27,7 @@ namespace ALWTTT.Managers
 
         public bool Wants(S11ZoomMoment m) =>
             m == S11ZoomMoment.Convinced ? onConvinced :
-            m == S11ZoomMoment.Collapse ? onCollapse : onGranFinal;
+            m == S11ZoomMoment.Collapse || m == S11ZoomMoment.FadeHit ? onCollapse : onGranFinal;
     }
 
     /// <summary>

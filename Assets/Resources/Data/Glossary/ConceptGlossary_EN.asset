@@ -141,7 +141,7 @@ MonoBehaviour:
       dealt by this audience member; loses 1 stack per Player Turn.
   - id: indifference
     displayName: Indifference
-    description: Inmune to vibe.
+    description: "Blocks the next <link=vibe>Vibe</link> hit for each stack. Each blocked hit spends one stack."
   - id: shaken
     displayName: Shaken
     description: Applied when a musician <link=breakdown>breaks down</link>. Lasts
@@ -193,8 +193,7 @@ MonoBehaviour:
       then piles on the <link=stress>Stress</link>.'
   - id: ab_indifference
     displayName: Indifference
-    description: 'Tunes the band out. Gains <link=indifference>Indifference</link>:
-      no <link=vibe>Vibe</link> gets through to him while it lasts.'
+    description: "Tunes the band out. Gains <link=indifference>Indifference</link>: it blocks the next <link=vibe>Vibe</link> hits, one per stack."
   - id: ab_scathing_review
     displayName: Scathing Review
     description: Posts a brutal takedown of one bandmate. Piles on the <link=stress>Stress</link>.
@@ -340,8 +339,7 @@ MonoBehaviour:
       plus its <link=hyped>Hyped</link>.'
   - id: ab_boo
     displayName: BOOO!
-    description: Boos one bandmate from the gut. Deals <link=stress>Stress</link>;
-      hits harder while <link=hyped>Hyped</link>.
+    description: "Boos one bandmate from the gut. Deals <link=stress>Stress</link>; hits harder while <link=hyped>Hyped</link>. Puts a Boo in your hand."
   - id: ab_egg_one
     displayName: First Egg
     description: Lays an egg. Regains <link=vibe>Vibe</link> and gains <link=hyped>Hyped</link>.
@@ -377,6 +375,9 @@ MonoBehaviour:
     displayName: Snort
     description: 'Blows the air out at once: deals <link=stress>Stress</link> to
       one bandmate.'
+  - id: unplayable
+    displayName: "Unplayable"
+    description: "Cannot be played. It only takes up a slot in your hand."
   cardNames:
   - id: 3_Action_001
     displayName: Count-In
@@ -504,6 +505,8 @@ MonoBehaviour:
     displayName: Wormus Modal
   - id: wormus_test
     displayName: Wormus Test
+  - id: abucheo
+    displayName: "Boo"
   templates:
   - id: fx_no_effects
     text: No effects.
@@ -589,6 +592,8 @@ MonoBehaviour:
     text: "+ {0} SFX \u2192 {1}"
   - id: ui_aud_vibe_indifferent
     text: "{0} \u2192 0"
+  - id: ui_aud_vibe_indifferent_partial
+    text: "{0} \xD7{1}: blocks {2} \u2192 {3}"
   - id: ui_aud_vibe_ko
     text: This song convinces them!
   - id: ui_aud_eff_super
@@ -888,9 +893,10 @@ MonoBehaviour:
     text: Grit {0}/{1}
   - id: ui_mus_meter_shield
     text: "Grit {0}/{1} \xB7 Composure {2}"
+  - id: ui_mus_ko
+    text: "<b>KO</b>: plays no cards for {0} more loop(s)."
   - id: ui_mus_breakdown_rule
-    text: 'At 0 they break down: <link=exposed>Exposed</link>, and the band loses
-      1 <link=cohesion>cohesion</link>.'
+    text: "At 0 they break down: KO for a few loops (no cards) and <link=exposed>Exposed</link>, and the band loses 1 <link=cohesion>cohesion</link>."
   - id: ui_tip_concepts_hint
     text: <i>Hold Shift to see the concepts</i>
   - id: ui_aud_hit_one
@@ -925,6 +931,10 @@ MonoBehaviour:
     text: 'Not now: the Finisher is played in the song''s last loop.'
   - id: ui_unplayable_oneperloop
     text: 'Tutorial: one composition per loop in this song. Play this one next loop.'
+  - id: ui_unplayable_keywordunplayable
+    text: "Unplayable: this card can't be played."
+  - id: ui_unplayable_performerko
+    text: "Its musician is KO: they broke down and cannot play cards for a few loops."
   - id: ui_gig_play_button
     text: Play
   - id: ui_unplayable_budget_action

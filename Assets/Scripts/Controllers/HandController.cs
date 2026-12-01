@@ -501,7 +501,10 @@ namespace ALWTTT
                     // [TUT-R2 / D4] Directive gate: beat 3 allows composition
                     // drags only; beat 5 blocks all drags. Modal gate (global
                     // IsDraggingActive) is unchanged and orthogonal.
+                    // [ETEREA-2 / D1=A] An Unplayable card is never picked up: the rule is
+                    // enforced here, where every play starts, not only shown by the overlay.
                     if (mouseButtonDown &&
+                        !(hand[i] != null && hand[i].CardDefinition != null && hand[i].CardDefinition.IsUnplayable) &&
                         !ALWTTT.Tutorial.TutorialInputGate.BlocksCardDrag(
                             hand[i] != null ? hand[i].CardDefinition : null))
                     {

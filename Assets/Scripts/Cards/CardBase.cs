@@ -796,6 +796,11 @@ namespace ALWTTT
                         {
                             int before = musician.Stats.CurrentStress;
                             musician.Stats.HealStress(-delta);
+                            // [ETEREA-2 / playtest 2026-12-01] A heal sounds like a heal. Cards rarely
+                            // set AudioType (Calm Down has none); skip when the card already plays it.
+                            if (CardDefinition == null || CardDefinition.AudioType != AudioActionType.HealStress)
+                                AudioManager.Instance?.PlayOneShot(
+                                    ALWTTT.Characters.S11AudienceJuice.Clip("CardSFX-HealStress"), jitter: false);
 
 #if UNITY_EDITOR
                             Debug.Log(

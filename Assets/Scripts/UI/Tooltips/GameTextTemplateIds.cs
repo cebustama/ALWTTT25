@@ -98,6 +98,7 @@ namespace ALWTTT.Tooltips
         public const string UiAudVibeStatusMult = "ui_aud_vibe_status_mult";     // {0} factor · {1} status name · {2} stacks · {3} result
         public const string UiAudVibeSfx = "ui_aud_vibe_sfx";                    // {0} sfx bonus · {1} subtotal
         public const string UiAudVibeIndifferent = "ui_aud_vibe_indifferent";    // {0} status name
+        public const string UiAudVibeIndifferentPartial = "ui_aud_vibe_indifferent_partial";   // {0} status name, {1} stacks, {2} blocked, {3} final
         public const string UiAudVibeKo = "ui_aud_vibe_ko";                      // —
         public const string UiAudEffSuper = "ui_aud_eff_super";                  // —
         public const string UiAudEffResists = "ui_aud_eff_resists";              // —
@@ -226,6 +227,7 @@ namespace ALWTTT.Tooltips
         public const string UiMusMeter = "ui_mus_meter";                             // {0} current · {1} max
         public const string UiMusMeterShield = "ui_mus_meter_shield";                // {0} current · {1} max · {2} Composure stacks
         public const string UiMusBreakdownRule = "ui_mus_breakdown_rule";            // --
+        public const string UiMusKo = "ui_mus_ko";                                   // {0} loops left
         // [S9c / D3=C] Last line of a column whose concept panels wait for Shift.
         public const string UiTipConceptsHint = "ui_tip_concepts_hint";              // --
         // [S4b / D4=A] Who the audience member's ability hits, first line of its tooltip.
@@ -293,7 +295,7 @@ namespace ALWTTT.Tooltips
             UiCardDetailStyle, UiCardDetailMusician, UiCardDetailModifiers, UiCardDetailEffects, UiCardOnFade, UiCardOnFadeFace, UiCardFading,
             UiAudTasteBlockHeader, UiAudTasteHeader, UiAudTasteNeutral, UiAudTasteFast, UiAudTasteSlow, UiAudTasteTracks,
             UiAudVibeHype, UiAudVibeBlocked, UiAudVibeSongEnd, UiAudVibeTastes, UiAudVibeStatusMult, UiAudVibeSfx,
-            UiAudVibeIndifferent, UiAudVibeKo,
+            UiAudVibeIndifferent, UiAudVibeIndifferentPartial, UiAudVibeKo,
             UiAudEffSuper, UiAudEffResists, UiAudEffImmune, UiAudEffNormal,
             UiTrackNoTrack, UiTrackPending, UiTrackLevel, UiTrackLevelMax, UiTrackInspirationPerLoop, UiTrackInstrument,
             UiTrackLeadIn, UiTrackFinale, UiTrackImprovisation,
@@ -313,7 +315,7 @@ namespace ALWTTT.Tooltips
             UiEconActionHeader, UiEconCompositionHeader,
             UiEconActionOne, UiEconActionMany, UiEconActionNone,
             UiEconCompositionOne, UiEconCompositionMany, UiEconCompositionNone,
-            UiMusMeter, UiMusMeterShield, UiMusBreakdownRule, UiUnplayableHeader,
+            UiMusMeter, UiMusMeterShield, UiMusBreakdownRule, UiMusKo, UiUnplayableHeader,
             UiGigPlayButton, UiUnplayableBudgetAction, UiUnplayableBudgetComposition,
             // [CARD-FACE-2]
             UiPartBridge, UiTonalityRandomAny, UiTonalityRandomMajorish, UiTonalityRandomMinorish,

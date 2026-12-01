@@ -67,6 +67,7 @@ namespace ALWTTT.DevMode
             Int(K.InspStart,     "Inspiración", "★ al empezar el gig",  0, 10, () => Pd?.InitialGigInspiration ?? 0, "siguiente gig"),
             Flt(K.CollapseStress, "Colapso", "Vida tras el colapso (fracción de la barra)", 0f, 1f, 0.05f,
                 () => Gm?.Meters != null ? Gm.Meters.BreakdownStressResetFraction : 0.5f, "siguiente colapso"),
+            Int(K.CollapseKo,    "Colapso", "Loops KO tras el colapso (0 = sin KO)", 0, 8, () => Gm != null ? Gm.CollapseKoLoopsAsset : 3, "siguiente colapso"),
             Int(K.ComboPair,     "Combos",  "Pareja (+Big Num)", 0, 6,
                 () => Gm?.Meters != null ? Gm.Meters.ComboPairBonusBigNum : 2, "siguiente previsión"),
             Flt(K.ComboLayers,   "Combos",  "Capas: multiplicador por loop con entrada", 1f, 3f, 0.25f,

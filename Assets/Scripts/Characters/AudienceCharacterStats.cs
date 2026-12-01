@@ -164,7 +164,8 @@ namespace ALWTTT.Characters.Audience
         /// </summary>
         public IncomingVibePreview PreviewIncomingVibe(
             StatusEffectContainer statuses,
-            int incoming)
+            int incoming,
+            bool ignoreIndifference = false)
         {
             int indiffStacks = 0;
             int captStacks = 0;
@@ -194,8 +195,11 @@ namespace ALWTTT.Characters.Audience
                 }
             }
 
+            // [INDIF-1] The projection asks "what gets through once the stacks are spent": it
+            // counts the blocked hits itself (GigManager.S11ThroughIndifference) and reads the
+            // rest of the gate here. The apply path never passes ignoreIndifference.
             int applied;
-            if (incoming <= 0 || indiffStacks > 0)
+            if (incoming <= 0 || (indiffStacks > 0 && !ignoreIndifference))
                 applied = 0;
             else if (captStacks > 0)
                 applied = Mathf.RoundToInt(incoming * captMult);
@@ -225,9 +229,8 @@ namespace ALWTTT.Characters.Audience
         ///
         /// Currently registered statuses:
         /// - Indifference (CharacterStatusId.NegateIncomingPositive): while stacks > 0,
-        ///   blocks 100% of incoming Vibe damage. Stack decay happens via the container's Tick
-        ///   per its DecayMode/TickTiming config, NOT per-application — a block doesn't
-        ///   reduce future blocking.
+        ///   blocks 100% of incoming Vibe damage. [INDIF-1, 2026-12-01] Each blocked hit
+        ///   spends ONE stack (see the blocked branch); the asset no longer decays by turn.
         /// - Captivated (CharacterStatusId.DamageTakenUpMultiplier, key "captivated"):
         ///   amplifies incoming Vibe by ×(1 + stacks × CaptivatedVibeBonusPerStack).
         ///   Layered AFTER the Indifference gate; blocked stays 0.
@@ -261,6 +264,16 @@ namespace ALWTTT.Characters.Audience
                     $"<color=#888888>[ApplyIncomingVibe] BLOCKED " +
                     $"incoming={incoming} indiffStacks={preview.IndifferenceStacks}</color>");
 #endif
+                // [INDIF-1 / Claudio 2026-12-01] Indifference is SPENT: each blocked hit takes one
+                // stack, so N stacks block the next N Vibe hits (loop payout, Finisher, card,
+                // song end) and then the member can be reached again. Before, it blocked every
+                // hit until its stacks decayed by turn: a whole song with no answer.
+                if (statuses != null)
+                {
+                    statuses.SpendStacks(CharacterStatusId.NegateIncomingPositive, 1);
+                    Debug.Log($"[INDIF-1] Indiferencia: bloquea {incoming} de Vibe y se gasta 1 " +
+                              $"(quedan {statuses.GetStacks(CharacterStatusId.NegateIncomingPositive)}).");
+                }
                 return 0;
             }
 

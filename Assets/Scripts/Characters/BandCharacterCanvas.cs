@@ -218,6 +218,12 @@ namespace ALWTTT.Characters.Band
                     ALWTTT.Tooltips.GameTextTemplateIds.UiMusMeterShield, MeterCurrent, MeterMax, composure)
                 : ALWTTT.Tooltips.GameText.Format(
                     ALWTTT.Tooltips.GameTextTemplateIds.UiMusMeter, MeterCurrent, MeterMax);
+            // [KO-1] Knocked out: say it first, with the loops left (playtest 2026-12-01: the
+            // cards said it, the musician's own hover did not).
+            var koMusician = GetComponentInParent<ALWTTT.Characters.Band.MusicianBase>();
+            if (koMusician != null && koMusician.IsKo)
+                body = ALWTTT.Tooltips.GameText.Format(
+                    ALWTTT.Tooltips.GameTextTemplateIds.UiMusKo, koMusician.KoLoopsLeft) + "\n" + body;
             body += "\n" + ALWTTT.Tooltips.GameText.Format(
                 ALWTTT.Tooltips.GameTextTemplateIds.UiMusBreakdownRule);
 

@@ -1869,6 +1869,7 @@ namespace ALWTTT.Cards.Editor
         private static void DrawEtherealToggle(CardDefinition card)
         {
             if (card == null) return;
+            DrawUnplayableToggle(card);   // [ETEREA-2] same list, same place
             var cso = new SerializedObject(card);
             var kw = cso.FindProperty("keywords");
             if (kw == null) return;
@@ -1895,6 +1896,38 @@ namespace ALWTTT.Cards.Editor
             cso.ApplyModifiedProperties();
             EditorUtility.SetDirty(card);
             Debug.Log($"[ETEREA] {card.Id}: {(now ? "ahora es Etérea" : "ya no es Etérea")} (Keywords).");
+        }
+
+        // [ETEREA-2 / D1=A] Unplayable is a keyword that IS the rule, like Ethereal: the card can
+        // never be played from the hand. Typical pair: Unplayable + Ethereal with fade effects.
+        private static void DrawUnplayableToggle(CardDefinition card)
+        {
+            var cso = new SerializedObject(card);
+            var kw = cso.FindProperty("keywords");
+            if (kw == null) return;
+
+            int at = -1;
+            for (int i = 0; i < kw.arraySize; i++)
+                if (kw.GetArrayElementAtIndex(i).enumValueIndex == (int)SpecialKeywords.Unplayable) { at = i; break; }
+
+            bool now = EditorGUILayout.ToggleLeft(
+                new GUIContent("Injugable (Unplayable)",
+                    "No se puede jugar desde la mano: solo ocupa un sitio. Con Etérea, se va al acabar la " +
+                    "canción y dispara sus efectos al desvanecerse. Edita la lista Keywords de la carta."),
+                at >= 0);
+            if (now == (at >= 0)) return;
+
+            if (now)
+            {
+                kw.InsertArrayElementAtIndex(kw.arraySize);
+                kw.GetArrayElementAtIndex(kw.arraySize - 1).enumValueIndex = (int)SpecialKeywords.Unplayable;
+            }
+            else kw.DeleteArrayElementAtIndex(at);
+
+            Undo.RecordObject(card, now ? "Make card Unplayable" : "Remove Unplayable");
+            cso.ApplyModifiedProperties();
+            EditorUtility.SetDirty(card);
+            Debug.Log($"[ETEREA-2] {card.Id}: {(now ? "ahora es Injugable" : "ya no es Injugable")} (Keywords).");
         }
 
         // [ETEREA-1 / 3b-2] onFade draws the payload's fadeEffects list with the same rows,
