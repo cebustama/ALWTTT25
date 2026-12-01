@@ -4,7 +4,7 @@ Resumen para pegar en otra sesión abierta. No es autoridad: mandan los SSoT cit
 
 ## Estado en una frase
 
-El público ya mete cartas en tu mano (Abucheo, de El jefe), la Indiferencia se gasta, un colapso deja al músico KO 3 loops y El jefe y su banda se gana (2 de 2 con las reglas nuevas). **Todo está sin commit en el árbol de trabajo**, mezclado con nada de ECON-3a (ya subida en `cbd56d8`).
+El público ya mete cartas en tu mano (Abucheo, de El jefe), la Indiferencia se gasta, un colapso deja al músico KO 3 loops y El jefe y su banda se gana (2 de 2 con las reglas nuevas). **Está en el commit `2d16b68` (rama `main`, sin subir).** Siguiente sesión de esta línea: NIVELES-1 (`ARRANQUE_NIVELES-1.md`), antes de fijar la fábrica.
 
 ## Lo que cambia las reglas (afecta al balance)
 
