@@ -95,6 +95,10 @@ namespace ALWTTT.Music.EditorTools
             public float hrDensity = -1f;        // 0..1
             // bass cards: followHarmonicRhythm (recipe «hrfollow=on|off»). -1 = the card.
             public int hrFollow = -1;
+            // [V7x, MGP-BASS-ANSWER-1] bass cards: the "answer the voice" block for this render
+            // (recipe «ans.phrase=Walk ans.yieldToFills=1»), validated "field=value" tokens
+            // (BassAnswerSettings). "" = the card.
+            public string bassAns = "";
             // [WH-1d] chord cards: the plan's lead-in (recipe «lead=off|a|b|c leadevery=1|2»).
             public int hrLead = -1;              // Lead: 0 Off, 1 OnBeat (a), 2 BeatBefore (b), 3 Sixteenth (c)
             public int hrLeadEvery = -1;         // LeadEvery: 0 every change, 1 every other
@@ -903,6 +907,8 @@ namespace ALWTTT.Music.EditorTools
             if (bass)
             {
                 if (s.hrFollow >= 0) p.Add("hrfollow=" + OnOff[Mathf.Clamp(s.hrFollow, 0, 1)]);
+                if (!string.IsNullOrEmpty(s.bassAns))
+                    p.AddRange(s.bassAns.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Select(t => "ans." + t));
                 return string.Join(" ", p);
             }
             if (s.hrPush >= 0) p.Add("push=" + PushTokens[Mathf.Clamp(s.hrPush, 0, PushTokens.Length - 1)]);
@@ -1111,10 +1117,24 @@ namespace ALWTTT.Music.EditorTools
                 if (Group($"{role}/hr", "Harmonic Rhythm", HrSummary(slot, true), Differs(s => HrSummary(s, true))))
                     slot.hrFollow = TokenRow("Follow", slot.hrFollow, OnOff, bass.followHarmonicRhythm ? 1 : 0,
                         "Follows the chord card's harmonic-rhythm plan (WH-1b). off = the bass stays on the beat while the chords push. Recipe: hrfollow=on|off.");
+                // [V7x] the answer block set by a recipe (ans.<field>=<value>), with a way back to the card.
+                if (!string.IsNullOrEmpty(slot.bassAns))
+                    using (new EditorGUILayout.HorizontalScope())
+                    {
+                        GUILayout.Space(94);
+                        EditorGUILayout.LabelField(new GUIContent("Answer (recipe): " +
+                            string.Join(" ", slot.bassAns.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Select(t => "ans." + t)),
+                            "Answer-the-voice overrides for this render only (V7x), on a copy of the card's BasslineCardConfigSO. " +
+                            "The bass answers in bars 3-4 when the melody has lis.turnsWithBass=1. Recipe: bass ans.<field>=<value> (BassAnswerSettings)."),
+                            EditorStyles.miniLabel);
+                        if (GUILayout.Button(new GUIContent("clear", "Back to the card's answer block."), GUILayout.Width(50)))
+                            slot.bassAns = "";
+                    }
                 return;
             }
             slot.bassTone = -1;
             slot.hrFollow = -1;
+            slot.bassAns = "";
 
             // Figure: Chord Expression, Arpeggio Rate, and the schedule (Random only).
             var figure = slot.chordExpression >= 0 ? (ChordExpressionType)slot.chordExpression : backing.chordExpression;
@@ -1453,6 +1473,7 @@ namespace ALWTTT.Music.EditorTools
                                        string.IsNullOrEmpty(slot.forcedInstrument) &&
                                        slot.lineMode < 0 && slot.hrPush < 0 && slot.hrRestrike < 0 &&
                                        slot.hrBreath < 0 && slot.hrDensity < 0f && slot.hrFollow < 0 &&
+                                       string.IsNullOrEmpty(slot.bassAns) &&
                                        slot.hrLead < 0 && slot.hrLeadEvery < 0 && !DrumMarkOverridden(slot) &&
                                        !MelodyFigOverridden(slot))) continue;
 
@@ -1619,6 +1640,24 @@ namespace ALWTTT.Music.EditorTools
                     {
                         bt.followHarmonicRhythm = slot.hrFollow == 1;
                         parts.Add($"hrfollow={OnOff[slot.hrFollow]}");
+                    }
+                    // [V7x] answer the voice: a copy of the card's block, then the recipe's fields.
+                    if (!string.IsNullOrEmpty(slot.bassAns))
+                    {
+                        var ab = bt.answer != null
+                            ? JsonUtility.FromJson<BassAnswerSettings>(JsonUtility.ToJson(bt.answer))
+                            : new BassAnswerSettings();
+                        foreach (var tok in slot.bassAns.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
+                        {
+                            int eq = tok.IndexOf('=');
+                            string why = eq <= 0 ? $"ans.{tok}: no value"
+                                       : TrySetField(ab, "ans", tok.Substring(0, eq), tok.Substring(eq + 1), out var w) ? null : w;
+                            if (why != null) info.Add($"⚠ «{card.DisplayName}»: {why} (ignored).");
+                        }
+                        bt.answer = ab;
+                        parts.Add($"answer {ab.mode} {ab.phrase} {ab.length}" + (ab.octaveUp ? " octaveUp" : "") + (ab.yieldToFills ? " yieldToFills" : ""));
+                        Debug.Log($"[V7X-ANSWER] Bench: «{card.DisplayName}» answer={ab.mode} phrase={ab.phrase} length={ab.length} " +
+                                  $"octaveUp={ab.octaveUp} yieldToFills={ab.yieldToFills} velocity={ab.velocity}");
                     }
                     // [MUSICA-1b, MGP-ARTIC-SCHED-3] the bass's bar-plan schedule
                     if (slot.articSchedule >= 0)
@@ -1808,6 +1847,16 @@ namespace ALWTTT.Music.EditorTools
             {
                 sb.Append($" expr={bb.chordExpression} tone={bb.arpeggioToneMode}");
                 if (!bb.followHarmonicRhythm) sb.Append(" hrfollow=off");   // [WH-1b]
+                if (bb.answer != null)                                        // [V7x] only what differs from the defaults
+                {
+                    var ad = new BassAnswerSettings();
+                    if (bb.answer.mode != ad.mode) sb.Append($" ans.mode={bb.answer.mode}");
+                    if (bb.answer.phrase != ad.phrase) sb.Append($" ans.phrase={bb.answer.phrase}");
+                    if (bb.answer.length != ad.length) sb.Append($" ans.length={bb.answer.length}");
+                    if (bb.answer.octaveUp != ad.octaveUp) sb.Append(" ans.octaveUp=1");
+                    if (bb.answer.yieldToFills != ad.yieldToFills) sb.Append(" ans.yieldToFills=1");
+                    if (bb.answer.velocity != ad.velocity) sb.Append($" ans.velocity={bb.answer.velocity}");
+                }
                 if (bb.chordExpression == ChordExpressionType.Random)
                 {
                     sb.Append($" sched={bb.articulationSchedule}");
@@ -2104,7 +2153,21 @@ namespace ALWTTT.Music.EditorTools
                         else bad.Add("pushdens");
                     }
                 }
-                else Tok("hrfollow", OnOff, ref target.hrFollow);
+                else
+                {
+                    Tok("hrfollow", OnOff, ref target.hrFollow);
+                    // [V7x] «ans.<field>=<value>» (BassAnswerSettings); a bass line without them goes back to the card.
+                    var agood = new List<string>();
+                    var aprobe = new BassAnswerSettings();
+                    foreach (var pair in kv)
+                    {
+                        if (!pair.Key.StartsWith("ans.", StringComparison.OrdinalIgnoreCase)) continue;
+                        var aname = pair.Key.Substring(4);
+                        if (TrySetField(aprobe, "ans", aname, pair.Value, out var awhy)) agood.Add(aname + "=" + pair.Value);
+                        else bad.Add(awhy);
+                    }
+                    target.bassAns = string.Join(" ", agood);
+                }
                 if (chords && Get("rate") is string ra)
                 { if (Enum.TryParse<ArpeggioRate>(ra, true, out var r)) target.arpeggioRate = (int)r; else bad.Add("rate"); }
                 // [MUSICA-1b] sched=HoldThenTurn phrase=4 | sched=AlternateBars every=2

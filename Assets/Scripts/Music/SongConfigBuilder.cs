@@ -474,7 +474,8 @@ namespace ALWTTT.Music
                 if (tr == null || string.IsNullOrEmpty(tr.musicianId)) continue;
                 var key = new MusicianTrackKey(tr.musicianId, tr.role);
                 result[key] = ComputeHashFromTrackEntry(tr, GainSegment(mixGains, key))
-                            + ListenSegment(tr, p.tracks) + HarmonicRhythmSegment(tr, p.tracks);
+                            + ListenSegment(tr, p.tracks) + HarmonicRhythmSegment(tr, p.tracks)
+                            + TurnsSegment(tr, p.tracks);
             }
             return result;
         }
@@ -519,6 +520,29 @@ namespace ALWTTT.Music
                 .Select(t => (t.musicianId ?? "_") + "~" + ComputeHashFromTrackEntry(t))
                 .ToList();
             return planners.Count > 0 ? "|hr:" + string.Join(";", planners) : "";
+        }
+
+        // [V7x, MidiGenPlay MGP-BASS-ANSWER-1] a bass whose "answer the voice" block is on
+        // renders differently when a melody of the part leaves turns (it answers in bars
+        // 3–4), so that fact enters its hash as "|mt:1". The answer can also read the
+        // drums (yield to fills, Phrases), so the Rhythm tracks enter too ("|mtr:").
+        // "" when no melody leaves turns (every card today) — hash VALUES unchanged.
+        private static string TurnsSegment(
+            SongCompositionUI.TrackEntry tr,
+            IReadOnlyList<SongCompositionUI.TrackEntry> partTracks)
+        {
+            if (tr.role != TrackRole.Bassline) return "";
+            var bass = tr.styleBundle as BasslineCardConfigSO;
+            bool answers = bass == null || BassConfigs(bass).Any(x => x.answer == null || x.answer.IsActive);
+            if (!answers) return "";
+            bool turns = partTracks.Any(t => t != null && t.role == TrackRole.Melody &&
+                                             t.styleBundle is MelodyCardConfigSO m &&
+                                             m.ListensToBand && m.listen.turnsWithBass);
+            if (!turns) return "";
+            var rhythm = partTracks
+                .Where(t => t != null && t.role == TrackRole.Rhythm)
+                .Select(t => (t.musicianId ?? "_") + "~" + ComputeHashFromTrackEntry(t));
+            return "|mt:1|mtr:" + string.Join(";", rhythm);
         }
 
         private static string ListenSegment(
