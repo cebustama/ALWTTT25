@@ -19,10 +19,6 @@ namespace ALWTTT.Cards.Editor
     [CustomEditor(typeof(CardPayload), true)]
     public class CardPayloadInspector : UnityEditor.Editor
     {
-        // Pointless after the song is over: the bonus loop is skipped, per-loop inspiration is
-        // read when tracks bind. Offered greyed out in the fade menu, with the reason.
-        private static readonly Type[] NotOnFade = { typeof(GrantBonusLoopSpec), typeof(AddInspirationPerLoopSpec) };
-
         private List<CardDefinition> _users;
 
         private void OnEnable() => _users = FindUsers((CardPayload)target);
@@ -47,7 +43,11 @@ namespace ALWTTT.Cards.Editor
             }
 
             DrawUsers();
-            if (fade != null) DrawFadeChecks(fade);
+            if (fade != null)
+            {
+                bool? anyEthereal = _users != null && _users.Count > 0 ? _users.Any(c => c.IsEthereal) : (bool?)null;
+                FadeEffectsAuthoring.DrawChecks(fade, anyEthereal);
+            }
 
             serializedObject.ApplyModifiedProperties();
         }
@@ -62,10 +62,10 @@ namespace ALWTTT.Cards.Editor
                 .OrderBy(t => t.Name);
             foreach (var t in types)
             {
-                string name = Nice(t);
-                if (onFade && NotOnFade.Contains(t))
+                string name = FadeEffectsAuthoring.Nice(t);
+                if (onFade && FadeEffectsAuthoring.NotOnFade.Contains(t))
                 {
-                    menu.AddDisabledItem(new GUIContent(name + " (no aplica: la canción ya terminó)"));
+                    menu.AddDisabledItem(new GUIContent(name + FadeEffectsAuthoring.NotOnFadeSuffix));
                     continue;
                 }
                 var type = t;
@@ -78,23 +78,17 @@ namespace ALWTTT.Cards.Editor
         {
             serializedObject.Update();
             var spec = (CardEffectSpec)Activator.CreateInstance(type);
-            // A fade effect has nobody to choose its target: start it on the random twin of the
-            // single-target default, so a new row is valid until someone changes it on purpose.
-            if (onFade && TryGetTarget(spec, out var tt, out var field))
-            {
-                if (tt == ActionTargetType.Musician) field.SetValue(spec, ActionTargetType.RandomMusician);
-                else if (tt == ActionTargetType.AudienceCharacter) field.SetValue(spec, ActionTargetType.RandomAudienceCharacter);
-            }
+            if (onFade) FadeEffectsAuthoring.UseRandomTwin(spec);
             int i = list.arraySize;
             list.arraySize++;
             var el = list.GetArrayElementAtIndex(i);
             el.managedReferenceValue = spec;
             el.isExpanded = true;
             serializedObject.ApplyModifiedProperties();
-            Debug.Log($"[ETEREA] {target.name}: añadido {Nice(type)} a {(onFade ? "Fade Effects" : "Effects")} (#{i}).");
+            FadeEffectsAuthoring.LogAdded(target, type, onFade, i);
         }
 
-        // ── Checks ─────────────────────────────────────────────────────────────
+        // ── Users ──────────────────────────────────────────────────────────────
 
         private void DrawUsers()
         {
@@ -109,20 +103,58 @@ namespace ALWTTT.Cards.Editor
                                         "cambia a todas.", MessageType.Info);
         }
 
-        private void DrawFadeChecks(SerializedProperty fade)
+        private static List<CardDefinition> FindUsers(CardPayload payload)
         {
-            if (fade.arraySize == 0) return;
+            var users = new List<CardDefinition>();
+            if (payload == null) return users;
+            foreach (var guid in AssetDatabase.FindAssets("t:CardDefinition"))
+            {
+                var def = AssetDatabase.LoadAssetAtPath<CardDefinition>(AssetDatabase.GUIDToAssetPath(guid));
+                if (def != null && def.Payload == payload) users.Add(def);
+            }
+            return users;
+        }
+    }
 
-            if (_users != null && _users.Count > 0 && !_users.Any(c => c.IsEthereal))
-                EditorGUILayout.HelpBox("Tiene efectos al desvanecerse, pero ninguna carta que lo usa tiene " +
-                                        "la palabra clave Ethereal: nunca se dispararán.", MessageType.Warning);
+    /// <summary>
+    /// [ETEREA-1 / 3b-2] Fade-list rules shared by the payload Inspector and the Card Editor,
+    /// so both places warn the same way (D5=A) and new fade rows start on a valid target.
+    /// </summary>
+    internal static class FadeEffectsAuthoring
+    {
+        // Pointless after the song is over: the bonus loop is skipped, per-loop inspiration is
+        // read when tracks bind. Offered greyed out in the fade menu, with the reason.
+        internal static readonly Type[] NotOnFade = { typeof(GrantBonusLoopSpec), typeof(AddInspirationPerLoopSpec) };
+        internal const string NotOnFadeSuffix = " (no aplica: la canción ya terminó)";
+
+        /// <summary>A fade effect has nobody to choose its target: start it on the random twin
+        /// of the single-target default, so a new row is valid until someone changes it.</summary>
+        internal static void UseRandomTwin(CardEffectSpec spec)
+        {
+            if (!TryGetTarget(spec, out var tt, out var field)) return;
+            if (tt == ActionTargetType.Musician) field.SetValue(spec, ActionTargetType.RandomMusician);
+            else if (tt == ActionTargetType.AudienceCharacter) field.SetValue(spec, ActionTargetType.RandomAudienceCharacter);
+        }
+
+        internal static void LogAdded(UnityEngine.Object owner, Type type, bool onFade, int index) =>
+            Debug.Log($"[ETEREA] {(owner != null ? owner.name : "?")}: añadido {Nice(type)} a " +
+                      $"{(onFade ? "Fade Effects" : "Effects")} (#{index}).");
+
+        /// <param name="anyEthereal">null = unknown (no card uses the payload): no keyword warning.</param>
+        internal static void DrawChecks(SerializedProperty fade, bool? anyEthereal)
+        {
+            if (fade == null || fade.arraySize == 0) return;
+
+            if (anyEthereal == false)
+                EditorGUILayout.HelpBox("Tiene efectos al desvanecerse, pero la carta no tiene la palabra " +
+                                        "clave Ethereal: nunca se dispararán.", MessageType.Warning);
 
             for (int i = 0; i < fade.arraySize; i++)
             {
                 var spec = fade.GetArrayElementAtIndex(i).managedReferenceValue as CardEffectSpec;
                 if (spec == null)
                 {
-                    EditorGUILayout.HelpBox($"Fade Effects #{i} está vacío: bórralo y añádelo con «Al desvanecerse ▾».",
+                    EditorGUILayout.HelpBox($"Fade Effects #{i} está vacío: bórralo y añádelo de nuevo.",
                                             MessageType.Error);
                     continue;
                 }
@@ -140,32 +172,18 @@ namespace ALWTTT.Cards.Editor
             }
         }
 
-        // ── Helpers ────────────────────────────────────────────────────────────
-
-        private static bool TryGetTarget(CardEffectSpec spec, out ActionTargetType tt, out FieldInfo field)
+        internal static bool TryGetTarget(CardEffectSpec spec, out ActionTargetType tt, out FieldInfo field)
         {
             field = spec.GetType().GetField("targetType", BindingFlags.Public | BindingFlags.Instance);
-            tt = field != null && field.FieldType == typeof(ActionTargetType)
-                ? (ActionTargetType)field.GetValue(spec) : default;
-            return field != null && field.FieldType == typeof(ActionTargetType);
+            bool ok = field != null && field.FieldType == typeof(ActionTargetType);
+            tt = ok ? (ActionTargetType)field.GetValue(spec) : default;
+            return ok;
         }
 
-        private static string Nice(Type t)
+        internal static string Nice(Type t)
         {
             string n = t.Name.EndsWith("Spec") ? t.Name.Substring(0, t.Name.Length - 4) : t.Name;
             return ObjectNames.NicifyVariableName(n);
-        }
-
-        private static List<CardDefinition> FindUsers(CardPayload payload)
-        {
-            var users = new List<CardDefinition>();
-            if (payload == null) return users;
-            foreach (var guid in AssetDatabase.FindAssets("t:CardDefinition"))
-            {
-                var def = AssetDatabase.LoadAssetAtPath<CardDefinition>(AssetDatabase.GUIDToAssetPath(guid));
-                if (def != null && def.Payload == payload) users.Add(def);
-            }
-            return users;
         }
     }
 }

@@ -102,6 +102,10 @@ dark fill separates the panel from the art, the header colour says which kind it
 - The asset also holds `audienceColumnOffset` (§3, grow-down anchor of the audience column).
 - `Concept = 7` (S4b): panel appended for a linked concept; until the asset has a row it uses the
   `Status` style.
+- `Fade = 8` (ETEREA-1, 2026-12-01): the «Si se desvanece:» box of an Ethereal card (misty cyan
+  built-in: bg 0.05/0.11/0.14/0.94, header 0.62/0.93/0.95). Its lines, and the composition on-play
+  box, link `stress` / `vibe` in the effect text (`CardBase.LinkEffectConcept`), so §2.2 appends the
+  concept panels; statuses applied by fade effects get their status tooltips like play effects.
 
 ### 2.2 Concept links in every panel (S4b, D7=A, 2026-11-11)
 
@@ -288,3 +292,4 @@ rule; the fade; the governed file list; or when a surface joins or leaves the pi
 | 2026-11-11 | S4b (DEMO-1211, LEGIB-1b hover views) | New §2.2: concept links decorated in every panel and linked concepts appended as `TooltipKind.Concept` panels (depth 1, max 3, dedup by header). `Concept = 7` in §2.1. §5 census: tutorial row flagged (F-TIP-7, unverified). Musician hover column: body and icon show the same column. |
 | 2026-11-03 | GIG-UI-1 (DEMO-1211 S2) | §2 `ShowTooltip` gains `growDown` and `kind`; new §2.1 (`TooltipStyleSO` / `TooltipKind`, one colour asset). §3 grow-down placement. §5 census: audience column (icon and body show the same, reverses D-PRES1-3=A), musician summary, Warning on cards, Status on icons; `CharacterBase.RaycastTopmost` (topmost drawn character wins hover and targeting). Played by Claudio in the editor. |
 | 2026-11-14 | S9c DEMO-FIX-1 | New §2.3: linked concept panels on demand (first 2 hovers per concept by themselves, then Shift; hint line last). Smoke 3 played by Claudio. |
+| 2026-12-01 | ETEREA-1 | §2.1 → `Fade = 8` (the «Si se desvanece:» box, misty cyan built-in) and effect-line concept links (`stress`, `vibe`) in the fade box and the composition on-play box. No placement or lifecycle change. Played by Claudio (cyan box and concept panels PASS). |

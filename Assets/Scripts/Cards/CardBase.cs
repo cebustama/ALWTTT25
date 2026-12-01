@@ -1240,17 +1240,38 @@ namespace ALWTTT
                 {
                     if (fx == null) continue;
                     string line = CardEffectDescriptionBuilder.Build(fx);
-                    if (!string.IsNullOrWhiteSpace(line)) lines.Add(line);
+                    if (!string.IsNullOrWhiteSpace(line)) lines.Add(LinkEffectConcept(line, fx));   // [ETEREA-1]
                 }
                 if (lines.Count > 0)
                     Tip(string.Join("\n", lines), GameText.Format(GameTextTemplateIds.UiCardOnPlay));
             }
 
-            // 2) Status-effect tooltips — unique StatusEffectSOs from payload.Effects.
+            // 1c) [ETEREA-1 / 3c, D6=A] Fade effects, every card kind: the face only says
+            //     "Si se desvanece..." (or nothing, on full-art compositions); the list is here.
+            //     Own colour (TooltipKind.Fade) and concept links per line, like the on-play box.
+            if (CardDefinition.HasPayload && CardDefinitionDescriptionExtensions.FadeEffectsText(
+                    CardDefinition, null, statusGlyphOnly: false) != null)
+            {
+                var fadeLines = new List<string>();
+                foreach (var fx in CardDefinition.Payload.FadeEffects)
+                {
+                    if (fx == null) continue;
+                    string line = CardEffectDescriptionBuilder.Build(fx);
+                    if (!string.IsNullOrWhiteSpace(line)) fadeLines.Add(LinkEffectConcept(line, fx));
+                }
+                if (fadeLines.Count > 0)
+                    Tip(string.Join("\n", fadeLines),GameText.Format(GameTextTemplateIds.UiCardOnFade),
+                        kind: TooltipKind.Fade);
+            }
+
+            // 2) Status-effect tooltips — unique StatusEffectSOs from payload.Effects
+            //    and, on an Ethereal card, its fade effects [ETEREA-1 / 3c].
             if (CardDefinition.HasPayload && CardDefinition.Payload != null)
             {
-                var effects = CardDefinition.Payload.Effects;
-                if (effects != null)
+                var effects = new List<CardEffectSpec>();
+                if (CardDefinition.Payload.Effects != null) effects.AddRange(CardDefinition.Payload.Effects);
+                if (CardDefinition.IsEthereal && CardDefinition.Payload.FadeEffects != null)
+                    effects.AddRange(CardDefinition.Payload.FadeEffects);
                 {
                     var seen = new HashSet<StatusEffectSO>();
                     for (int i = 0; i < effects.Count; i++)
@@ -1269,6 +1290,20 @@ namespace ALWTTT
                     }
                 }
             }
+        }
+
+        // [ETEREA-1] Effect lines carry no <link> tags: the card face has no reader for them
+        // (D-CF-13). A hover box does: TooltipManager turns <link=id> into a concept panel (S4b),
+        // so Stress / Vibe get explained the way a status already is. The word comes from the
+        // same glossary entry, so the match holds in every language.
+        private static string LinkEffectConcept(string line, CardEffectSpec fx)
+        {
+            string id = fx is ModifyStressSpec ? "stress" : fx is ModifyVibeSpec ? "vibe" : null;
+            if (id == null) return line;
+            string word = GameText.ConceptName(id);
+            int at = string.IsNullOrEmpty(word) ? -1 : line.IndexOf(word, System.StringComparison.Ordinal);
+            if (at < 0) return line;
+            return line.Substring(0, at) + "<link=" + id + ">" + word + "</link>" + line.Substring(at + word.Length);
         }
 
         private static readonly Vector2 TooltipAnchorOffset = new Vector2(8f, 0f);

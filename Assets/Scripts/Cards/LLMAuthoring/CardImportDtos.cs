@@ -72,6 +72,11 @@ namespace ALWTTT.Cards.LLMAuthoring
         // New pipeline: polymorphic card effects (SerializeReference list on CardPayload)
         public EffectJson[] effects;
 
+        // [ETEREA-1 / 3d] Effects run when the card fades (Ethereal, still in hand at song end).
+        // Same row shape as `effects`. D5=A: targets must not need a choice (All*, Random*,
+        // AudienceTall, Self); AddInspirationPerLoop and GrantBonusLoop are rejected.
+        public EffectJson[] fadeEffects;
+
         // Legacy (rejected): kept only so we can emit a helpful error instead of silently ignoring.
         public LegacyStatusActionJson[] statusActions;
 

@@ -2466,3 +2466,26 @@ same seed and the same plays.
   keeps parity with the factory gig (`SSoT_Dev_Mode.md` §24).
 - ▶ with voice is synced approximately (within one editor frame).
 - Apart from recipes there is no menu-driven or batch mode: each render is pressed and listened to.
+
+## 27. Fade effects authoring (ETEREA-1, 2026-12-01)
+
+Meaning in `SSoT_Card_System.md` §3.3.4; JSON rules in `SSoT_Card_Authoring_Contracts.md` §5.8a.
+
+- **Payload Inspector (`CardPayloadInspector`, every action and composition payload).** Replaces Unity's
+  `[SerializeReference]` "+" (which adds an empty row) with add-effect menus for `Effects` and `Fade Effects`; rows show their
+  type (`CardEffectSpecDrawer`). Shared rules in `FadeEffectsAuthoring` (same file): types that do nothing after the song are
+  disabled with « (no aplica: la canción ya terminó)», a single target is swapped for its random twin on add, and
+  `DrawChecks` warns (not Ethereal), errors (empty row, chosen target) and informs (delay ignored). Adds log `[ETEREA] …`.
+- **Card Editor (`CardEditorWindow`).** Under the payload, a block «Al desvanecerse (Fade Effects)» with the same rows,
+  menu and checks, and above it a toggle **«Etérea (Ethereal)»** that edits the card's `Keywords` list (Undo-able, logs
+  `[ETEREA] <id>: ahora es Etérea (Keywords).`). A new card from Create Card is not Ethereal: the grey note under the block
+  says to tick the toggle.
+- **Card options export (`CardOptionsExporter`, ALWTTT ▸ Catálogo ▸ Exportar opciones de cartas).** Schema v2: `fadeRules`
+  (keyword, allowed targets, not-allowed types) and each card's `fadeEffects`. Cards under `Assets/Dev/` export with
+  `isTest`.
+- **Web Taller** (`Docs/catalogo/taller/`, published at https://claude.ai/artifact/GaQfmqdcmNWnznsWV14uFS): «Etérea» checkbox,
+  «Al desvanecerse» section with filtered types and targets, face line and cyan hover block in the preview, export of
+  `keywords` + `fadeEffects`; «ver cartas de prueba» shows the `isTest` / `test_*` cards in «Cartas del juego», tagged
+  «Prueba». Regenerate: export in Unity, then `python Docs/catalogo/taller/generar_taller.py <out>`, publish `index.html` +
+  `opciones.json` to the same URL.
+- **Known gap:** Deck Editor JSON (`DeckEffectJson`) does not carry `fadeEffects`.

@@ -382,23 +382,25 @@ namespace ALWTTT.Cards.LLMAuthoring
                 CheckToken(dto.action.actionTiming, v.ActionTimings, "action.actionTiming", errors);
 
             ValidateEffects(dto.effects, v, errors);
+            ValidateEffects(dto.fadeEffects, v, errors, "fadeEffects");   // [ETEREA-1 / 3d]
             ValidateComposition(dto.composition, v, errors);
             ValidateEntry(dto.entry, v, errors);
         }
 
-        private static void ValidateEffects(EffectJson[] effects, CardLLMVocabulary v, List<string> errors)
+        private static void ValidateEffects(EffectJson[] effects, CardLLMVocabulary v, List<string> errors,
+                                            string listName = "effects")
         {
             if (effects == null) return;
 
             for (int i = 0; i < effects.Length; i++)
             {
                 var e = effects[i];
-                if (e == null) { errors.Add($"effects[{i}] is null."); continue; }
+                if (e == null) { errors.Add($"{listName}[{i}] is null."); continue; }
 
                 string type = e.type?.Trim();
                 if (string.IsNullOrEmpty(type))
                 {
-                    errors.Add($"effects[{i}].type is required " +
+                    errors.Add($"{listName}[{i}].type is required " +
                        "(ApplyStatusEffect, DrawCards, ModifyVibe, ModifyStress, " +
                        "AddInspirationPerLoop, RevealPreferences, GrantBonusLoop).");
                     continue;
@@ -420,7 +422,7 @@ namespace ALWTTT.Cards.LLMAuthoring
                 if (!isApplyStatus && !isDraw && !isVibe && !isStress && !isInspLoop && !isReveal &&
                     !isGrantBonusLoop)
                 {
-                    errors.Add($"effects[{i}].type '{e.type}' is not supported " +
+                    errors.Add($"{listName}[{i}].type '{e.type}' is not supported " +
                         "(ApplyStatusEffect, DrawCards, ModifyVibe, ModifyStress, " +
                         "AddInspirationPerLoop, RevealPreferences, GrantBonusLoop).");
                     continue;
@@ -429,23 +431,23 @@ namespace ALWTTT.Cards.LLMAuthoring
                 if (isApplyStatus)
                 {
                     if (string.IsNullOrWhiteSpace(e.statusKey))
-                        errors.Add($"effects[{i}]: ApplyStatusEffect requires 'statusKey' on this route " +
+                        errors.Add($"{listName}[{i}]: ApplyStatusEffect requires 'statusKey' on this route " +
                                    "(numeric effectId is not accepted from generation).");
                     else
-                        CheckToken(e.statusKey, v.StatusKeys, $"effects[{i}].statusKey", errors);
+                        CheckToken(e.statusKey, v.StatusKeys, $"{listName}[{i}].statusKey", errors);
 
                     if (e.delay < 0f)
-                        errors.Add($"effects[{i}].delay must be >= 0.");
+                        errors.Add($"{listName}[{i}].delay must be >= 0.");
                 }
 
                 if (isDraw && e.count < 0)
-                    errors.Add($"effects[{i}].count must be >= 0.");
+                    errors.Add($"{listName}[{i}].count must be >= 0.");
 
                 if (isInspLoop && e.amount < 1)
-                    errors.Add($"effects[{i}].amount must be >= 1 for AddInspirationPerLoop.");
+                    errors.Add($"{listName}[{i}].amount must be >= 1 for AddInspirationPerLoop.");
 
                 if (isApplyStatus || isVibe || isStress || isReveal)
-                    CheckToken(e.targetType, v.ActionTargetTypes, $"effects[{i}].targetType", errors);
+                    CheckToken(e.targetType, v.ActionTargetTypes, $"{listName}[{i}].targetType", errors);
             }
         }
 

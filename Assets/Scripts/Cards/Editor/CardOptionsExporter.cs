@@ -19,6 +19,7 @@ using System.Text.RegularExpressions;
 using ALWTTT.Cards.Effects;
 using ALWTTT.Cards.LLMAuthoring;
 using ALWTTT.Data;
+using ALWTTT.Enums;
 using ALWTTT.Musicians;
 using ALWTTT.Status;
 
@@ -47,7 +48,7 @@ namespace ALWTTT.Cards.Editor
 
             var file = new OptionsJson
             {
-                schemaVersion = 1,
+                schemaVersion = 2,   // [ETEREA-1 / 3e] 2 = fadeRules + cards[].fadeEffects
                 exportedAt = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss"),
                 enums = new EnumsJson
                 {
@@ -67,6 +68,18 @@ namespace ALWTTT.Cards.Editor
                     timeSignature = vocab.TimeSignatures.ToArray()
                 },
                 effectTypes = BuildEffectTypes(),
+                // [ETEREA-1 / 3e] D5=A, the same rule the importer enforces (ValidateFadeEffectsJson).
+                fadeRules = new FadeRulesJson
+                {
+                    keyword = SpecialKeywords.Ethereal.ToString(),
+                    allowedTargets = vocab.ActionTargetTypes
+                        .Where(t => t != ActionTargetType.AudienceCharacter.ToString() && t != ActionTargetType.Musician.ToString()
+                                    && t != ActionTargetType.AudienceLeader.ToString())   // audience-side only: cards do not resolve it
+                        .ToArray(),
+                    notAllowedTypes = FadeEffectsAuthoring.NotOnFade
+                        .Select(t => t.Name.EndsWith("Spec") ? t.Name.Substring(0, t.Name.Length - 4) : t.Name).ToArray(),
+                    note = "Run if the card is still in hand when the song ends (Ethereal only). Nobody chooses a target."
+                },
                 modifierEffects = vocab.ModifierEffectNames.ToArray(),
                 palettes = new PalettesJson
                 {
@@ -286,7 +299,8 @@ namespace ALWTTT.Cards.Editor
                     resourceCostStatusKey = c.ResourceCostStatusKey ?? "",
                     resourceCostAmount = c.ResourceCostAmount,
                     keywords = c.Keywords != null ? c.Keywords.Select(k => k.ToString()).ToArray() : new string[0],
-                    effects = c.Payload?.Effects != null ? c.Payload.Effects.Where(e => e != null).Select(ToEffectRow).ToArray() : new EffectRowJson[0]
+                    effects = c.Payload?.Effects != null ? c.Payload.Effects.Where(e => e != null).Select(ToEffectRow).ToArray() : new EffectRowJson[0],
+                    fadeEffects = c.Payload?.FadeEffects != null ? c.Payload.FadeEffects.Where(e => e != null).Select(ToEffectRow).ToArray() : new EffectRowJson[0]
                 };
                 if (es != null && es.TryGetCardName(c.Id, out var nameEs) && !string.IsNullOrWhiteSpace(nameEs))
                     j.nameEs = nameEs;
@@ -402,7 +416,7 @@ namespace ALWTTT.Cards.Editor
         [Serializable] private class OptionsJson
         {
             public int schemaVersion; public string exportedAt;
-            public EnumsJson enums; public EffectTypeJson[] effectTypes;
+            public EnumsJson enums; public EffectTypeJson[] effectTypes; public FadeRulesJson fadeRules;
             public StatusJson[] statuses; public MusicianJson[] musicians;
             public IllustrationJson[] illustrations; public string[] modifierEffects;
             public PalettesJson palettes; public CardJson[] cards; public StyleBundleJson[] styleBundles;
@@ -459,6 +473,12 @@ namespace ALWTTT.Cards.Editor
             public bool exhaustAfterPlay;
             public string[] keywords = new string[0], modifierEffectNames = new string[0];
             public EffectRowJson[] effects = new EffectRowJson[0];
+            public EffectRowJson[] fadeEffects = new EffectRowJson[0];   // [ETEREA-1 / 3e]
+        }
+
+        [Serializable] private class FadeRulesJson
+        {
+            public string keyword, note; public string[] allowedTargets, notAllowedTypes;
         }
 
         [Serializable] private class EffectRowJson

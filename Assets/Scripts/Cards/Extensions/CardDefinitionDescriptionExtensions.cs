@@ -59,6 +59,11 @@ namespace ALWTTT.Cards
             else
                 return $"Unsupported payload: {card.Payload.GetType().Name}";
 
+            // [ETEREA-1 / 3c] Composition faces are full art (no effect text): their fade line
+            // lives in the hover box, like their on-play box (S10 / D16).
+            if (!(card.Payload is CompositionCardPayload) || card.IsFinisher)
+                body = AppendFadeLine(body, card, stats);
+
             return AppendKeywordRow(body, card);
         }
 
@@ -72,16 +77,44 @@ namespace ALWTTT.Cards
             if (card == null) return string.Empty;
             if (!card.HasPayload) return "Missing payload.";
 
+            string detail;
             if (card.IsFinisher)                                   // [ECON-2]
-                return BuildFinisherDescription(card, stats, statusGlyphOnly: false);
+                detail = BuildFinisherDescription(card, stats, statusGlyphOnly: false);
+            else if (card.Payload is CompositionCardPayload comp)
+                detail = BuildCompositionDetailDescription(comp, stats);
+            else if (card.Payload is ActionCardPayload action)
+                detail = CardEffectDescriptionBuilder.BuildList(action.Effects, stats);
+            else
+                return $"Unsupported payload: {card.Payload.GetType().Name}";
 
-            if (card.Payload is CompositionCardPayload comp)
-                return BuildCompositionDetailDescription(comp, stats);
+            // [ETEREA-1 / 3c] The modal has room: the fade block goes under its own bold header.
+            string fade = FadeEffectsText(card, stats, statusGlyphOnly: false);
+            return fade == null ? detail
+                : detail + "\n\n<b>" + GameText.Format(UiCardOnFade) + "</b>\n" + fade;
+        }
 
-            if (card.Payload is ActionCardPayload action)
-                return CardEffectDescriptionBuilder.BuildList(action.Effects, stats);
+        /// <summary>[ETEREA-1 / 3c] What the card does if it fades: only Ethereal cards fade,
+        /// so a fade list on any other card says nothing (the editor already warns).</summary>
+        public static string FadeEffectsText(CardDefinition card, BandCharacterStats stats, bool statusGlyphOnly)
+        {
+            if (card == null || !card.IsEthereal || card.Payload == null) return null;
+            var fx = card.Payload.FadeEffects;
+            if (fx == null || fx.Count == 0 || !CardEffectDescriptionBuilder.HasAnyLine(fx, stats)) return null;
+            string list = CardEffectDescriptionBuilder.BuildList(fx, stats, statusGlyphOnly: statusGlyphOnly);
+            return string.IsNullOrWhiteSpace(list) ? null : list;
+        }
 
-            return $"Unsupported payload: {card.Payload.GetType().Name}";
+        // [ETEREA-1 / D6=A] Face: ONE line saying the card does something when it fades; the list
+        // itself is in the hover box (CardBase 1c) and the detail modal. The full list made TMP's
+        // auto-size shrink the whole face to unreadable (smoke 3c). Face = density, panel = meaning
+        // (D-CF-13). D6=B (glyph + number per effect) waits for effect/target glyphs, POST-DEMO.
+        private static string AppendFadeLine(string body, CardDefinition card, BandCharacterStats stats)
+        {
+            if (FadeEffectsText(card, stats, statusGlyphOnly: false) == null) return body;
+            var sb = new StringBuilder(body);
+            if (sb.Length > 0) sb.Append('\n');
+            sb.Append("<i>").Append(GameText.Format(UiCardOnFadeFace)).Append("</i>");
+            return sb.ToString();
         }
 
         #region Shared fragments

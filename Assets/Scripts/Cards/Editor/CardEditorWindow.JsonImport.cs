@@ -511,6 +511,15 @@ namespace ALWTTT.Cards.Editor
                 return false;
             }
 
+            // [ETEREA-1 / 3d] Fade effects: same rows, own list, then the D5 checks.
+            if (!ApplyEffectsJson(pso, dto.fadeEffects, _registries, out var fadeErr, "fadeEffects")
+                || !ValidateFadeEffectsJson(pso, dto, out fadeErr))
+            {
+                error = fadeErr;
+                DiscardStagedJson();
+                return false;
+            }
+
             pso.ApplyModifiedPropertiesWithoutUndo();
 
             // --- Stage catalog entry defaults (optional) ------------------------------
@@ -555,14 +564,15 @@ namespace ALWTTT.Cards.Editor
             SerializedObject pso,
             EffectJson[] effects,
             ALWTTTProjectRegistriesSO registries,
-            out string error)
+            out string error,
+            string listName = "effects")
         {
             error = null;
 
-            var listProp = pso.FindProperty("effects");
+            var listProp = pso.FindProperty(listName);
             if (listProp == null)
             {
-                error = "Payload missing 'effects' field (expected private [SerializeReference] List<CardEffectSpec> effects on CardPayload).";
+                error = $"Payload missing '{listName}' field (expected private [SerializeReference] List<CardEffectSpec> {listName} on CardPayload).";
                 return false;
             }
 
@@ -577,13 +587,13 @@ namespace ALWTTT.Cards.Editor
                 var row = effects[i];
                 if (row == null)
                 {
-                    error = $"effects[{i}] is null.";
+                    error = $"{listName}[{i}] is null.";
                     return false;
                 }
 
                 if (string.IsNullOrWhiteSpace(row.type))
                 {
-                    error = $"effects[{i}].type is required. Supported: ApplyStatusEffect, ModifyVibe, ModifyStress, DrawCards, AddInspirationPerLoop, RevealPreferences, GrantBonusLoop.";
+                    error = $"{listName}[{i}].type is required. Supported: ApplyStatusEffect, ModifyVibe, ModifyStress, DrawCards, AddInspirationPerLoop, RevealPreferences, GrantBonusLoop.";
                     return false;
                 }
 
@@ -593,7 +603,7 @@ namespace ALWTTT.Cards.Editor
                 {
                     if (registries == null)
                     {
-                        error = $"effects[{i}]: ApplyStatusEffect requires ALWTTTProjectRegistriesSO loaded in the Registries field.";
+                        error = $"{listName}[{i}]: ApplyStatusEffect requires ALWTTTProjectRegistriesSO loaded in the Registries field.";
                         return false;
                     }
 
@@ -605,7 +615,7 @@ namespace ALWTTT.Cards.Editor
                     {
                         if (!registries.TryGetStatusEffectByKey(row.statusKey, out status) || status == null)
                         {
-                            error = $"effects[{i}]: No StatusEffectSO found for statusKey '{row.statusKey}' " +
+                            error = $"{listName}[{i}]: No StatusEffectSO found for statusKey '{row.statusKey}' " +
                                     $"in either musicians or audience catalogue.";
                             return false;
                         }
@@ -614,20 +624,20 @@ namespace ALWTTT.Cards.Editor
                     {
                         if (!System.Enum.IsDefined(typeof(CharacterStatusId), row.effectId))
                         {
-                            error = $"effects[{i}]: effectId '{row.effectId}' is not a defined CharacterStatusId backing value.";
+                            error = $"{listName}[{i}]: effectId '{row.effectId}' is not a defined CharacterStatusId backing value.";
                             return false;
                         }
 
                         if (!registries.TryGetStatusEffectByPrimitive((CharacterStatusId)row.effectId, out status) || status == null)
                         {
-                            error = $"effects[{i}]: No StatusEffectSO found in either catalogue " +
+                            error = $"{listName}[{i}]: No StatusEffectSO found in either catalogue " +
                                     $"for effectId {(CharacterStatusId)row.effectId}.";
                             return false;
                         }
                     }
                     else
                     {
-                        error = $"effects[{i}]: ApplyStatusEffect requires 'statusKey' (preferred) or 'effectId' (CharacterStatusId backing int).";
+                        error = $"{listName}[{i}]: ApplyStatusEffect requires 'statusKey' (preferred) or 'effectId' (CharacterStatusId backing int).";
                         return false;
                     }
 
@@ -636,13 +646,13 @@ namespace ALWTTT.Cards.Editor
                     if (!string.IsNullOrWhiteSpace(row.targetType) &&
                         !System.Enum.TryParse<ActionTargetType>(row.targetType, true, out target))
                     {
-                        error = $"effects[{i}]: invalid targetType '{row.targetType}'. Valid: {string.Join(", ", System.Enum.GetNames(typeof(ActionTargetType)))}";
+                        error = $"{listName}[{i}]: invalid targetType '{row.targetType}'. Valid: {string.Join(", ", System.Enum.GetNames(typeof(ActionTargetType)))}";
                         return false;
                     }
 
                     if (row.delay < 0f)
                     {
-                        error = $"effects[{i}]: delay must be >= 0.";
+                        error = $"{listName}[{i}]: delay must be >= 0.";
                         return false;
                     }
 
@@ -663,7 +673,7 @@ namespace ALWTTT.Cards.Editor
                     if (!string.IsNullOrWhiteSpace(row.targetType) &&
                         !System.Enum.TryParse<ActionTargetType>(row.targetType, true, out target))
                     {
-                        error = $"effects[{i}]: invalid targetType '{row.targetType}'. Valid: {string.Join(", ", System.Enum.GetNames(typeof(ActionTargetType)))}";
+                        error = $"{listName}[{i}]: invalid targetType '{row.targetType}'. Valid: {string.Join(", ", System.Enum.GetNames(typeof(ActionTargetType)))}";
                         return false;
                     }
 
@@ -682,7 +692,7 @@ namespace ALWTTT.Cards.Editor
                     if (!string.IsNullOrWhiteSpace(row.targetType) &&
                         !System.Enum.TryParse<ActionTargetType>(row.targetType, true, out target))
                     {
-                        error = $"effects[{i}]: invalid targetType '{row.targetType}'. Valid: {string.Join(", ", System.Enum.GetNames(typeof(ActionTargetType)))}";
+                        error = $"{listName}[{i}]: invalid targetType '{row.targetType}'. Valid: {string.Join(", ", System.Enum.GetNames(typeof(ActionTargetType)))}";
                         return false;
                     }
 
@@ -698,7 +708,7 @@ namespace ALWTTT.Cards.Editor
                 {
                     if (row.count < 0)
                     {
-                        error = $"effects[{i}]: DrawCards.count must be >= 0.";
+                        error = $"{listName}[{i}]: DrawCards.count must be >= 0.";
                         return false;
                     }
 
@@ -709,7 +719,7 @@ namespace ALWTTT.Cards.Editor
                 {
                     if (row.amount < 1)
                     {
-                        error = $"effects[{i}]: AddInspirationPerLoop.amount must be >= 1.";
+                        error = $"{listName}[{i}]: AddInspirationPerLoop.amount must be >= 1.";
                         return false;
                     }
 
@@ -724,7 +734,7 @@ namespace ALWTTT.Cards.Editor
                     if (!string.IsNullOrWhiteSpace(row.targetType) &&
                         !System.Enum.TryParse<ActionTargetType>(row.targetType, true, out target))
                     {
-                        error = $"effects[{i}]: invalid targetType '{row.targetType}'. Valid: {string.Join(", ", System.Enum.GetNames(typeof(ActionTargetType)))}";
+                        error = $"{listName}[{i}]: invalid targetType '{row.targetType}'. Valid: {string.Join(", ", System.Enum.GetNames(typeof(ActionTargetType)))}";
                         return false;
                     }
 
@@ -744,12 +754,52 @@ namespace ALWTTT.Cards.Editor
                 }
                 else
                 {
-                    error = $"effects[{i}]: unsupported type '{row.type}'. Supported: ApplyStatusEffect, ModifyVibe, ModifyStress, DrawCards, AddInspirationPerLoop, RevealPreferences, GrantBonusLoop.";
+                    error = $"{listName}[{i}]: unsupported type '{row.type}'. Supported: ApplyStatusEffect, ModifyVibe, ModifyStress, DrawCards, AddInspirationPerLoop, RevealPreferences, GrantBonusLoop.";
                     return false;
                 }
             }
 
             pso.ApplyModifiedPropertiesWithoutUndo();
+            return true;
+        }
+
+        /// <summary>
+        /// [ETEREA-1 / 3d] D5=A at import: a fade effect has nobody to choose its target, and
+        /// per-loop / bonus-loop effects do nothing once the song is over. Both are errors (the
+        /// card would silently do less than its JSON says). A fade list without the Ethereal
+        /// keyword never fires: warning only, the card is still valid.
+        /// </summary>
+        private static bool ValidateFadeEffectsJson(SerializedObject pso, CardJsonImport dto, out string error)
+        {
+            error = null;
+            var list = pso.FindProperty("fadeEffects");
+            if (list == null || list.arraySize == 0) return true;
+
+            for (int i = 0; i < list.arraySize; i++)
+            {
+                var spec = list.GetArrayElementAtIndex(i).managedReferenceValue as CardEffectSpec;
+                if (spec == null) continue;
+                if (System.Array.IndexOf(FadeEffectsAuthoring.NotOnFade, spec.GetType()) >= 0)
+                {
+                    error = $"fadeEffects[{i}]: {spec.GetType().Name} does nothing when the card fades " +
+                            "(the song is over). Remove it.";
+                    return false;
+                }
+                if (FadeEffectsAuthoring.TryGetTarget(spec, out var tt, out _) &&
+                    (tt == ActionTargetType.Musician || tt == ActionTargetType.AudienceCharacter))
+                {
+                    error = $"fadeEffects[{i}]: targetType {tt} needs a chosen target, and nobody chooses " +
+                            "when a card fades. Use All*, Random*, AudienceTall or Self.";
+                    return false;
+                }
+            }
+
+            bool ethereal = dto.keywords != null && System.Array.Exists(dto.keywords,
+                k => string.Equals(k?.Trim(), "Ethereal", System.StringComparison.OrdinalIgnoreCase));
+            if (!ethereal)
+                Debug.LogWarning($"[ETEREA] '{dto.id}': fadeEffects without the Ethereal keyword never fire.");
+            else
+                Debug.Log($"[ETEREA] '{dto.id}': imported {list.arraySize} fade effect(s).");
             return true;
         }
 

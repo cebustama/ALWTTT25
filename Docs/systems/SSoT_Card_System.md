@@ -132,7 +132,7 @@ The `SpecialKeywords` enum contains exactly 7 values, divided into two categorie
 **Card-trait keywords** — describe play rules or lifecycle behavior of the card itself:
 - `Consume` — card is permanently removed from the deck after playing. Does not return.
 - `Exhaust` — card moves to the exhaust pile after playing. Returns to the deck for the next gig.
-- `Ethereal` — card is discarded at end of turn if not played.
+- `Ethereal` — if still in hand when the song ends, the card fades: exhausted until the gig ends, and it fires its fade effects. **Implemented (ETEREA-1, 2026-12-01), see §3.3.4.** The keyword is the rule: there is no bool.
 
 **Resource / mechanic / audience keywords** — describe concepts that are not status effects and have no `StatusEffectSO` equivalent:
 - `Stress` — musician resource (HP).
@@ -148,7 +148,23 @@ Keywords are NOT status effects. Any game concept that has a `StatusEffectSO` re
 
 `ExhaustAfterPlay` (a bool on `CardDefinition`) and the `Exhaust` keyword are currently independent. A card can have the bool without the keyword (silent exhaust, no tooltip) or the keyword without the bool (tooltip says Exhaust but card does not exhaust). The JSON importer emits a coherence warning when these diverge.
 
-The planned resolution is to retire per-keyword bools in favor of runtime checks against `Keywords.Contains(...)`, making the keywords list the single source of both tooltip and behavior. This has not been implemented yet; it touches the card-play pipeline and belongs in a dedicated batch.
+The planned resolution is to retire per-keyword bools in favor of runtime checks against `Keywords.Contains(...)`, making the keywords list the single source of both tooltip and behavior. This has not been implemented yet; it touches the card-play pipeline and belongs in a dedicated batch. **`Ethereal` (ETEREA-1) already follows the resolution:** `CardDefinition.IsEthereal => keywords.Contains(Ethereal)`.
+
+**Exhaust actually exhausts since ETEREA-1 (2026-12-01).** `CardBase.Exhaust()` was an empty stub, so a card with `exhaustAfterPlay` stayed in `HandPile` and on screen (no game card used the flag, so nobody saw it). `DeckManager.MoveToExhaust` is now the one path: Hand → `ExhaustPile`, object destroyed (or kept for the fade presentation). `ExhaustPile` is cleared at gig start.
+
+#### 3.3.4 Ethereal: fades at song end (ETEREA-1, 2026-12-01)
+
+Decisions D1–D7 (Claudio, 2026-12-01):
+
+- **D1 = A, when.** A "turn" is one song. Ethereal cards still in hand fade on `GigManager.OnGigSongFeedbackReady` (song end), **before** the audience turn, so a card the audience slips in during its turn lives through the next song. `DeckManager` subscribes in `Start` (no edit to the gig flow for the rule itself).
+- **D2 = A, where.** Faded cards go to `ExhaustPile` until the gig ends (`DeckManager.FadeEtherealHand`).
+- **D3 = A, the keyword is the rule** (see §3.3.3).
+- **D4 = A, fade effects are their own list.** `CardPayload.FadeEffects` (`[SerializeReference] List<CardEffectSpec> fadeEffects`), run through the card pipeline (`CardBase.RunEffectList(..., skipBonusLoop: true)`), so they publish the same events and logs as a played card. Performer = the card's fixed musician, or none (then `Self` finds no one). Waits (`delay`) are drained, not honoured.
+- **D5 = A, nobody chooses.** Allowed targets: `All*`, `Random*`, `AudienceTall`, `Self`. A single chosen target (`AudienceCharacter`, `Musician`) is an authoring error, logged by name at runtime and blocked at import. `AudienceLeader` is audience-side only. `GrantBonusLoop` and `AddInspirationPerLoop` do nothing after the song and are not offered.
+- **D6 = A, text.** The face says only «Si se desvanece: efecto extra» (`ui_card_on_fade_face`); the list goes in a hover box of its own tooltip kind `Fade` (misty cyan), with concept links (Stress, Vibe, statuses). D6 = B (icons on the face) is post-demo.
+- **D7 = B, presentation.** The piles change in the same frame (telemetry and the next draw see the truth); the card objects are kept for a show: rise to the centre, «¡Se desvanece!» (`ui_card_fading`), fade effects land, the card dissolves toward the exhaust position. The hand (and the hand camera, which alone draws cards) is kept on during the show and given back its state afterwards. `GigManager.WaitForFadePresentation()` holds the audience turn and the final-song Vibe on `DeckManager.IsFadePresenting`, capped at 10 s. Tunables in the `DeckManager` Inspector («Ethereal fade»).
+
+Telemetry: `fades` records (schema v5), see `Herramientas_de_prueba.md`. Example cards: `Assets/Dev/TestCards/ETEREA-1/` (in no catalogue). Next: ETEREA-2 (status cards the audience adds) and curses, in `POST-DEMO_Plan_de_Sesiones.md`.
 
 ---
 

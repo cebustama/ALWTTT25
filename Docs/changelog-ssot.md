@@ -14,6 +14,38 @@ doc updates). Cosmetic / grammar / formatting-only edits are not logged here.
 
 ---
 
+## 2026-12-01 — ETEREA-1: Ethereal (se desvanece al acabar la canción) y efectos al desvanecerse
+
+**Qué cambió (código + datos + herramientas; smokes jugados por Claudio).**
+- **Regla:** las cartas con la palabra clave `Ethereal` que siguen en la mano cuando acaba la canción se desvanecen: pasan a
+  `ExhaustPile` hasta el fin del gig (`DeckManager.FadeEtherealHand`, suscrito a `OnGigSongFeedbackReady`). D1 = A (un turno es
+  una canción, antes del turno del público), D2 = A (agotadas), D3 = A (la palabra clave es la regla: `CardDefinition.IsEthereal`).
+- **Efectos al desvanecerse (D4 = A):** `CardPayload.fadeEffects`, misma tubería que al jugar (`CardBase.RunEffectList`,
+  `skipBonusLoop`); intérprete = músico fijo de la carta. D5 = A: solo objetivos sin elección (All*, Random*, AudienceTall, Self);
+  `GrantBonusLoop` y `AddInspirationPerLoop` no se ofrecen.
+- **Presentación (D7 = B):** la carta sube al centro, «¡Se desvanece!» (`ui_card_fading`), aplica sus efectos y se va hacia
+  agotadas; la mano se mantiene visible durante el número. `GigManager.WaitForFadePresentation()` (tope 10 s) antes del turno del
+  público y del Vibe final. `FxManager.SpawnPunchTextOnLayer`.
+- **Exhaust arreglado:** `CardBase.Exhaust()` estaba vacío; `DeckManager.MoveToExhaust` es el único camino (nadie lo veía porque
+  ninguna carta usa `exhaustAfterPlay`).
+- **Texto (D6 = A):** cara «Si se desvanece: efecto extra»; detalle y hover con el bloque «Si se desvanece:»; `TooltipKind.Fade`
+  (cian) y conceptos enlazados (Stress, Vibe) en las líneas de efecto; glosario `ethereal` reescrito; tres plantillas nuevas.
+- **Autoría:** Inspector de payload con menús de efectos y comprobaciones (`CardPayloadInspector`, `FadeEffectsAuthoring`,
+  `CardEffectSpecDrawer`); Card Editor con bloque «Al desvanecerse» y casilla «Etérea»; JSON `fadeEffects` en importador y LLM;
+  exportador esquema v2 (`fadeRules`); taller web v16 con Etérea, «Al desvanecerse» y «ver cartas de prueba».
+- **Telemetría:** esquema v5 con `fades`; columna `desvanecidas` en `registro.py`. Gigs 80–85 registrados como ETEREA-1.
+- **Cartas de ejemplo:** `Assets/Dev/TestCards/ETEREA-1/` (en ningún catálogo; `GigDevSettings.testCards` vacío).
+
+**Docs:** `SSoT_Card_System` §3.3.1/§3.3.3/§3.3.4 (nuevo), `SSoT_Card_Authoring_Contracts` §5 + §5.8a (nuevo),
+`SSoT_Editor_Authoring_Tools` §27 (nuevo), `SSoT_Tooltip_Pipeline` §2.1, `SSoT_Game_Text` (registro), `SSoT_Runtime_Flow`
+fase 4, `Herramientas_de_prueba` (telemetría v5), `CURRENT_STATE` §1, `POST-DEMO_Plan_de_Sesiones` (ETEREA-2, maldiciones, la
+mano que se atasca, remate etéreo, D8, D9).
+
+**Clasificación:** semántico (regla nueva, contrato JSON), operativo (herramientas, telemetría), ciclo de vida (espera del gig).
+
+**Abierto:** glifo `kw_ethereal` vacío (pedido de arte); Deck Editor JSON sin `fadeEffects`; smoke de la animación en la última
+canción sin jugar; ninguna carta del juego es etérea (diseño en el remate etéreo y ETEREA-2).
+
 ## 2026-11-30 — BALANCE-1 y BALANCE-1b: el gig se puede ganar; «entras cuando suenas» (D45), regla de la pareja (D46)
 
 **Qué cambió (código + datos; smokes jugados por Claudio: mazo fijo, Ranas y Rayas y Tentáculos enteros).**

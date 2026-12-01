@@ -22,12 +22,20 @@ Se regenera con `python Tools/telemetria/registro.py`. No editar a mano: las not
 | matias-0.11.1 | 2026-11-28 → 2026-11-30 | Tentáculos | 5 | 3 (60 %) | 88 % | 10.2 |
 | BALANCE-1b | 2026-11-30 → 2026-11-30 | Ranas y Rayas | 1 | 1 (100 %) | 100 % | 6.0 |
 | BALANCE-1b | 2026-11-30 → 2026-11-30 | Tentáculos | 1 | 1 (100 %) | 100 % | 11.0 |
-| ETEREA-1 | 2026-11-30 → 2026-11-30 | El jefe y su banda | 1 | 0 (0 %) | 82 % | 8.0 |
+| ETEREA-1 | 2026-11-30 → 2026-12-01 | El jefe y su banda | 1 | 0 (0 %) | 82 % | 8.0 |
+| ETEREA-1 | 2026-11-30 → 2026-12-01 | Kid | 2 | 2 (100 %) | 100 % | 4.0 |
+| ETEREA-1 | 2026-11-30 → 2026-12-01 | Ranas y Rayas | 4 | 4 (100 %) | 100 % | 6.5 |
 
 ## Últimos 20 gigs
 
 | UTC | Sesión | Origen | Encuentro | Resultado | Canciones | Loops | Jugadas | Convencidos | Margen | Cartas test |
 |---|---|---|---|---|---:|---:|---:|---:|---:|---|
+| 2026-12-01T14:39 | ETEREA-1 | claudio | Ranas y Rayas | ganado | 2/3 | 9 | 12 | 3/3 | 100 % | test_exhaust |
+| 2026-12-01T14:21 | ETEREA-1 | claudio | Ranas y Rayas | ganado | 2/3 | 5 | 12 | 3/3 | 100 % |  |
+| 2026-12-01T14:19 | ETEREA-1 | claudio | Ranas y Rayas | ganado | 3/3 | 7 | 18 | 3/3 | 100 % | test_ethereal test_exhaust |
+| 2026-12-01T14:11 | ETEREA-1 | claudio | Kid | ganado | 1/2 | 2 | 7 | 1/1 | 100 % |  |
+| 2026-12-01T12:35 | ETEREA-1 | claudio | Ranas y Rayas | ganado | 2/3 | 5 | 11 | 3/3 | 100 % |  |
+| 2026-12-01T11:18 | ETEREA-1 | claudio | Kid | ganado | 2/2 | 6 | 12 | 1/1 | 100 % |  |
 | 2026-11-30T22:14 | BALANCE-1b | claudio | Tentáculos | ganado | 4/4 | 11 | 23 | 2/2 | 100 % |  |
 | 2026-11-30T22:06 | ETEREA-1 | claudio | El jefe y su banda | unconvinced_after_final_song | 3/3 | 8 | 20 | 2/4 | 82 % | test_exhaust |
 | 2026-11-30T21:59 | BALANCE-1b | claudio | Ranas y Rayas | ganado | 2/3 | 6 | 13 | 3/3 | 100 % |  |
@@ -42,9 +50,3 @@ Se regenera con `python Tools/telemetria/registro.py`. No editar a mano: las not
 | 2026-11-29T23:27 | matias-0.11.1 | matias | Tentáculos | ganado | 4/4 | 12 | 43 | 2/2 | 100 % |  |
 | 2026-11-29T02:52 | matias-0.11.1 | matias | La Reina Gusano | ganado | 4/4 | 12 | 37 | 1/1 | 100 % |  |
 | 2026-11-29T02:48 | matias-0.11.1 | matias | Ranas y Rayas | ganado | 2/3 | 6 | 21 | 3/3 | 100 % |  |
-| 2026-11-29T02:46 | matias-0.11.1 | matias | Tentáculos | ganado | 4/4 | 12 | 41 | 2/2 | 100 % |  |
-| 2026-11-29T02:36 | matias-0.11.1 | matias | El jefe y su banda | unconvinced_after_final_song | 3/3 | 9 | 33 | 1/4 | 73 % |  |
-| 2026-11-29T02:30 | matias-0.11.1 | matias | Ranas y Rayas | ganado | 2/3 | 6 | 20 | 3/3 | 100 % |  |
-| 2026-11-29T02:23 | matias-0.11.1 | matias | El jefe y su banda | unconvinced_after_final_song | 3/3 | 8 | 18 | 0/4 | 41 % |  |
-| 2026-11-29T02:17 | matias-0.11.1 | matias | Tentáculos | unconvinced_after_final_song | 4/4 | 11 | 25 | 1/2 | 77 % |  |
-| 2026-11-28T23:32 | matias-0.11.1 | matias | Tentáculos | cohesion_collapse | 3/4 | 7 | 17 | 1/2 | 61 % |  |

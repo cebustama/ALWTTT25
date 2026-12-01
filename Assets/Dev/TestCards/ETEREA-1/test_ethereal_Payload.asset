@@ -17,6 +17,7 @@ MonoBehaviour:
   fadeEffects:
   - rid: 1373188298259038291
   - rid: 1373188298259038292
+  - rid: 6917186012138176512
   actionTiming: 0
   conditions: []
   references:
@@ -34,5 +35,9 @@ MonoBehaviour:
     - rid: 1373188298259038292
       type: {class: ModifyVibeSpec, ns: ALWTTT.Cards.Effects, asm: Assembly-CSharp}
       data:
-        targetType: 0
+        targetType: 4
         amount: 1
+    - rid: 6917186012138176512
+      type: {class: DrawCardsSpec, ns: ALWTTT.Cards.Effects, asm: Assembly-CSharp}
+      data:
+        count: 1

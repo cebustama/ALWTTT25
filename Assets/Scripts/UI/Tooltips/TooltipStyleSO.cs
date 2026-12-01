@@ -24,6 +24,7 @@ namespace ALWTTT.Tooltips
         Status = 5,     // status icon tooltips (band and audience)
         Warning = 6,    // "No se puede jugar" panel on cards
         Concept = 7,    // [S4b] panel appended for a <link=id> concept (falls back to Status style)
+        Fade = 8,       // [ETEREA-1] "Si se desvanece" box of an Ethereal card
     }
 
     [CreateAssetMenu(fileName = "TooltipStyle", menuName = "ALWTTT/UI/Tooltip Style")]
@@ -90,6 +91,9 @@ namespace ALWTTT.Tooltips
                 case TooltipKind.Status:
                     return new PanelStyle(kind, new Color(0.11f, 0.06f, 0.17f, 0.94f),
                         new Color(0.80f, 0.62f, 1.00f), new Color(0.93f, 0.90f, 0.96f));
+                case TooltipKind.Fade:   // [ETEREA-1] misty cyan: the card that vanishes
+                    return new PanelStyle(kind, new Color(0.05f, 0.11f, 0.14f, 0.94f),
+                        new Color(0.62f, 0.93f, 0.95f), new Color(0.88f, 0.94f, 0.96f));
                 case TooltipKind.Warning:
                     return new PanelStyle(kind, new Color(0.17f, 0.05f, 0.05f, 0.94f),
                         new Color(1.00f, 0.42f, 0.36f), new Color(0.94f, 0.88f, 0.88f));

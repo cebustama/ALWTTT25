@@ -1633,6 +1633,7 @@ namespace ALWTTT.Managers
         /// </summary>
         private IEnumerator RunFinalSongVibeThenEnd()
         {
+            yield return WaitForFadePresentation();   // [ETEREA-1 / D7=B]
             if (_lastSongFeedback.HasValue)
             {
                 Debug.Log($"{DebugTag} <color=lime>[F4] Running final-song Vibe " +
@@ -1649,12 +1650,29 @@ namespace ALWTTT.Managers
             ResolveGigOutcomeAndEnd();
         }
 
+        /// <summary>[ETEREA-1 / D7=B] Ethereal cards that faded at song end are shown leaving
+        /// (and fire their fade effects) before the song's Vibe and the audience turn. Capped at
+        /// 10 s so a broken presentation can never stall the gig.</summary>
+        private IEnumerator WaitForFadePresentation()
+        {
+            var dm = DeckManager.Instance;
+            float waited = 0f;
+            while (dm != null && dm.IsFadePresenting && waited < 10f)
+            {
+                waited += Time.deltaTime;
+                yield return null;
+            }
+            if (waited >= 10f)
+                Debug.LogWarning($"{DebugTag} [ETEREA] La presentación de cartas desvanecidas pasó de 10 s: sigue el turno.");
+        }
+
         private IEnumerator AudienceTurnRoutine()
         {
             // [S4 D-TUT-4] Cooperative suspend: hold the audience turn while a tutorial
             // modal is on screen. Animations/MIDI keep running (no timeScale freeze);
             // only this turn boundary waits.
             yield return new WaitUntil(() => !TutorialModalGate.IsActive);
+            yield return WaitForFadePresentation();   // [ETEREA-1 / D7=B]
 
             var waitDelay = new WaitForSeconds(
                 presentation != null ? presentation.PerAudienceActionDelay : 1f);

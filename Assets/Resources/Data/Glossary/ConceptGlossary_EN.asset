@@ -172,7 +172,8 @@ MonoBehaviour:
       gig.
   - id: ethereal
     displayName: Ethereal
-    description: If not played this turn, removed from deck.
+    description: "If still in your hand when the song ends, it fades: exhausted until
+      the gig ends."
   - id: exhaust
     displayName: Exhaust
     description: Can only be played once per encounter. Moves to exhaust pile after
@@ -606,6 +607,12 @@ MonoBehaviour:
     text: COMPOSITION
   - id: ui_card_type_finisher
     text: FINISHER
+  - id: ui_card_on_fade
+    text: 'If it fades:'
+  - id: ui_card_fading
+    text: It fades!
+  - id: ui_card_on_fade_face
+    text: 'If it fades: extra effect'
   - id: ui_card_finisher_rule
     text: Last loop only. Adds a final loop with this musician's solo.
   - id: ui_track_inspiration_per_loop

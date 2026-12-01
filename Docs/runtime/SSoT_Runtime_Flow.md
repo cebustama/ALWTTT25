@@ -189,6 +189,13 @@ Purpose:
 - convert accumulated loop/song results into downstream game state updates
 - prepare audience turn / next-song transition
 
+**Ethereal fade (ETEREA-1, 2026-12-01).** On `OnGigSongFeedbackReady` (before `CurrentSongIndex++`),
+`DeckManager` fades the Ethereal cards still in hand (piles change in that frame) and starts the fade
+presentation (D7=B). `GigManager.WaitForFadePresentation()` runs at the top of `AudienceTurnRoutine`
+(after the tutorial gate) and of `RunFinalSongVibeThenEnd`, waiting on `DeckManager.IsFadePresenting`
+with a 10 s cap, so fade effects land before the song's Vibe and the audience acts. Meaning:
+`SSoT_Card_System.md` §3.3.4.
+
 ### Phase 5 — Audience response phase
 Purpose:
 - the audience acts back on the band based on accumulated song performance and encounter rules

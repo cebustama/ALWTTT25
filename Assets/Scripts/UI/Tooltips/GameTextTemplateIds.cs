@@ -77,6 +77,12 @@ namespace ALWTTT.Tooltips
         public const string UiCardDetailMusician = "ui_card_detail_musician";    // {0} musician id
         public const string UiCardDetailModifiers = "ui_card_detail_modifiers";  // —
         public const string UiCardDetailEffects = "ui_card_detail_effects";      // —
+        // [ETEREA-1 / 3c] Header of the fade effects (face line, detail modal, hover box).
+        public const string UiCardOnFade = "ui_card_on_fade";                    // —
+        // [ETEREA-1 / D6=A] The one face line; the list is in the hover box.
+        public const string UiCardOnFadeFace = "ui_card_on_fade_face";           // —
+        // [ETEREA-1 / D7=B] Pop-up over a card that fades at song end.
+        public const string UiCardFading = "ui_card_fading";                     // —
 
         // ── Audience canvas tooltip (AudienceCharacterCanvas) ────────────────
         public const string UiAudTasteBlockHeader = "ui_aud_taste_block_header"; // — (bold added in code)
@@ -284,7 +290,7 @@ namespace ALWTTT.Tooltips
             FxGrantBonusLoop, FxGrantBonusLoopSolo,
             TgtSelf, TgtMusician, TgtAllMusicians, TgtRandomMusician, TgtAudience, TgtAllAudience, TgtRandomAudience,
             UiCardKindTrack, UiCardKindPart, UiCardKindComposition, UiCardTypeComposition, UiCardTypeFinisher, UiCardFinisherRule, UiCardModifierOne, UiCardModifierMany,
-            UiCardDetailStyle, UiCardDetailMusician, UiCardDetailModifiers, UiCardDetailEffects,
+            UiCardDetailStyle, UiCardDetailMusician, UiCardDetailModifiers, UiCardDetailEffects, UiCardOnFade, UiCardOnFadeFace, UiCardFading,
             UiAudTasteBlockHeader, UiAudTasteHeader, UiAudTasteNeutral, UiAudTasteFast, UiAudTasteSlow, UiAudTasteTracks,
             UiAudVibeHype, UiAudVibeBlocked, UiAudVibeSongEnd, UiAudVibeTastes, UiAudVibeStatusMult, UiAudVibeSfx,
             UiAudVibeIndifferent, UiAudVibeKo,

@@ -1458,7 +1458,7 @@ namespace ALWTTT.Cards.Editor
                 if (_showActionPayloadFields)
                 {
                     EditorGUI.indentLevel++;
-                    DrawActionPayloadEditor(card.ActionPayload);
+                    DrawActionPayloadEditor(card.ActionPayload, card);
                     EditorGUI.indentLevel--;
                 }
 
@@ -1476,7 +1476,7 @@ namespace ALWTTT.Cards.Editor
                 if (_showCompositionPayloadFields)
                 {
                     EditorGUI.indentLevel++;
-                    DrawCompositionPayloadEditor(card.CompositionPayload);
+                    DrawCompositionPayloadEditor(card.CompositionPayload, card);
                     EditorGUI.indentLevel--;
                 }
 
@@ -1489,7 +1489,7 @@ namespace ALWTTT.Cards.Editor
         }
 
 
-        private void DrawActionPayloadEditor(ActionCardPayload payload)
+        private void DrawActionPayloadEditor(ActionCardPayload payload, CardDefinition card)
         {
             if (payload == null) return;
 
@@ -1510,6 +1510,11 @@ namespace ALWTTT.Cards.Editor
             EditorGUILayout.Space(8);
             DrawEffectsBlock(effectsProp, _registries);
 
+            // [ETEREA-1 / 3b-2] What the card does when it fades unplayed (Ethereal only).
+            EditorGUILayout.Space(4);
+            DrawEtherealToggle(card);
+            DrawEffectsBlock(so.FindProperty("fadeEffects"), _registries, onFade: true, isEthereal: card != null && card.IsEthereal);
+
             if (EditorGUI.EndChangeCheck())
             {
                 Undo.RecordObject(payload, "Edit ActionCardPayload");
@@ -1524,7 +1529,7 @@ namespace ALWTTT.Cards.Editor
             }
         }
 
-        private void DrawCompositionPayloadEditor(CompositionCardPayload payload)
+        private void DrawCompositionPayloadEditor(CompositionCardPayload payload, CardDefinition card)
         {
             if (payload == null) return;
 
@@ -1552,6 +1557,11 @@ namespace ALWTTT.Cards.Editor
 
             EditorGUILayout.Space(8);
             DrawEffectsBlock(effectsProp, _registries);
+
+            // [ETEREA-1 / 3b-2] What the card does when it fades unplayed (Ethereal only).
+            EditorGUILayout.Space(4);
+            DrawEtherealToggle(card);
+            DrawEffectsBlock(so.FindProperty("fadeEffects"), _registries, onFade: true, isEthereal: card != null && card.IsEthereal);
 
             if (EditorGUI.EndChangeCheck())
             {
@@ -1851,26 +1861,72 @@ namespace ALWTTT.Cards.Editor
         }
 
         private static bool _effectsFoldout = true;
+        private static bool _fadeEffectsFoldout = true;
 
-        private static void DrawEffectsBlock(SerializedProperty effectsProp, ALWTTTProjectRegistriesSO registries)
+        // [ETEREA-1 / 3g] The keyword IS the rule (D3=A), and it lives in the card's Keywords list,
+        // far from the fade block. This toggle edits that list from here, so a new card (Create Card)
+        // can be made Ethereal where its fade effects are authored.
+        private static void DrawEtherealToggle(CardDefinition card)
+        {
+            if (card == null) return;
+            var cso = new SerializedObject(card);
+            var kw = cso.FindProperty("keywords");
+            if (kw == null) return;
+
+            int at = -1;
+            for (int i = 0; i < kw.arraySize; i++)
+                if (kw.GetArrayElementAtIndex(i).enumValueIndex == (int)SpecialKeywords.Ethereal) { at = i; break; }
+
+            bool now = EditorGUILayout.ToggleLeft(
+                new GUIContent("Etérea (Ethereal)",
+                    "Si sigue en la mano al acabar la canción, se desvanece (agotada hasta el final del gig) " +
+                    "y dispara sus efectos al desvanecerse. Edita la lista Keywords de la carta."),
+                at >= 0);
+            if (now == (at >= 0)) return;
+
+            if (now)
+            {
+                kw.InsertArrayElementAtIndex(kw.arraySize);
+                kw.GetArrayElementAtIndex(kw.arraySize - 1).enumValueIndex = (int)SpecialKeywords.Ethereal;
+            }
+            else kw.DeleteArrayElementAtIndex(at);
+
+            Undo.RecordObject(card, now ? "Make card Ethereal" : "Remove Ethereal");
+            cso.ApplyModifiedProperties();
+            EditorUtility.SetDirty(card);
+            Debug.Log($"[ETEREA] {card.Id}: {(now ? "ahora es Etérea" : "ya no es Etérea")} (Keywords).");
+        }
+
+        // [ETEREA-1 / 3b-2] onFade draws the payload's fadeEffects list with the same rows,
+        // a menu that greys out effects that do nothing after the song, single targets turned
+        // into their random twin on add, and the shared D5 checks (FadeEffectsAuthoring).
+        private static void DrawEffectsBlock(SerializedProperty effectsProp, ALWTTTProjectRegistriesSO registries,
+                                             bool onFade = false, bool isEthereal = true)
         {
             if (effectsProp == null)
             {
                 EditorGUILayout.HelpBox(
-                    "Effects list not found (expected private field 'effects' on CardPayload).",
+                    onFade ? "Fade Effects list not found (expected private field 'fadeEffects' on CardPayload)."
+                           : "Effects list not found (expected private field 'effects' on CardPayload).",
                     MessageType.Error);
                 return;
             }
 
             using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
             {
-                _effectsFoldout = EditorGUILayout.Foldout(
-                    _effectsFoldout,
-                    $"Effects (New) ({effectsProp.arraySize})",
+                bool open = EditorGUILayout.Foldout(
+                    onFade ? _fadeEffectsFoldout : _effectsFoldout,
+                    onFade ? $"Al desvanecerse (Fade Effects) ({effectsProp.arraySize})"
+                           : $"Effects (New) ({effectsProp.arraySize})",
                     toggleOnLabelClick: true);
+                if (onFade) _fadeEffectsFoldout = open; else _effectsFoldout = open;
 
-                if (!_effectsFoldout)
+                if (!open)
                     return;
+
+                if (onFade && !isEthereal && effectsProp.arraySize == 0)
+                    EditorGUILayout.LabelField("Marca «Etérea» arriba para que se disparen: solo una carta etérea " +
+                                               "que sigue en la mano al acabar la canción se desvanece.", EditorStyles.wordWrappedMiniLabel);
 
                 EditorGUI.indentLevel++;
 
@@ -1925,30 +1981,45 @@ namespace ALWTTT.Cards.Editor
                     if (GUILayout.Button("Add Effect…", GUILayout.Width(120)))
                     {
                         var menu = new GenericMenu();
-                        menu.AddItem(new GUIContent("Apply Status Effect"), false,
-                            () => AddEffect(effectsProp, new ApplyStatusEffectSpec()));
-                        menu.AddItem(new GUIContent("Modify Vibe"), false,
-                            () => AddEffect(effectsProp, new ModifyVibeSpec()));
-                        menu.AddItem(new GUIContent("Modify Stress"), false,
-                            () => AddEffect(effectsProp, new ModifyStressSpec()));
-                        menu.AddItem(new GUIContent("Draw Cards"), false,
-                            () => AddEffect(effectsProp, new DrawCardsSpec()));
-                        menu.AddItem(new GUIContent("Add Inspiration / Loop"), false,
-                            () => AddEffect(effectsProp, new AddInspirationPerLoopSpec()));
+                        AddEffectItem(menu, effectsProp, "Apply Status Effect", () => new ApplyStatusEffectSpec(), onFade);
+                        AddEffectItem(menu, effectsProp, "Modify Vibe", () => new ModifyVibeSpec(), onFade);
+                        AddEffectItem(menu, effectsProp, "Modify Stress", () => new ModifyStressSpec(), onFade);
+                        AddEffectItem(menu, effectsProp, "Draw Cards", () => new DrawCardsSpec(), onFade);
+                        AddEffectItem(menu, effectsProp, "Add Inspiration per Loop", () => new AddInspirationPerLoopSpec(), onFade);
                         // [R4 / D-R0-1=A] Reveal Preferences (Read the Room).
-                        menu.AddItem(new GUIContent("Reveal Preferences"), false,
-                            () => AddEffect(effectsProp, new RevealPreferencesSpec()));
+                        AddEffectItem(menu, effectsProp, "Reveal Preferences", () => new RevealPreferencesSpec(), onFade);
                         // [R5-e] Grant Bonus Loop — the R5-d effect. This menu had aged
                         // behind the importer (six entries vs seven discriminators), so the
                         // effect could only be added by importing JSON, never by hand.
-                        menu.AddItem(new GUIContent("Grant Bonus Loop"), false,
-                            () => AddEffect(effectsProp, new GrantBonusLoopSpec()));
+                        AddEffectItem(menu, effectsProp, "Grant Bonus Loop", () => new GrantBonusLoopSpec(), onFade);
                         menu.ShowAsContext();
                     }
                 }
 
+                if (onFade)
+                    FadeEffectsAuthoring.DrawChecks(effectsProp, isEthereal);
+
                 EditorGUI.indentLevel--;
             }
+        }
+
+        private static void AddEffectItem(GenericMenu menu, SerializedProperty list, string label,
+                                          Func<CardEffectSpec> make, bool onFade)
+        {
+            var probe = make();
+            if (onFade && Array.IndexOf(FadeEffectsAuthoring.NotOnFade, probe.GetType()) >= 0)
+            {
+                menu.AddDisabledItem(new GUIContent(label + FadeEffectsAuthoring.NotOnFadeSuffix));
+                return;
+            }
+            menu.AddItem(new GUIContent(label), false, () =>
+            {
+                var spec = make();
+                if (onFade) FadeEffectsAuthoring.UseRandomTwin(spec);
+                int idx = list.arraySize;
+                AddEffect(list, spec);
+                FadeEffectsAuthoring.LogAdded(list.serializedObject.targetObject, spec.GetType(), onFade, idx);
+            });
         }
 
         private static void AddEffect(SerializedProperty effectsProp, CardEffectSpec instance)

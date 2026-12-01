@@ -162,6 +162,8 @@ legend { font: 600 .8rem var(--f-display); text-transform: uppercase; letter-spa
 .hover-panel .h { font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; opacity: .7; margin-bottom: 3px }
 .hover-panel div + div { margin-top: 2px }
 .hover-panel .kw { color: #ffd36b; font-weight: 700 }
+.hover-panel .fade-h { margin-top: 8px; color: #9eedf2; opacity: 1 }   /* ETEREA-1: same misty cyan as TooltipKind.Fade */
+fieldset.fade { border-color: #6fc9cf }
 .preview-pane { display: grid; gap: 6px; justify-items: center }
 details.json-box summary { cursor: pointer; font-weight: 600; font-size: .85rem; margin-top: 10px }
 .example { border: 1px solid var(--comp); border-radius: 6px; padding: 8px 10px; margin-bottom: 10px; font-size: .85rem; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; background: var(--sunk) }
@@ -275,7 +277,7 @@ function newCard(kind) {
     inspirationCost: -1, inspirationGenerated: -1, isFinisher: false,
     resourceCostStatusKey: "", resourceCostAmount: 0, exhaustAfterPlay: false,
     overrideRequiresTargetSelection: false, requiresTargetSelectionOverrideValue: false,
-    keywords: [], cardSpritePath: "", effects: [],
+    keywords: [], cardSpritePath: "", effects: [], ethereal: false, fadeEffects: [],
     composition: { primaryKind: "Track", trackAction: { role: E("trackRole")[0] || "", styleBundle: "", create: false },
       partAction: { action: "CreatePart", customLabel: "", musicianId: "" }, modifierEffectNames: [] },
     entry: { flags: [], starterCopies: 1, unlockId: "" } };
@@ -285,6 +287,25 @@ function newEffect(type) {
   const t = effType(type), e = { type };
   for (const f of t.fields) e[f.name] = f.kind === "bool" ? f.default === "true" : f.kind === "int" ? parseInt(f.default || "0", 10) : f.kind === "float" ? parseFloat(f.default || "0") : (f.default || "");
   return e;
+}
+
+// [ETEREA-1 / 3e] Fade effects (Ethereal): D5=A, the same rule the importer enforces.
+function fadeRules() {
+  const fr = S.opt.fadeRules || { keyword: "Ethereal", notAllowedTypes: ["GrantBonusLoop", "AddInspirationPerLoop"],
+    allowedTargets: E("targetType").filter(t => t !== "AudienceCharacter" && t !== "Musician") };
+  // AudienceLeader is audience-side only (cards do not resolve it); exports before 1-dic listed it
+  return { ...fr, allowedTargets: fr.allowedTargets.filter(t => t !== "AudienceLeader") };
+}
+function newFadeEffect(type) {
+  const e = newEffect(type);   // nobody chooses on fade: a single target starts on its random twin
+  if (e.targetType === "AudienceCharacter") e.targetType = "RandomAudienceCharacter";
+  if (e.targetType === "Musician") e.targetType = "RandomMusician";
+  return e;
+}
+function effectRow(e) {
+  const t = effType(e.type), r = { type: e.type };
+  for (const f of t?.fields || []) if (e[f.name] !== "" && e[f.name] != null) r[f.name] = e[f.name];
+  return r;
 }
 
 // ───────── export: draft → CardJsonImport (only what the importer reads) ─────────
@@ -299,13 +320,13 @@ function toImport(c) {
   if (c.kind === "Composition" && c.isFinisher) o.isFinisher = true;
   if (c.resourceCostStatusKey && c.resourceCostAmount > 0) { o.resourceCostStatusKey = c.resourceCostStatusKey; o.resourceCostAmount = c.resourceCostAmount; }
   if (c.exhaustAfterPlay) o.exhaustAfterPlay = true;
-  if (c.exhaustAfterPlay) o.keywords = ["Exhaust"];   // the tooltip tag travels with the rule, never alone
+  const kws = [];
+  if (c.exhaustAfterPlay) kws.push("Exhaust");   // the tooltip tag travels with the rule, never alone
+  if (c.ethereal) kws.push("Ethereal");
+  if (kws.length) o.keywords = kws;
   if (c.cardSpritePath) o.cardSpritePath = c.cardSpritePath;
-  o.effects = c.effects.map(e => {
-    const t = effType(e.type), r = { type: e.type };
-    for (const f of t?.fields || []) if (e[f.name] !== "" && e[f.name] != null) r[f.name] = e[f.name];
-    return r;
-  });
+  o.effects = c.effects.map(effectRow);
+  if (c.ethereal && c.fadeEffects.length) o.fadeEffects = c.fadeEffects.map(effectRow);   // only Ethereal cards fade
   if (c.kind === "Composition") {
     // Every composition card is a Track card; finishers are None, as all four in the game are.
     const cp = c.composition, comp = { primaryKind: c.isFinisher ? "None" : "Track" };
@@ -345,6 +366,17 @@ function validate(c, selfDocId) {
     if (e.type === "AddInspirationPerLoop" && c.isFinisher) warn(`${n}: solo funciona en cartas de pista, no en finales.`);
   });
   if (c.kind === "Action" && !c.effects.length) warn("Una carta de acción sin efectos no hace nada.");
+  if (c.ethereal) {
+    const fr = fadeRules();
+    c.fadeEffects.forEach((e, i) => {
+      const n = `Al desvanecerse ${i + 1} (${e.type})`;
+      if (!effType(e.type)) return err(`${n}: tipo desconocido.`);
+      if (fr.notAllowedTypes.includes(e.type)) err(`${n}: no hace nada al desvanecerse (la canción ya terminó).`);
+      if (e.targetType && !fr.allowedTargets.includes(e.targetType)) err(`${n}: «${tgt(e.targetType)}» pide elegir, y al desvanecerse nadie elige. Usa toda la banda, todo el público, al azar o a sí mismo.`);
+      if (e.type === "ApplyStatusEffect" && !e.statusKey) err(`${n}: elige el estado.`);
+      if (e.type === "ApplyStatusEffect" && e.delay > 0) warn(`${n}: el retardo se ignora al desvanecerse.`);
+    });
+  }
   if (c.kind === "Composition") {
     const cp = c.composition;
     if (!c.isFinisher) {
@@ -360,7 +392,7 @@ function validate(c, selfDocId) {
 
 // ───────── preview text (approximate, Spanish) ─────────
 const TARGET_ES = { Self: "a sí mismo", AllAudienceCharacters: "a todo el público", AudienceCharacter: "a un espectador",
-  AllMusicians: "a toda la banda", Musician: "a un músico", RandomAudienceCharacter: "a un espectador al azar", RandomMusician: "a un músico al azar" };
+  AllMusicians: "a toda la banda", Musician: "a un músico", RandomAudienceCharacter: "a un espectador al azar", RandomMusician: "a un músico al azar", AudienceTall: "al espectador Alto" };
 const tgt = t => TARGET_ES[t] || t;
 const sign = n => (n > 0 ? "+" : "") + n;
 function effectText(e) {
@@ -535,15 +567,29 @@ function cardsView() {
   // keywords & flags
   form.append(h("fieldset", {}, h("legend", {}, "Reglas"),
     h("label", { class: "chk", style: "margin-top:8px" }, h("input", { type: "checkbox", id: "c-exh", checked: c.exhaustAfterPlay, onchange: e => { c.exhaustAfterPlay = e.target.checked; renderPreview(); } }),
-      "Se agota (Exhaust): al jugarla sale del mazo hasta que termina el gig")));
+      "Se agota (Exhaust): al jugarla sale del mazo hasta que termina el gig"),
+    h("label", { class: "chk", style: "margin-top:8px" }, h("input", { type: "checkbox", id: "c-eth", checked: c.ethereal, onchange: e => { c.ethereal = e.target.checked; render(); } }),
+      "Etérea (Ethereal): si sigue en tu mano al acabar la canción, se desvanece y queda agotada hasta el final del concierto")));
 
   // effects
   const effs = h("fieldset", {}, h("legend", {}, "Efectos"));
-  c.effects.forEach((e, i) => effs.append(effectEditor(c, e, i)));
+  c.effects.forEach((e, i) => effs.append(effectEditor(c.effects, e, i, false)));
   const types = S.opt.effectTypes.filter(t => t.appliesTo.includes(c.kind)).map(t => t.type);
   effs.append(h("div", { class: "row", style: "margin-top:8px" },
     sel("c-addfx", types, "", v => { if (v) { c.effects.push(newEffect(v)); render(); } }, { campo: "effects.type", empty: "+ Añadir efecto…" })));
   form.append(effs);
+
+  // [ETEREA-1 / 3e] fade effects, only for Ethereal cards
+  if (c.ethereal) {
+    const fr = fadeRules();
+    const fade = h("fieldset", { class: "fade" }, h("legend", {}, "Al desvanecerse"),
+      h("p", { class: "small muted", style: "margin:0 0 6px" }, "Se activan si la carta sigue en tu mano al acabar la canción. Nadie elige el objetivo: toda la banda, todo el público, al azar o a sí mismo."));
+    c.fadeEffects.forEach((e, i) => fade.append(effectEditor(c.fadeEffects, e, i, true)));
+    const ftypes = S.opt.effectTypes.filter(t => t.appliesTo.includes(c.kind) && !fr.notAllowedTypes.includes(t.type)).map(t => t.type);
+    fade.append(h("div", { class: "row", style: "margin-top:8px" },
+      sel("c-addfade", ftypes, "", v => { if (v) { c.fadeEffects.push(newFadeEffect(v)); render(); } }, { campo: "fadeEffects.type", empty: "+ Añadir efecto al desvanecerse…" })));
+    form.append(fade);
+  }
 
   // composition
   if (c.kind === "Composition") form.append(compositionEditor(c));
@@ -578,22 +624,23 @@ function cardsView() {
 }
 function musicianName(type) { const m = S.opt.musicians.find(x => x.type === type); return m ? `${m.displayName} (${type})` : type; }
 
-function effectEditor(c, e, i) {
-  const t = effType(e.type);
+function effectEditor(list, e, i, onFade) {
+  const t = effType(e.type), pre = onFade ? "fd" : "fx";
   const box = h("div", { class: "effect" });
   box.append(h("div", { class: "head" }, h("b", {}, e.type),
     h("span", { class: "row" },
-      i > 0 ? h("button", { class: "btn ghost tiny", "aria-label": "Subir", onclick: () => { [c.effects[i - 1], c.effects[i]] = [c.effects[i], c.effects[i - 1]]; render(); } }, "↑") : null,
-      h("button", { class: "btn ghost tiny danger", onclick: () => { c.effects.splice(i, 1); render(); } }, "Quitar"))));
+      i > 0 ? h("button", { class: "btn ghost tiny", "aria-label": "Subir", onclick: () => { [list[i - 1], list[i]] = [list[i], list[i - 1]]; render(); } }, "↑") : null,
+      h("button", { class: "btn ghost tiny danger", onclick: () => { list.splice(i, 1); render(); } }, "Quitar"))));
   if (t?.note) box.append(h("div", { class: "small muted" }, t.note));
   const g = h("div", { class: "grid" });
   for (const f of t?.fields || []) {
-    const id = `fx${i}-${f.name}`;
+    const id = `${pre}${i}-${f.name}`;
     let ctl;
     if (f.kind === "ref" && f.source === "statuses")
       ctl = sel(id, S.opt.statuses.map(s => [s.key, `${statusLabel(s.key)} · ${s.catalogue === "Audience" ? "público" : s.catalogue === "Musicians" ? "banda" : s.catalogue}`]), e[f.name], v => { e[f.name] = v; render(); }, { campo: "statusKey", empty: "elige un estado…" });
     else if (f.kind === "enum")
-      ctl = sel(id, E(f.source).map(v => [v, TARGET_ES[v] ? `${v} (${TARGET_ES[v]})` : v]), e[f.name], v => { e[f.name] = v; renderPreview(); }, { campo: f.name });
+      ctl = sel(id, E(f.source).filter(v => !onFade || f.source !== "targetType" || fadeRules().allowedTargets.includes(v) || v === e[f.name])
+        .map(v => [v, TARGET_ES[v] ? `${v} (${TARGET_ES[v]})` : v]), e[f.name], v => { e[f.name] = v; render(); }, { campo: f.name });
     else if (f.kind === "bool")
       ctl = h("label", { class: "chk" }, h("input", { type: "checkbox", id, checked: e[f.name], onchange: ev => { e[f.name] = ev.target.checked; renderPreview(); } }), f.name === "soloOverBonusLoop" ? "Solo (si no, loop extra)" : "sí");
     else
@@ -811,7 +858,11 @@ function effectLines(c) {
   }
   for (const e of c.effects) lines.push(h("div", {}, effectText(e)));
   if (c.resourceCostStatusKey && c.resourceCostAmount > 0) lines.push(h("div", {}, `Cuesta ${c.resourceCostAmount} ${statusLabel(c.resourceCostStatusKey)}`));
+  // [ETEREA-1 / D6=A] the face says only that there is a fade effect; the list is in the hover
+  if (c.ethereal && c.fadeEffects.length && !(c.kind === "Composition" && !c.isFinisher))
+    lines.push(h("div", {}, h("i", {}, "Si se desvanece: efecto extra")));
   if (c.exhaustAfterPlay) lines.push(h("div", { class: "kw" }, "Se agota"));
+  if (c.ethereal) lines.push(h("div", { class: "kw" }, "Etérea"));
   return lines;
 }
 
@@ -860,8 +911,10 @@ function hoverPanel(c) {
   const { cost, gen } = costOf(c);
   const head = [c.kind === "Composition" ? (c.isFinisher ? "Final" : "Composición") : "Habilidad", mus?.displayName,
     cost ? `cuesta ★${cost}` : "", gen ? `da ★${gen}` : ""].filter(Boolean).join(" · ");
+  const fade = c.ethereal && c.fadeEffects.length
+    ? [h("div", { class: "h fade-h" }, "Si se desvanece:"), ...c.fadeEffects.map(e => h("div", {}, effectText(e)))] : [];
   return h("div", { class: "hover-panel" }, h("div", { class: "h" }, "Al pasar el ratón · " + head),
-    ...(lines.length ? lines : [h("div", { style: "opacity:.6" }, "Sin efectos todavía.")]));
+    ...(lines.length ? lines : [h("div", { style: "opacity:.6" }, "Sin efectos todavía.")]), ...fade);
 }
 
 // ───────── catalogue: the game's own cards, opened as worked examples ─────────
@@ -877,12 +930,15 @@ function fromGame(g) {
     // the musician's default sprite means "no illustration of its own"
     cardSpritePath: g.spritePath && g.spritePath !== mus?.defaultCardSpritePath && illByPath(g.spritePath) ? g.spritePath : ""
   });
-  c.effects = (g.effects || []).map(row => {
+  const fromRow = row => {
     const t = effType(row.type); if (!t) return { type: row.type };
     const e = { type: row.type };
     for (const f of t.fields) e[f.name] = row[f.name] !== undefined ? row[f.name] : newEffect(row.type)[f.name];
     return e;
-  });
+  };
+  c.effects = (g.effects || []).map(fromRow);
+  c.ethereal = (g.keywords || []).includes("Ethereal");
+  c.fadeEffects = (g.fadeEffects || []).map(fromRow);
   if (g.kind === "Composition") {
     c.composition.trackAction = { role: g.trackRole || "", styleBundle: g.styleBundlePath || "", create: false };
     c.composition.modifierEffectNames = [...(g.modifierEffectNames || [])];
@@ -893,14 +949,14 @@ function fromGame(g) {
 function gameCatalogue() {
   // Dev and test cards (DEV_*, test_*) are tools, not examples.
   const devCard = g => g.isTest || /^(dev|test)_/i.test(g.id) || /^debug\b/i.test(g.displayName || "");
-  const shown = S.opt.cards.filter(g => !devCard(g) && (g.kind === "Action" || g.kind === "Composition")
+  const shown = S.opt.cards.filter(g => (S.catShowTest || !devCard(g)) && (g.kind === "Action" || g.kind === "Composition")
     && (!S.catMus || g.musicianType === S.catMus) && (!S.catKind || (S.catKind === "Finisher" ? g.isFinisher : g.kind === S.catKind && !g.isFinisher))
     && (!S.catQ || `${g.nameEs} ${g.displayName} ${g.id}`.toLowerCase().includes(S.catQ.toLowerCase())));
   const list = h("div", { class: "list cat-list", style: "max-height:46vh" }, ...shown.map(g => h("button", { class: "item", "aria-current": S.example === g.id ? "true" : "false",
     onclick: () => { S.cardDocId = null; S.example = g.id; S.draft = fromGame(g); S.cardNotes = ""; S.propose = null; S.catOpen = false; render();
       document.querySelector(".form-head")?.scrollIntoView({ block: "start" }); } },
     h("span", { class: "t" }, g.nameEs || g.displayName),
-    h("span", { class: "s" }, h("span", { class: "pill juego" }, "Juego"), " ", g.isFinisher ? "Final" : g.kind === "Composition" ? (ROLE_ES[g.trackRole] || "Comp.") : "Acción",
+    h("span", { class: "s" }, devCard(g) ? h("span", { class: "pill" }, "Prueba") : h("span", { class: "pill juego" }, "Juego"), " ", g.isFinisher ? "Final" : g.kind === "Composition" ? (ROLE_ES[g.trackRole] || "Comp.") : "Acción",
       " · ", S.opt.musicians.find(m => m.type === g.musicianType)?.displayName || "cualquiera"))));
   return h("details", { open: S.catOpen, ontoggle: e => S.catOpen = e.target.open, style: "margin-top:14px;border-top:1px solid var(--line);padding-top:10px" },
     h("summary", { style: "cursor:pointer" }, h("b", {}, "Cartas del juego"), h("span", { class: "small muted" }, ` (${shown.length}, de ejemplo)`)),
@@ -909,7 +965,8 @@ function gameCatalogue() {
         h("option", { value: "" }, "todos"), ...S.opt.musicians.map(m => h("option", { value: m.type, selected: S.catMus === m.type }, m.displayName))),
       h("select", { "aria-label": "Tipo", onchange: e => { S.catKind = e.target.value; render(); } },
         ...[["", "todas"], ["Action", "Acción"], ["Composition", "Composición"], ["Finisher", "Final"]].map(([v, t]) => h("option", { value: v, selected: S.catKind === v }, t))),
-      h("input", { type: "text", placeholder: "buscar…", value: S.catQ, "aria-label": "Buscar carta", onchange: e => { S.catQ = e.target.value; render(); } })),
+      h("input", { type: "text", placeholder: "buscar…", value: S.catQ, "aria-label": "Buscar carta", onchange: e => { S.catQ = e.target.value; render(); } }),
+      h("label", { class: "chk small" }, h("input", { type: "checkbox", checked: !!S.catShowTest, onchange: e => { S.catShowTest = e.target.checked; render(); } }), "ver cartas de prueba")),
     list);
 }
 

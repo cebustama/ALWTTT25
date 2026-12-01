@@ -44,7 +44,7 @@ namespace ALWTTT.DevMode
     public static class DevRunTelemetryLogger
     {
         private const string Tag = "[DevRunTelemetryLogger]";
-        private const int SchemaVersion = 4; // [S6] v2: lineupId · [DEV-TUNING-1] v3: factory, tuning · [BAL-1] v4: balance
+        private const int SchemaVersion = 5; // [S6] v2: lineupId · [DEV-TUNING-1] v3: factory, tuning · [BAL-1] v4: balance · [ETEREA-1] v5: fades
 
         // ---------------------------------------------------------------
         // Record DTOs (JsonUtility-serializable)
@@ -70,6 +70,16 @@ namespace ALWTTT.DevMode
             public List<PlayRecord> plays = new List<PlayRecord>();       // ordered
             public List<PlayCountRecord> playCounts = new List<PlayCountRecord>();
             public ALWTTT.Data.BalanceTrace.GigTrace balance;               // [BAL-1] v4: loops, canciones, Finishers
+            public List<FadeRecord> fades = new List<FadeRecord>();       // [ETEREA-1] v5: cartas etéreas desvanecidas
+        }
+
+        /// <summary>[ETEREA-1 / 3f] An Ethereal card that was still in hand when its song ended.</summary>
+        [Serializable]
+        private class FadeRecord
+        {
+            public string cardId;
+            public int songIndex;        // PD.CurrentSongIndex when it faded
+            public int fadeEffects;      // how many "on fade" effects it fired (0 = it only vanished)
         }
 
         [Serializable]
@@ -110,6 +120,7 @@ namespace ALWTTT.DevMode
         private static int _requiredSongCount;
         private static int _loopsThisGig;
         private static readonly List<PlayRecord> _plays = new List<PlayRecord>();
+        private static readonly List<FadeRecord> _fades = new List<FadeRecord>();   // [ETEREA-1]
 
         /// <summary>Full path of the most recent record write (empty until the
         /// first gig resolves). Surfaced by the Dev Stats tab.</summary>
@@ -134,6 +145,7 @@ namespace ALWTTT.DevMode
             bus.Subscribe<LoopResolvedEvent>(OnLoopResolved);
             bus.Subscribe<GigOutcomeEvent>(OnGigOutcome);
             ALWTTT.Data.BalanceTrace.Changed += OnBalanceChanged;   // [BAL-1]
+            DeckManager.EtherealFaded += OnEtherealFaded;           // [ETEREA-1]
             _initialized = true;
             Debug.Log($"{Tag} Initialized (session {SessionId}). Records → {OutputDirectory()}");
         }
@@ -150,6 +162,7 @@ namespace ALWTTT.DevMode
                 bus.Unsubscribe<GigOutcomeEvent>(OnGigOutcome);
             }
             ALWTTT.Data.BalanceTrace.Changed -= OnBalanceChanged;
+            DeckManager.EtherealFaded -= OnEtherealFaded;
             _initialized = false;
         }
 
@@ -161,8 +174,27 @@ namespace ALWTTT.DevMode
         private static void OnGigStarted(GigStartedEvent e)
         {
             _plays.Clear();
+            _fades.Clear();
             _loopsThisGig = 0;
             _requiredSongCount = e.RequiredSongCount;
+        }
+
+        // [ETEREA-1 / 3f] Fades fire on OnGigSongFeedbackReady, before GigManager advances
+        // CurrentSongIndex: songIndex is the song that just ended, the same index its plays carry.
+        private static void OnEtherealFaded(IReadOnlyList<ALWTTT.Cards.CardDefinition> faded)
+        {
+            var pd = GameManager.Instance != null ? GameManager.Instance.PersistentGameplayData : null;
+            foreach (var def in faded)
+            {
+                if (def == null) continue;
+                var fx = def.Payload != null ? def.Payload.FadeEffects : null;
+                _fades.Add(new FadeRecord
+                {
+                    cardId = def.Id,
+                    songIndex = pd != null ? pd.CurrentSongIndex : -1,
+                    fadeEffects = fx != null ? fx.Count : 0
+                });
+            }
         }
 
         private static void OnCardPlayed(CardPlayedEvent e)
@@ -225,6 +257,7 @@ namespace ALWTTT.DevMode
             finally
             {
                 _plays.Clear();
+                _fades.Clear();
                 _loopsThisGig = 0;
             }
         }
@@ -266,7 +299,8 @@ namespace ALWTTT.DevMode
                 songsCompleted = pd != null ? pd.CurrentSongIndex : -1,
                 loopsPlayed = _loopsThisGig,
                 requiredSongCount = _requiredSongCount,
-                plays = new List<PlayRecord>(_plays)
+                plays = new List<PlayRecord>(_plays),
+                fades = new List<FadeRecord>(_fades)
             };
 
             // Encounter label — same fallback chain LoseGig uses.

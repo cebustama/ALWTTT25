@@ -150,6 +150,7 @@ Optional:
   shown; it will reappear automatically for any future card authored above 0.
 - `exhaustAfterPlay`
 - `keywords` — string array of `SpecialKeywords` enum names (e.g. `["Exhaust", "Consume"]`). Case-insensitive parsing. Unknown values emit a warning and are skipped. See §5.8 for coherence rules.
+- `fadeEffects` — (ETEREA-1, 2026-12-01) same rows as `effects`, written to `CardPayload.fadeEffects`; they fire when an **Ethereal** card fades at song end. Rules in §5.8a.
 - `overrideRequiresTargetSelection`, `requiresTargetSelectionOverrideValue`
 - `cardSpritePath`
 - `action`, `composition` — domain-specific payload blocks (composition-block CE-L1 fields `modifierEffectNames` + `palette` intent are documented in §5.12)
@@ -281,6 +282,16 @@ The JSON importer emits non-blocking `Debug.LogWarning` messages when `exhaustAf
 - `"Exhaust"` in `keywords` without `exhaustAfterPlay: true` → warning: tooltip says Exhaust but card won't exhaust.
 
 These warnings do not block import. They flag an authoring gap that will be resolved when keywords drive runtime behavior directly (see `SSoT_Card_System.md` §3.3.3).
+
+### 5.8a Fade effects (ETEREA-1, 2026-12-01)
+
+`fadeEffects` is validated after `effects` (`CardEditorWindow.ValidateFadeEffectsJson`; the LLM path runs `ValidateEffects(..., "fadeEffects")`). Meaning in `SSoT_Card_System.md` §3.3.4.
+
+- **Error (blocks import):** `GrantBonusLoop` or `AddInspirationPerLoop` (nothing to act on after the song); a `targetType` of `AudienceCharacter` or `Musician` (nobody chooses a target for a faded card — use `All*`, `Random*`, `AudienceTall` or `Self`).
+- **Warning:** `fadeEffects` without `"Ethereal"` in `keywords` never fire.
+- **Info:** `[ETEREA] '<id>': imported N fade effect(s).`
+
+The card-options export (`CardOptionsExporter`, schema v2) carries the same rule as `fadeRules` (`keyword`, `allowedTargets`, `notAllowedTypes`) and each card's `fadeEffects`, so the web Taller enforces it before export. Deck Editor JSON (`DeckEffectJson`) does not support `fadeEffects` yet.
 
 ### 5.9 — Audience-side status authoring (M4.3)
 

@@ -1,6 +1,6 @@
 {
-    "schemaVersion": 1,
-    "exportedAt": "2026-11-30T19:37:21",
+    "schemaVersion": 2,
+    "exportedAt": "2026-12-01T16:42:03",
     "enums": {
         "kind": [
             "Action",
@@ -277,6 +277,22 @@
             ]
         }
     ],
+    "fadeRules": {
+        "keyword": "Ethereal",
+        "note": "Run if the card is still in hand when the song ends (Ethereal only). Nobody chooses a target.",
+        "allowedTargets": [
+            "AllAudienceCharacters",
+            "AllMusicians",
+            "RandomAudienceCharacter",
+            "RandomMusician",
+            "Self",
+            "AudienceTall"
+        ],
+        "notAllowedTypes": [
+            "GrantBonusLoop",
+            "AddInspirationPerLoop"
+        ]
+    },
     "statuses": [
         {
             "key": "captivated",
@@ -930,6 +946,34 @@
     },
     "cards": [
         {
+            "id": "3_A_Action_001_TesteoDeEteralIllo",
+            "displayName": "testeo de eteral illo",
+            "nameEs": "",
+            "assetPath": "Assets/Dev/TestCards/ETEREA-1/3AAction001TesteoDeEteralIllo.asset",
+            "kind": "Action",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Cantante",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Resources/Sprites/Cards/CardSegmented.png",
+            "text": "Sin efectos.",
+            "inspirationCost": 0,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": true,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [],
+            "modifierEffectNames": [],
+            "effects": [],
+            "fadeEffects": []
+        },
+        {
             "id": "3_Action_001",
             "displayName": "Count-In",
             "nameEs": "Conteo",
@@ -954,7 +998,8 @@
             "exhaustAfterPlay": false,
             "keywords": [],
             "modifierEffectNames": [],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         },
         {
             "id": "DEV_Voltage_Minus2",
@@ -992,7 +1037,8 @@
                     "delay": 0.0,
                     "soloOverBonusLoop": false
                 }
-            ]
+            ],
+            "fadeEffects": []
         },
         {
             "id": "DEV_Voltage_Plus1",
@@ -1030,7 +1076,8 @@
                     "delay": 0.0,
                     "soloOverBonusLoop": false
                 }
-            ]
+            ],
+            "fadeEffects": []
         },
         {
             "id": "DEV_Voltage_Plus4",
@@ -1068,7 +1115,8 @@
                     "delay": 0.0,
                     "soloOverBonusLoop": false
                 }
-            ]
+            ],
+            "fadeEffects": []
         },
         {
             "id": "MVP_AddComposure_03",
@@ -1106,7 +1154,8 @@
                     "delay": 0.0,
                     "soloOverBonusLoop": false
                 }
-            ]
+            ],
+            "fadeEffects": []
         },
         {
             "id": "MVP_AddFlow_02_All",
@@ -1144,7 +1193,8 @@
                     "delay": 0.0,
                     "soloOverBonusLoop": false
                 }
-            ]
+            ],
+            "fadeEffects": []
         },
         {
             "id": "MVP_AddStress_03",
@@ -1182,7 +1232,8 @@
                     "delay": 0.0,
                     "soloOverBonusLoop": false
                 }
-            ]
+            ],
+            "fadeEffects": []
         },
         {
             "id": "MVP_AddVibe_05",
@@ -1220,7 +1271,8 @@
                     "delay": 0.0,
                     "soloOverBonusLoop": false
                 }
-            ]
+            ],
+            "fadeEffects": []
         },
         {
             "id": "MVP_RemoveStress_02",
@@ -1258,7 +1310,8 @@
                     "delay": 0.0,
                     "soloOverBonusLoop": false
                 }
-            ]
+            ],
+            "fadeEffects": []
         },
         {
             "id": "Starter_keep_cool",
@@ -1296,7 +1349,8 @@
                     "delay": 0.0,
                     "soloOverBonusLoop": false
                 }
-            ]
+            ],
+            "fadeEffects": []
         },
         {
             "id": "crd_c2_spotlight",
@@ -1334,7 +1388,8 @@
                     "delay": 0.0,
                     "soloOverBonusLoop": false
                 }
-            ]
+            ],
+            "fadeEffects": []
         },
         {
             "id": "crd_sibi_calm_down",
@@ -1372,7 +1427,8 @@
                     "delay": 0.0,
                     "soloOverBonusLoop": false
                 }
-            ]
+            ],
+            "fadeEffects": []
         },
         {
             "id": "crd_sibi_read_the_room",
@@ -1410,7 +1466,8 @@
                     "delay": 0.0,
                     "soloOverBonusLoop": false
                 }
-            ]
+            ],
+            "fadeEffects": []
         },
         {
             "id": "debug_apply_shaken_to_musician",
@@ -1448,7 +1505,8 @@
                     "delay": 0.0,
                     "soloOverBonusLoop": false
                 }
-            ]
+            ],
+            "fadeEffects": []
         },
         {
             "id": "dev_convince",
@@ -1486,7 +1544,8 @@
                     "delay": 0.0,
                     "soloOverBonusLoop": false
                 }
-            ]
+            ],
+            "fadeEffects": []
         },
         {
             "id": "new_any_group_heal",
@@ -1524,7 +1583,8 @@
                     "delay": 0.0,
                     "soloOverBonusLoop": false
                 }
-            ]
+            ],
+            "fadeEffects": []
         },
         {
             "id": "new_cantante_stress_heal",
@@ -1562,7 +1622,8 @@
                     "delay": 0.0,
                     "soloOverBonusLoop": false
                 }
-            ]
+            ],
+            "fadeEffects": []
         },
         {
             "id": "new_cantante_vibe_all",
@@ -1600,7 +1661,8 @@
                     "delay": 0.0,
                     "soloOverBonusLoop": false
                 }
-            ]
+            ],
+            "fadeEffects": []
         },
         {
             "id": "new_conito_draw",
@@ -1638,7 +1700,8 @@
                     "delay": 0.0,
                     "soloOverBonusLoop": false
                 }
-            ]
+            ],
+            "fadeEffects": []
         },
         {
             "id": "new_conito_vibe_single",
@@ -1676,7 +1739,8 @@
                     "delay": 0.0,
                     "soloOverBonusLoop": false
                 }
-            ]
+            ],
+            "fadeEffects": []
         },
         {
             "id": "reward_amp_up",
@@ -1714,7 +1778,8 @@
                     "delay": 0.0,
                     "soloOverBonusLoop": false
                 }
-            ]
+            ],
+            "fadeEffects": []
         },
         {
             "id": "starter_mind_tap",
@@ -1762,7 +1827,8 @@
                     "delay": 0.0,
                     "soloOverBonusLoop": false
                 }
-            ]
+            ],
+            "fadeEffects": []
         },
         {
             "id": "starter_static_rush",
@@ -1810,7 +1876,8 @@
                     "delay": 0.0,
                     "soloOverBonusLoop": false
                 }
-            ]
+            ],
+            "fadeEffects": []
         },
         {
             "id": "starter_take_five",
@@ -1848,7 +1915,8 @@
                     "delay": 0.0,
                     "soloOverBonusLoop": false
                 }
-            ]
+            ],
+            "fadeEffects": []
         },
         {
             "id": "starter_warm_up",
@@ -1886,7 +1954,8 @@
                     "delay": 0.0,
                     "soloOverBonusLoop": false
                 }
-            ]
+            ],
+            "fadeEffects": []
         },
         {
             "id": "test_apply_choke",
@@ -1924,7 +1993,8 @@
                     "delay": 0.0,
                     "soloOverBonusLoop": false
                 }
-            ]
+            ],
+            "fadeEffects": []
         },
         {
             "id": "test_apply_composure",
@@ -1962,7 +2032,8 @@
                     "delay": 0.0,
                     "soloOverBonusLoop": false
                 }
-            ]
+            ],
+            "fadeEffects": []
         },
         {
             "id": "test_apply_exposed",
@@ -2000,7 +2071,8 @@
                     "delay": 0.0,
                     "soloOverBonusLoop": false
                 }
-            ]
+            ],
+            "fadeEffects": []
         },
         {
             "id": "test_apply_feedback",
@@ -2038,7 +2110,8 @@
                     "delay": 0.0,
                     "soloOverBonusLoop": false
                 }
-            ]
+            ],
+            "fadeEffects": []
         },
         {
             "id": "test_apply_flow",
@@ -2076,7 +2149,8 @@
                     "delay": 0.0,
                     "soloOverBonusLoop": false
                 }
-            ]
+            ],
+            "fadeEffects": []
         },
         {
             "id": "test_draw_cards",
@@ -2114,7 +2188,172 @@
                     "delay": 0.0,
                     "soloOverBonusLoop": false
                 }
+            ],
+            "fadeEffects": []
+        },
+        {
+            "id": "test_etereaaaaal",
+            "displayName": "test etereaaaaal",
+            "nameEs": "",
+            "assetPath": "Assets/Dev/TestCards/ETEREA-1/test_etereaaaaal.asset",
+            "kind": "Action",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Cantante",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/Ziggy/Card_Ziggy_01.png",
+            "text": "Sin efectos.\n\nSi se desvanece:\nRevela los gustos musicales de un espectador al azar\nInflige 2 de Stress a toda la banda",
+            "inspirationCost": 0,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": true,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [
+                "Ethereal"
+            ],
+            "modifierEffectNames": [],
+            "effects": [],
+            "fadeEffects": [
+                {
+                    "type": "RevealPreferences",
+                    "statusKey": "",
+                    "targetType": "RandomAudienceCharacter",
+                    "stacksDelta": 0,
+                    "amount": 0,
+                    "count": 0,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                },
+                {
+                    "type": "ModifyStress",
+                    "statusKey": "",
+                    "targetType": "AllMusicians",
+                    "stacksDelta": 0,
+                    "amount": 2,
+                    "count": 0,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
             ]
+        },
+        {
+            "id": "test_ethereal",
+            "displayName": "Test: Etérea",
+            "nameEs": "",
+            "assetPath": "Assets/Dev/TestCards/ETEREA-1/test_ethereal.asset",
+            "kind": "Action",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Conito",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/Conito/conito.png",
+            "text": "Roba 2 cartas\n\nSi se desvanece:\nInflige 2 de Stress a toda la banda\nInflige 1 de Vibe a un espectador al azar\nRoba 1 carta",
+            "inspirationCost": 0,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": true,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": false,
+            "keywords": [
+                "Ethereal"
+            ],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "DrawCards",
+                    "statusKey": "",
+                    "targetType": "",
+                    "stacksDelta": 0,
+                    "amount": 0,
+                    "count": 2,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ],
+            "fadeEffects": [
+                {
+                    "type": "ModifyStress",
+                    "statusKey": "",
+                    "targetType": "AllMusicians",
+                    "stacksDelta": 0,
+                    "amount": 2,
+                    "count": 0,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                },
+                {
+                    "type": "ModifyVibe",
+                    "statusKey": "",
+                    "targetType": "RandomAudienceCharacter",
+                    "stacksDelta": 0,
+                    "amount": 1,
+                    "count": 0,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                },
+                {
+                    "type": "DrawCards",
+                    "statusKey": "",
+                    "targetType": "",
+                    "stacksDelta": 0,
+                    "amount": 0,
+                    "count": 1,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ]
+        },
+        {
+            "id": "test_exhaust",
+            "displayName": "Test: Se agota",
+            "nameEs": "",
+            "assetPath": "Assets/Dev/TestCards/ETEREA-1/test_exhaust.asset",
+            "kind": "Action",
+            "performerRule": "FixedMusicianType",
+            "musicianType": "Conito",
+            "cardType": "CHR",
+            "rarity": "Common",
+            "primaryKind": "",
+            "trackRole": "",
+            "styleBundlePath": "",
+            "spritePath": "Assets/Resources/Sprites/Cards/Images/Conito/conito.png",
+            "text": "Roba 2 cartas",
+            "inspirationCost": 0,
+            "inspirationGenerated": 0,
+            "isFinisher": false,
+            "isTest": true,
+            "audioType": "Button",
+            "resourceCostStatusKey": "",
+            "resourceCostAmount": 0,
+            "exhaustAfterPlay": true,
+            "keywords": [
+                "Exhaust"
+            ],
+            "modifierEffectNames": [],
+            "effects": [
+                {
+                    "type": "DrawCards",
+                    "statusKey": "",
+                    "targetType": "",
+                    "stacksDelta": 0,
+                    "amount": 0,
+                    "count": 2,
+                    "delay": 0.0,
+                    "soloOverBonusLoop": false
+                }
+            ],
+            "fadeEffects": []
         },
         {
             "id": "test_modify_stress_add",
@@ -2152,7 +2391,8 @@
                     "delay": 0.0,
                     "soloOverBonusLoop": false
                 }
-            ]
+            ],
+            "fadeEffects": []
         },
         {
             "id": "test_modify_stress_heal",
@@ -2190,7 +2430,8 @@
                     "delay": 0.0,
                     "soloOverBonusLoop": false
                 }
-            ]
+            ],
+            "fadeEffects": []
         },
         {
             "id": "test_modify_vibe",
@@ -2228,7 +2469,8 @@
                     "delay": 0.0,
                     "soloOverBonusLoop": false
                 }
-            ]
+            ],
+            "fadeEffects": []
         },
         {
             "id": "wink",
@@ -2266,7 +2508,8 @@
                     "delay": 0.5,
                     "soloOverBonusLoop": false
                 }
-            ]
+            ],
+            "fadeEffects": []
         },
         {
             "id": "Cantante_Composition_002",
@@ -2293,7 +2536,8 @@
             "exhaustAfterPlay": false,
             "keywords": [],
             "modifierEffectNames": [],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         },
         {
             "id": "Cantante_Composition_003",
@@ -2320,7 +2564,8 @@
             "exhaustAfterPlay": false,
             "keywords": [],
             "modifierEffectNames": [],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         },
         {
             "id": "Gusano_C_Bassline_001_WormWalk",
@@ -2347,7 +2592,8 @@
             "exhaustAfterPlay": false,
             "keywords": [],
             "modifierEffectNames": [],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         },
         {
             "id": "Gusano_C_Bassline_002_WormPulse",
@@ -2374,7 +2620,8 @@
             "exhaustAfterPlay": false,
             "keywords": [],
             "modifierEffectNames": [],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         },
         {
             "id": "Starter_half_time",
@@ -2403,7 +2650,8 @@
             "modifierEffectNames": [
                 "TempoEffect_HalfTime"
             ],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         },
         {
             "id": "Starter_key_lift",
@@ -2432,7 +2680,8 @@
             "modifierEffectNames": [
                 "ModulationEffect_KeyLift_Degree3"
             ],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         },
         {
             "id": "Starter_psychic_waves",
@@ -2470,7 +2719,8 @@
                     "delay": 0.0,
                     "soloOverBonusLoop": false
                 }
-            ]
+            ],
+            "fadeEffects": []
         },
         {
             "id": "Starter_push_it",
@@ -2499,7 +2749,8 @@
             "modifierEffectNames": [
                 "TempoEffect_PushIt"
             ],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         },
         {
             "id": "c2_redoble_final",
@@ -2537,12 +2788,13 @@
                     "delay": 0.0,
                     "soloOverBonusLoop": false
                 }
-            ]
+            ],
+            "fadeEffects": []
         },
         {
             "id": "conito_ballad_hold",
             "displayName": "Ballad Hold",
-            "nameEs": "",
+            "nameEs": "Ballad Hold",
             "assetPath": "Assets/Resources/Data/Characters/Musicians/conito_ballad_hold.asset",
             "kind": "Composition",
             "performerRule": "FixedMusicianType",
@@ -2566,12 +2818,13 @@
             "modifierEffectNames": [
                 "InstrumentEffect_FingeredBass"
             ],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         },
         {
             "id": "conito_jazz_funk",
             "displayName": "Jazz Funk",
-            "nameEs": "",
+            "nameEs": "Jazz Funk",
             "assetPath": "Assets/Resources/Data/Characters/Musicians/conito_jazz_funk.asset",
             "kind": "Composition",
             "performerRule": "FixedMusicianType",
@@ -2595,7 +2848,8 @@
             "modifierEffectNames": [
                 "InstrumentEffect_FingeredBass"
             ],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         },
         {
             "id": "conito_overload",
@@ -2622,7 +2876,8 @@
             "exhaustAfterPlay": false,
             "keywords": [],
             "modifierEffectNames": [],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         },
         {
             "id": "conito_root_fills",
@@ -2651,7 +2906,8 @@
             "modifierEffectNames": [
                 "InstrumentEffect_FingeredBass"
             ],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         },
         {
             "id": "conito_root_five",
@@ -2680,12 +2936,13 @@
             "modifierEffectNames": [
                 "InstrumentEffect_FingeredBass"
             ],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         },
         {
             "id": "conito_root_line",
             "displayName": "Root Line",
-            "nameEs": "",
+            "nameEs": "Root Line",
             "assetPath": "Assets/Resources/Data/Characters/Musicians/conito_root_line.asset",
             "kind": "Composition",
             "performerRule": "FixedMusicianType",
@@ -2709,7 +2966,8 @@
             "modifierEffectNames": [
                 "InstrumentEffect_FingeredBass"
             ],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         },
         {
             "id": "conito_root_pump",
@@ -2738,7 +2996,8 @@
             "modifierEffectNames": [
                 "InstrumentEffect_FingeredBass"
             ],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         },
         {
             "id": "conito_slap_groove",
@@ -2767,7 +3026,8 @@
             "modifierEffectNames": [
                 "InstrumentEffect_SlapBass"
             ],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         },
         {
             "id": "conito_super_slap",
@@ -2796,7 +3056,8 @@
             "modifierEffectNames": [
                 "InstrumentEffect_SlapBass"
             ],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         },
         {
             "id": "sibi_backing_modal",
@@ -2823,7 +3084,8 @@
             "exhaustAfterPlay": false,
             "keywords": [],
             "modifierEffectNames": [],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         },
         {
             "id": "starter_compound_cycle",
@@ -2852,7 +3114,8 @@
             "modifierEffectNames": [
                 "MeterEffect_6_8"
             ],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         },
         {
             "id": "starter_default_mode",
@@ -2879,7 +3142,8 @@
             "exhaustAfterPlay": false,
             "keywords": [],
             "modifierEffectNames": [],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         },
         {
             "id": "starter_double_harmony",
@@ -2906,7 +3170,8 @@
             "exhaustAfterPlay": false,
             "keywords": [],
             "modifierEffectNames": [],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         },
         {
             "id": "starter_finger_bass",
@@ -2935,7 +3200,8 @@
             "modifierEffectNames": [
                 "InstrumentEffect_AcousticBass"
             ],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         },
         {
             "id": "starter_pentameter",
@@ -2964,7 +3230,8 @@
             "modifierEffectNames": [
                 "MeterEffect_5_4"
             ],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         },
         {
             "id": "starter_rise_up",
@@ -3002,7 +3269,8 @@
                     "delay": 0.30000001192092898,
                     "soloOverBonusLoop": false
                 }
-            ]
+            ],
+            "fadeEffects": []
         },
         {
             "id": "starter_showtime",
@@ -3029,7 +3297,8 @@
             "exhaustAfterPlay": false,
             "keywords": [],
             "modifierEffectNames": [],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         },
         {
             "id": "starter_singing_field",
@@ -3056,7 +3325,8 @@
             "exhaustAfterPlay": false,
             "keywords": [],
             "modifierEffectNames": [],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         },
         {
             "id": "starter_slap_bass",
@@ -3085,7 +3355,8 @@
             "modifierEffectNames": [
                 "InstrumentEffect_SlapBass"
             ],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         },
         {
             "id": "starter_waltz_protocol",
@@ -3114,7 +3385,8 @@
             "modifierEffectNames": [
                 "MeterEffect_3_4"
             ],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         },
         {
             "id": "starter_wormus_major",
@@ -3143,7 +3415,8 @@
             "modifierEffectNames": [
                 "TonalityEffect_Ionian"
             ],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         },
         {
             "id": "starter_wormus_minor",
@@ -3172,7 +3445,8 @@
             "modifierEffectNames": [
                 "TonalityEffect_Aeolian"
             ],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         },
         {
             "id": "test_bass",
@@ -3199,7 +3473,8 @@
             "exhaustAfterPlay": false,
             "keywords": [],
             "modifierEffectNames": [],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         },
         {
             "id": "test_chords",
@@ -3226,7 +3501,8 @@
             "exhaustAfterPlay": false,
             "keywords": [],
             "modifierEffectNames": [],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         },
         {
             "id": "test_melody",
@@ -3253,7 +3529,8 @@
             "exhaustAfterPlay": false,
             "keywords": [],
             "modifierEffectNames": [],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         },
         {
             "id": "test_melodyfigure",
@@ -3280,7 +3557,8 @@
             "exhaustAfterPlay": false,
             "keywords": [],
             "modifierEffectNames": [],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         },
         {
             "id": "test_rhythm",
@@ -3307,7 +3585,8 @@
             "exhaustAfterPlay": false,
             "keywords": [],
             "modifierEffectNames": [],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         },
         {
             "id": "wormus_bossa",
@@ -3334,7 +3613,8 @@
             "exhaustAfterPlay": false,
             "keywords": [],
             "modifierEffectNames": [],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         },
         {
             "id": "wormus_modal",
@@ -3361,7 +3641,8 @@
             "exhaustAfterPlay": false,
             "keywords": [],
             "modifierEffectNames": [],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         },
         {
             "id": "zig_balada",
@@ -3388,7 +3669,8 @@
             "exhaustAfterPlay": false,
             "keywords": [],
             "modifierEffectNames": [],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         },
         {
             "id": "zig_blues",
@@ -3415,7 +3697,8 @@
             "exhaustAfterPlay": false,
             "keywords": [],
             "modifierEffectNames": [],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         },
         {
             "id": "zig_gran_final",
@@ -3453,7 +3736,8 @@
                     "delay": 0.0,
                     "soloOverBonusLoop": false
                 }
-            ]
+            ],
+            "fadeEffects": []
         },
         {
             "id": "zig_grito",
@@ -3480,7 +3764,8 @@
             "exhaustAfterPlay": false,
             "keywords": [],
             "modifierEffectNames": [],
-            "effects": []
+            "effects": [],
+            "fadeEffects": []
         }
     ],
     "styleBundles": [

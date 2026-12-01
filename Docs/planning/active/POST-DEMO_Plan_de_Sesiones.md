@@ -31,6 +31,7 @@ lo cierran D-PLAN-19 y la revisión tras la demo. Hasta el 11-dic manda `DEMO-12
 | A3 | **TOOLS-2: editor de enemigos y gigs en el juego** | Formularios en el panel de testeo | ídem, paso 3 |
 | A4 | **ENSAYO-1: la sala de ensayo como taller** | Jugar cartas libremente, sin público, y oír las combinaciones; parte de `2 - Ship Interior`. Además (Claudio, 2026-11-14): **intercambiar las posiciones de la banda en el escenario** (quién va delante y quién atrás), guardado con la banda; es la D5 C de S7 | minuta 12-nov, punto 13; D-PLAN-13 |
 | A5 | **TOOLS-3: cartas en JSON y su editor** | Formato JSON de cartas, importación y editor en el juego. **Ampliada (Claudio, 2026-11-30): taller de cartas en la web** para Matías y otros, con las opciones exactas del juego, exportar JSON, proponer lo que falte, mazos y, al final, cartas desde texto con LLM. El formato y la importación ya existen en el editor | ídem, paso 4; `ideas/2026-11-30_taller_de_cartas_web.md` |
+| A7 | **EDITORES-1: ordenar y rediseñar las ventanas de editor** | (Claudio, 2026-12-01, en ETEREA-1.) Inventario de las 17 ventanas y las ~70 herramientas de menú: cuáles se usan, cuáles cumplieron su sesión (S5e, S9c, S10, S11, MUSICA-1c, WH-1, CARTAS-ARTE-1, ECON-2…) y se archivan en un submenú «Sesiones (hechas)». Rediseño del Card Editor: el catálogo carga al elegir el músico, sin pulsar «Load»; botón para abrir el catálogo y añadir una carta existente (hoy: el campo «Card Definition» + «Add», poco visible); quitar o plegar los bloques viejos (Generate with LLM, presets) | conversación ETEREA-1 |
 | A6 | **TLM-2: telemetría y feedback remotos** | Que la build mande la telemetría y el feedback a un servidor (función de la web), con aviso de privacidad | minuta 12-nov, puntos 10–11 |
 
 ## Bloque B · Música y variedad (lado de ALWTTT)
@@ -129,3 +130,55 @@ Detalle en `reference/ideas/2026-11-30_estilos_niveles_y_protagonismo.md`. Sin s
 - **Las 15 manos con nombre y nivel**, mejorables como en *Balatro*; niveles de pareja por relación entre músicos (C2).
 - **Breaks:** una carta calla a un músico un loop y su vuelta cuenta como entrada.
 - **Pogo** (S11b): salió del 0.11.2 por D51 = A.
+
+## Añadido el 2026-12-01 (ETEREA-1): la cara de la carta y el detalle
+
+Sin sesión asignada todavía; encaja con A7 (EDITORES-1) o con una sesión de UI de cartas.
+
+- **D6 = B: efectos en iconos.** Cada efecto en la cara como glifo + número («+2 [estrés] banda · +1 [vibe] ? · [robo]1»)
+  y su explicación en el hover. Hoy (D6 = A) la cara dice solo «Si se desvanece: efecto extra» y la lista va al hover.
+  Necesita glifos de efecto y de objetivo (estrés, vibe, robo, toda la banda, al azar): pedido de arte a Matías.
+- **El detalle (clic derecho) con la cara real de la carta.** Hoy usa el layout antiguo de M1.10: la palabra clave
+  sale como título suelto y la carta sin marco.
+- **El glifo de Ethereal (`kw_ethereal`) se ve como un cuadrado vacío** en la cara y en el hover.
+
+## Añadido el 2026-12-01 (ETEREA-1): cartas que el público mete en tu mazo
+
+ETEREA-1 deja hecho Ethereal (se desvanece al acabar la canción, con efectos al desvanecerse). Es la base de esto. Sin sesión asignada.
+
+- **ETEREA-2 · cartas de estado del público (alcance: un gig).** Un grito o una acción del público mete una carta en tu
+  mano o en tu mazo («Abucheo», «Petición»…). Como *Dazed* o *Wound* de *Slay the Spire*: ocupan sitio y se van al acabar el gig.
+  Necesita: palabra clave **Unplayable** (no existe), un efecto de público «añadir carta» (a mano, a robo o a descarte),
+  limpieza al terminar el gig y el texto. Varias pueden ser Ethereal con un efecto al desvanecerse que castiga.
+- **Maldiciones (alcance: la partida).** Cartas que se quedan en tu mazo entre gigs (perder un gig, un evento del mapa):
+  injugables o con coste, que estorban hasta que las quitas. Necesita además una forma de quitarlas (la nave, una tienda o
+  un evento) y que el mazo de la partida las guarde. Va después de ETEREA-2.
+
+## Añadido el 2026-12-01 (ETEREA-1): la mano se atasca
+
+**Lo que se vio (playtest de Claudio, 2026-12-01, dos gigs de Ranas y Rayas):** al empezar cada canción la mano está llena (hasta
+8), pero durante la canción solo entra una carta al Tocar y una por loop, y se juegan 3–4 por loop: a mitad de canción quedan 2–3.
+Además, los remates (Finishers) se quedan en la mano de canción en canción: en el primer gig, Gran Final, Ondas Psíquicas y
+Redoble Final ocuparon 3 de 5 huecos hasta el final. Sensación de Claudio: «me faltaban cartas a veces» y «al inicio tengo muchas».
+
+- **Para ECON-3 / BALANCE:** el ritmo de robo dentro de la canción frente a lo que se juega. Medirlo con la telemetría (jugadas
+  por loop, tamaño de mano por loop) antes de tocar números.
+- **Remate etéreo (idea de Claudio, «fantástica idea… la diseñamos»).** Un remate que, si no lo juegas en esta canción, se
+  desvanece: deja de ocupar sitio y, con un efecto al desvanecerse, da algo a cambio (p. ej. un poco de Vibe o robar). Desatasca la
+  mano por diseño en vez de por números, y premia jugarlo en su canción. Preguntas: ¿todos los remates o solo algunos?; ¿qué da al
+  desvanecerse sin que compita con jugarlo?; ¿cómo se lee en la cara? Sesión de diseño propia, con la telemetría de arriba.
+
+## Añadido el 2026-12-01 (ETEREA-1): el taller de cartas fuera de claude.ai y en la build
+
+- **D8 = A · TALLER-WEB-1: copia estática del taller en `/privado/taller-cartas/` de la web** (proyecto `web/claudiobustamante-site`,
+  como «Cómo nacieron los árboles»): `index.html` + `opciones.json` (~1,6 MB). Diseñar, vista previa y exportar/importar JSON;
+  **no guarda ni comparte** (eso sigue en claude.ai, base de datos con Matías). Después de la prueba cerrada. La opción B (guardar
+  con KV/D1 detrás de Access, Matías dentro de Access) solo si claude.ai falla de verdad. Push a `main` publica: OK de Claudio.
+- **D9 = A · CARTAS-JSON-RUNTIME-1: cargar cartas JSON en la build de desarrollo**, para que Matías pruebe una carta sin Unity.
+  Solo acción: un constructor de cartas en runtime **compartido con el importador del editor** (una sola validación), carpeta
+  `Cartas/` junto a `Gigs/` (precedente `S11GigJson`), cartas a la mano al empezar el gig por la vía de `DevGiveTestCards`, solo con
+  `ALWTTT_DEV`. Sprites por `Resources.Load`; las subidas del disco no. Las de composición (estilos de MidiGenPlay) son una
+  segunda sesión. Después del 11-dic.
+- **Presentación «Cómo usar el taller»** (para Matías): buscar en el catálogo, crear carta, tipos, músico/sonido/coste, efectos y
+  objetivos, Etérea, ilustración, vista previa, guardar/JSON, importar en Unity, mazos y peticiones. Capturas reales (lista de
+  ~8 que hace Claudio). Con el taller ya limpio (v16).

@@ -138,6 +138,7 @@ namespace ALWTTT.Cards.LLMAuthoring
             sb.AppendLine("  \"exhaustAfterPlay\": bool   (if true, also add the \"Exhaust\" keyword)");
             sb.AppendLine("  \"keywords\": [<" + Join(v.SpecialKeywords) + ">]");
             sb.AppendLine("  \"effects\": [ see EFFECTS ]");
+            sb.AppendLine("  \"fadeEffects\": [ see EFFECTS ]   (optional; ONLY with the \"Ethereal\" keyword: run if the card is still in hand when the song ends. targetType must be All*, Random*, AudienceTall or Self, never AudienceCharacter/Musician; no AddInspirationPerLoop, no GrantBonusLoop)");
             sb.AppendLine("  \"action\": { \"actionTiming\": <" + Join(v.ActionTimings) + "> }       (Action cards only)");
             sb.AppendLine("  \"composition\": { see COMPOSITION }                                    (Composition cards only)");
             sb.AppendLine("  \"entry\": { \"flags\": \"comma-separated <" + Join(v.AcquisitionFlags) + ">\", \"starterCopies\": int >= 1, \"unlockId\": string (required unless flags include UnlockedByDefault) }");

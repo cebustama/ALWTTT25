@@ -15,6 +15,7 @@ MonoBehaviour:
   effects:
   - rid: 6360921662543364173
   - rid: 6360921662543364174
+  fadeEffects: []
   actionTiming: 0
   conditions: []
   references:

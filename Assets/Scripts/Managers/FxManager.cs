@@ -72,6 +72,17 @@ namespace ALWTTT.Managers
             ft.PlayText(text, dir, color);
         }
 
+        /// <summary>[ETEREA-1 / D7=B] Punch text drawn by another camera: the hand camera only
+        /// renders the card layer, so the text takes that layer (all children) and sorts on top.</summary>
+        public void SpawnPunchTextOnLayer(Vector3 pos, string text, Color color, float sizeMul, int layer, int sortingOrder)
+        {
+            if (floatingTextPrefab == null) return;
+            var ft = Instantiate(floatingTextPrefab, pos, Quaternion.identity);
+            foreach (var t in ft.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = layer;
+            foreach (var c in ft.GetComponentsInChildren<Canvas>(true)) { c.overrideSorting = true; c.sortingOrder = sortingOrder; }
+            ft.PlayPunch(text, Vector2.up, color, sizeMul);
+        }
+
         /// <summary>[S11 / D26=A] Vibe number with a punch: pops in tilted and oversized,
         /// settles, drifts like the other floating texts and fades. Size grows with the hit.</summary>
         public void SpawnVibeNumber(Transform tr, string text, Vector2 dir, Color color, float sizeMul)

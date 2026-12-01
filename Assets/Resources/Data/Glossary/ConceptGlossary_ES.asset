@@ -178,7 +178,8 @@ MonoBehaviour:
       concierto.
   - id: ethereal
     displayName: "Et\xE9reo"
-    description: Si no se juega este turno, se retira del mazo.
+    description: "Si sigue en tu mano al acabar la canci\xF3n, se desvanece: queda
+      agotada hasta el final del concierto."
   - id: exhaust
     displayName: Agotar
     description: Solo se puede jugar una vez por encuentro. Va a la pila de agotadas
@@ -626,6 +627,12 @@ MonoBehaviour:
     text: "COMPOSICI\xD3N"
   - id: ui_card_type_finisher
     text: FINISHER
+  - id: ui_card_on_fade
+    text: 'Si se desvanece:'
+  - id: ui_card_fading
+    text: "\xA1Se desvanece!"
+  - id: ui_card_on_fade_face
+    text: 'Si se desvanece: efecto extra'
   - id: ui_card_finisher_rule
     text: "Solo en el \xFAltimo loop. A\xF1ade un loop final con el solo de este
       m\xFAsico."

@@ -112,7 +112,125 @@ namespace ALWTTT.Managers
         }
 
         private void OnSongEndedFadeEthereal(ALWTTT.Music.SongFeedbackContext _)
-            => RunFadeEffects(FadeEtherealHand("fin de la canción"));
+        {
+            if (!animateFade || HandController == null)
+            {
+                RunFadeEffects(FadeEtherealHand("fin de la canción"));
+                return;
+            }
+            // [D7=B] The piles change now (same frame as before: telemetry, counters and the
+            // next draw see the truth); only the card objects stay alive for the show.
+            var objects = new List<CardBase>();
+            var faded = FadeEtherealHand("fin de la canción", objects);
+            if (faded.Count == 0) return;
+            IsFadePresenting = true;   // set before StartCoroutine: GigManager may check it this frame
+            StartCoroutine(FadePresentationRoutine(faded, objects));
+        }
+
+        // ---- [ETEREA-1 / D7=B] Fade presentation ----------------------------------------
+        // Each faded card leaves the hand, rises to the centre, pops with "¡Se desvanece!",
+        // fires its fade effects there and dissolves into the exhaust pile. GigManager waits
+        // for IsFadePresenting before the audience turn (and before the final-song Vibe), so
+        // the order the player sees is the order the game resolves.
+        [Header("Ethereal fade (ETEREA-1 / D7=B)")]
+        [SerializeField] private bool animateFade = true;
+        [SerializeField, Tooltip("Centre of the show, in HandController local space.")]
+        private Vector3 fadeCenterLocal = new Vector3(0f, 1.2f, -0.5f);
+        [SerializeField, Min(0f)] private float fadeRiseSeconds = 0.35f;
+        [SerializeField, Min(0f)] private float fadeHoldSeconds = 0.7f;
+        [SerializeField, Min(0f)] private float fadeExitSeconds = 0.45f;
+        [SerializeField, Min(0.1f)] private float fadePopScale = 1.3f;
+        [SerializeField, Min(0.1f)] private float fadeLabelSize = 1f;
+        [SerializeField] private Vector3 fadeLabelOffsetLocal = new Vector3(0f, 1.1f, -0.3f);
+        [SerializeField] private Color fadeLabelColor = new Color(0.62f, 0.93f, 0.95f);   // the Fade tooltip cyan
+
+        /// <summary>[D7=B] True while faded cards are on show; GigManager waits on it.</summary>
+        public bool IsFadePresenting { get; private set; }
+
+        private System.Collections.IEnumerator FadePresentationRoutine(List<CardDefinition> defs, List<CardBase> objects)
+        {
+            var hc = HandController;
+            // CompositionSession.End hides the hand right after this event, and the hand camera
+            // (the only one that draws cards) goes with it. Let End finish, remember what it
+            // wanted, keep the hand on for the show and give that state back afterwards.
+            yield return null;
+            bool wasVisible = hc != null && hc.gameObject.activeSelf;
+            if (hc != null) { hc.gameObject.SetActive(true); hc.DisableDragging(); }
+            Debug.Log($"[ETEREA] presentación: {defs.Count} carta(s) | mano visible antes={wasVisible}");
+
+            for (int i = 0; i < defs.Count; i++)
+            {
+                var card = i < objects.Count ? objects[i] : null;
+                if (card == null || hc == null) { RunFadeEffectsFor(defs[i]); continue; }
+                yield return AnimateFadeCard(card, defs[i], hc);
+            }
+
+            if (hc != null)
+            {
+                hc.gameObject.SetActive(wasVisible);
+                if (wasVisible) hc.EnableDragging();
+            }
+            IsFadePresenting = false;
+            Debug.Log("[ETEREA] presentación terminada → turno del público");
+        }
+
+        private System.Collections.IEnumerator AnimateFadeCard(CardBase card, CardDefinition def, HandController hc)
+        {
+            var t = card.transform;
+            foreach (var col in card.GetComponentsInChildren<Collider>(true)) col.enabled = false;
+            foreach (var col in card.GetComponentsInChildren<Collider2D>(true)) col.enabled = false;
+
+            Vector3 p0 = t.position, s0 = t.localScale;
+            Quaternion r0 = t.rotation, rUp = hc.transform.rotation;
+            Vector3 center = hc.transform.TransformPoint(fadeCenterLocal);
+            Vector3 sPop = s0 * fadePopScale;
+
+            // 1) rise to the centre, upright, a little bigger
+            for (float e = 0f; e < fadeRiseSeconds; e += Time.deltaTime)
+            {
+                if (card == null) yield break;
+                float k = Mathf.SmoothStep(0f, 1f, e / fadeRiseSeconds);
+                t.position = Vector3.Lerp(p0, center, k);
+                t.rotation = Quaternion.Slerp(r0, rUp, k);
+                t.localScale = Vector3.Lerp(s0, sPop, k);
+                yield return null;
+            }
+            if (card == null) yield break;
+            t.position = center; t.rotation = rUp; t.localScale = sPop;
+
+            // 2) pop: label + the fade effects land now (their numbers show on the characters)
+            FxManager.Instance?.SpawnPunchTextOnLayer(
+                hc.transform.TransformPoint(fadeLabelOffsetLocal),
+                ALWTTT.Tooltips.GameText.Format(ALWTTT.Tooltips.GameTextTemplateIds.UiCardFading),
+                fadeLabelColor, fadeLabelSize, card.gameObject.layer, 500);
+            RunFadeEffectsFor(def);
+            for (float e = 0f; e < fadeHoldSeconds; e += Time.deltaTime)
+            {
+                if (card == null) yield break;
+                float k = e / Mathf.Max(0.0001f, fadeHoldSeconds);
+                t.localScale = sPop * (1f + 0.06f * Mathf.Sin(k * Mathf.PI));   // a breath, not a shake
+                yield return null;
+            }
+
+            // 3) dissolve into the exhaust pile
+            var groups = new List<CanvasGroup>();
+            foreach (var c in card.GetComponentsInChildren<Canvas>(true))
+            {
+                var g = c.GetComponent<CanvasGroup>();
+                groups.Add(g != null ? g : c.gameObject.AddComponent<CanvasGroup>());
+            }
+            Vector3 end = hc.ExhaustTransform != null ? hc.ExhaustTransform.position : center;
+            for (float e = 0f; e < fadeExitSeconds; e += Time.deltaTime)
+            {
+                if (card == null) yield break;
+                float k = Mathf.SmoothStep(0f, 1f, e / fadeExitSeconds);
+                t.position = Vector3.Lerp(center, end, k);
+                t.localScale = Vector3.Lerp(sPop, sPop * 0.25f, k);
+                foreach (var g in groups) if (g != null) g.alpha = 1f - k;
+                yield return null;
+            }
+            if (card != null) Destroy(card.gameObject);
+        }
 
         /// <summary>
         /// [ETEREA-1 / D4=A] Each faded card fires its "on fade" list (payload.FadeEffects)
@@ -125,14 +243,18 @@ namespace ALWTTT.Managers
         /// </summary>
         public void RunFadeEffects(List<CardDefinition> faded)
         {
-            var gm = GigManager.Instance;
-            if (faded == null || faded.Count == 0 || gm == null) return;
+            if (faded == null) return;
+            foreach (var def in faded) RunFadeEffectsFor(def);
+        }
 
-            foreach (var def in faded)
+        private void RunFadeEffectsFor(CardDefinition def)
+        {
+            var gm = GigManager.Instance;
+            if (gm == null) return;
             {
                 var payload = def != null ? def.Payload : null;
                 var fx = payload != null ? payload.FadeEffects : null;
-                if (fx == null || fx.Count == 0) continue;
+                if (fx == null || fx.Count == 0) return;
 
                 ALWTTT.Characters.Band.MusicianBase performer = null;
                 if (def.RequiresFixedPerformer && gm.CurrentMusicianCharacterList != null)
@@ -176,7 +298,13 @@ namespace ALWTTT.Managers
         /// ends (D2=A; ExhaustPile is cleared at gig start). Returns the cards that faded, so the
         /// next step (effects on fade) can run them.
         /// </summary>
-        public List<CardDefinition> FadeEtherealHand(string reason)
+        /// <summary>[ETEREA-1 / 3f] Raised after the hand fades, with the cards that faded (never
+        /// empty). Read-only listeners (dev telemetry); raised before their fade effects run.</summary>
+        public static event Action<IReadOnlyList<CardDefinition>> EtherealFaded;
+
+        /// <param name="keepObjects">[D7=B] When given, the card objects are taken out of the hand
+        /// but not destroyed: they are added here for the fade presentation, which destroys them.</param>
+        public List<CardDefinition> FadeEtherealHand(string reason, List<CardBase> keepObjects = null)
         {
             var faded = new List<CardDefinition>();
             if (HandController == null || HandController.Hand == null) return faded;
@@ -187,7 +315,8 @@ namespace ALWTTT.Managers
                 var def = card != null ? card.CardDefinition : null;
                 if (def == null || !def.IsEthereal) continue;
                 faded.Add(def);
-                MoveToExhaust(card);
+                MoveToExhaust(card, destroy: keepObjects == null);
+                keepObjects?.Add(card);
             }
 
             if (faded.Count > 0)
@@ -196,6 +325,8 @@ namespace ALWTTT.Managers
                     UIManager.GigCanvas.SetPileTexts();
                 Debug.Log($"[ETEREA] {reason}: se desvanecen {faded.Count} → agotadas: {CardNames(faded)} " +
                           $"| mano ({HandPile.Count}): {CardNames(HandPile)} | agotadas {ExhaustPile.Count}");
+                try { EtherealFaded?.Invoke(faded); }
+                catch (Exception ex) { Debug.LogError($"[ETEREA] EtherealFaded listener failed: {ex}"); }
             }
             return faded;
         }
@@ -203,7 +334,7 @@ namespace ALWTTT.Managers
         // [ETEREA-1] The one exhaust path. CardBase.Exhaust() is an empty stub, so until now a card
         // with exhaustAfterPlay stayed in HandPile and its object stayed on screen (no game card
         // uses the flag, which is why nobody saw it). Hand → ExhaustPile, object destroyed now.
-        private void MoveToExhaust(CardBase card)
+        private void MoveToExhaust(CardBase card, bool destroy = true)
         {
             if (card == null) return;
             var def = card.CardDefinition;
@@ -213,7 +344,7 @@ namespace ALWTTT.Managers
                 ExhaustPile.Add(def);
             }
             HandController?.Hand?.Remove(card);
-            if (card.gameObject != null) Destroy(card.gameObject);
+            if (destroy && card.gameObject != null) Destroy(card.gameObject);
         }
 
         public void SetGameDeck()

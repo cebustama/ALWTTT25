@@ -24,9 +24,7 @@ MonoBehaviour:
   startOnShipHub: 1
   askTutorialOptIn: 0
   compositionDebugFull: 1
-  testCards:
-  - {fileID: 11400000, guid: 1cda9503ff9e4b842b8c8b006a51089d, type: 2}
-  - {fileID: 11400000, guid: 870980f788f17914d878a4cb417f5e6d, type: 2}
+  testCards: []
   testCardsMode: 0
   useFixedDeck: 0
   fixedDeckJson: "{ \"name\": \"bal1-smoke\", \"cards\": [\"starter_default_mode\",
