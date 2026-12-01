@@ -170,7 +170,7 @@ Redoble Final ocuparon 3 de 5 huecos hasta el final. Sensación de Claudio: «me
 
 ## Añadido el 2026-12-01 (ETEREA-1): el taller de cartas fuera de claude.ai y en la build
 
-- **D8 = A · TALLER-WEB-1: copia estática del taller en `/privado/taller-cartas/` de la web** (proyecto `web/claudiobustamante-site`,
+- ✅ **Hecho el 2026-12-01, antes de lo previsto** (subido a la web en `56f97e3`; guarda en el navegador). **D8 = A · TALLER-WEB-1: copia estática del taller en `/privado/taller-cartas/` de la web** (proyecto `web/claudiobustamante-site`,
   como «Cómo nacieron los árboles»): `index.html` + `opciones.json` (~1,6 MB). Diseñar, vista previa y exportar/importar JSON;
   **no guarda ni comparte** (eso sigue en claude.ai, base de datos con Matías). Después de la prueba cerrada. La opción B (guardar
   con KV/D1 detrás de Access, Matías dentro de Access) solo si claude.ai falla de verdad. Push a `main` publica: OK de Claudio.
@@ -179,6 +179,6 @@ Redoble Final ocuparon 3 de 5 huecos hasta el final. Sensación de Claudio: «me
   `Cartas/` junto a `Gigs/` (precedente `S11GigJson`), cartas a la mano al empezar el gig por la vía de `DevGiveTestCards`, solo con
   `ALWTTT_DEV`. Sprites por `Resources.Load`; las subidas del disco no. Las de composición (estilos de MidiGenPlay) son una
   segunda sesión. Después del 11-dic.
-- **Presentación «Cómo usar el taller»** (para Matías): buscar en el catálogo, crear carta, tipos, músico/sonido/coste, efectos y
+- ✅ **Hecha el 2026-12-01:** https://claude.ai/artifact/3UtR4UzxRJKqm8tEA7HHYf (18 diapositivas, capturas reales; falta compartirla con Matías). **Presentación «Cómo usar el taller»** (para Matías): buscar en el catálogo, crear carta, tipos, músico/sonido/coste, efectos y
   objetivos, Etérea, ilustración, vista previa, guardar/JSON, importar en Unity, mazos y peticiones. Capturas reales (lista de
   ~8 que hace Claudio). Con el taller ya limpio (v16).
