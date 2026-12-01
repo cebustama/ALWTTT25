@@ -69,6 +69,7 @@ Guardado para después de la demo:
 - **Niveles por relación:** si dos músicos se llevan bien, su pareja sube de nivel. La historia de la banda cambia los números.
 - **Breaks** (idea de Claudio): una carta calla a un músico un loop; su vuelta es el drop y vuelve a contar como entrada.
 - **Niveles de carta = protagonismo**, mostrado con los focos de arriba (el foco se enciende más con el nivel; dos músicos a nivel 3, dos focos).
+  Referencia visual (2026-12-01): las reglas de foco del *blocking* de Kurosawa, en [`2026-12-capturas.md`](2026-12-capturas.md).
 - **«Modo por color»:** describir las cartas solo por su color antes de decidir los nombres de los estilos.
 - **Pendiente de decidir:** si los estilos sustituyen a los moods (Happy, Sad…) o son un eje aparte; los gustos del público podrían leerse por estilo.
 - **La frase de Claudio que quedó cortada:** «Esto puede ser bueno ya que permitir…» (sobre mezclar estilos); retomarla con él.

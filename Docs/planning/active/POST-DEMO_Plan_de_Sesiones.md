@@ -126,7 +126,8 @@ Detalle en `reference/ideas/2026-11-30_estilos_niveles_y_protagonismo.md`. Sin s
 
 - **Estilos por color** (Pop, Rock, Funk, Jazz; Metal/Dark dentro de Rock): nombres definitivos, gustos del público por estilo y
   decidir si sustituyen a los moods. La primera rebanada (color y etiqueta) es ESTILOS-0, en la demo.
-- **Niveles de carta = protagonismo**, mostrados con los focos de arriba.
+- **Niveles de carta = protagonismo**, mostrados con los focos de arriba. Referencia para la parte visual (2026-12-01): la lista
+  de nueve reglas de foco del *blocking* en `reference/ideas/2026-12-capturas.md` (paso al frente, los demás miran al protagonista).
 - **Las 15 manos con nombre y nivel**, mejorables como en *Balatro*; niveles de pareja por relación entre músicos (C2).
 - **Breaks:** una carta calla a un músico un loop y su vuelta cuenta como entrada.
 - **Pogo** (S11b): salió del 0.11.2 por D51 = A.
