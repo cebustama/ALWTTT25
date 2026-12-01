@@ -208,6 +208,33 @@ Capas (D2):  hypeDelta × LayersMultiplierStep^(cadena − 1)    solo si hypeDel
 - **Demo:** tres manos con nombre y Capas. Las 15 manos con nivel, los breaks y los niveles por relación están en
   `reference/ideas/2026-11-30_estilos_niveles_y_protagonismo.md` (POST-DEMO C2).
 
+**Regla revisada (ECON-3a, 2026-12-01; D53–D62 de Claudio).** Sustituye a COMBOS-1 y a D46 en lo que sigue. Smokes jugados por Claudio,
+previsto = real en todos los loops.
+
+- **Combos como manos (D57, D58 = A).** El combo del loop es la combinación **exacta** de roles que suenan, no un subconjunto: batería + bajo +
+  acordes es «Instrumental», no «Sección rítmica». Un solo combo por loop, y solo se cobra en un loop donde **entra** alguien. Diez manos por
+  rol (seis parejas, cuatro tríos) en `Data/Gig/ComboHands.cs`, más «¡Toda la banda!» (la banda completa, tenga el tamaño que tenga). Un
+  músico solo, o una combinación con Lead o Harmony, no tiene mano. **Revierte D46** («jugar más nunca paga menos»): una mano mayor de nivel
+  bajo puede pagar menos que una menor subida, y esa es la decisión que se busca.
+- **Valor:** base por tamaño + (nivel − 1) × lo que da cada nivel. De fábrica: pareja +2, trío +3, banda +4 (D59, `GigMeterTuning.asset`),
+  +1 por nivel, todas a nivel 1. Los niveles hoy solo se cambian en F5 (`combo.nivel.<id>`); cómo se ganan en la run está sin diseñar.
+- **Capas se rompe (D53 = B).** La cadena es de loops **seguidos** con entrada: un loop sin entradas cobra ×1 y la devuelve a 0. Una sola
+  función, `CompositionSession.LayerChainForLoop`, para el pago y la previsión.
+- **El loop del solo (D55, D60 = A).** Si el solista ya sonaba, el loop extra **mantiene** la cadena sin alargarla («GRAN CIERRE»). Si no
+  sonaba, cuenta como entrada con el rol principal de su músico: puede completar un combo y alarga la cadena. Se ve como fila temporal en la
+  tira (D62 = A) y, si es baterista, suena sobre una pista de ritmo que vive solo en ese render.
+- **Candado de composición (D61 = A).** Solo se cierra cuando no hay loop siguiente (`IsCompositionLocked`). Si un Solo ya añadió un loop,
+  se puede componer en el último loop ordinario y lo jugado entra en el loop del solo. **Revierte D-R5-23** (el loop extra como premio sin
+  ventana de juego).
+- **Tope del Big Num (D54 = B).** Ajuste de F5 (`bignum.tope`, 20 de fábrica); el Hype máximo escala con él. Medido: con 20, el Gran Cierre
+  y los loops extra casi nunca suman. La fábrica se decide en ECON-3b.
+- **Cada Solo añade un loop (D40, interruptor de F5, apagado de fábrica).** Encendido: un Solo por loop extra, encadenables mientras suena
+  uno, con jugadas nuevas entre solos y un límite de 4 loops extra. D56 = A: todos los Finisher son Solos y ninguno cierra la canción.
+- **Pendiente:** nombres definitivos de las manos, fichas de glosario y tutorial (siguen hablando de dos parejas), y `S10_TutorialScriptTool`
+  (dice ×1,5 y el asset tiene 1,75).
+- **Logs** `[ECON-3] Combo cobrado: …`, `Capas: loop con entrada nueva / sin entradas, la cadena se rompe / el solo mantiene la cadena`,
+  `Loop del solo: N Solo(s)…`, `Solo de batería: pista temporal…`, `Tira: fila temporal…`.
+
 ---
 
 ## 4. SongHype

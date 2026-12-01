@@ -17,7 +17,7 @@ MonoBehaviour:
   maxVibeFromSongHype: 20
   songHypeDeltaMultiplier: 1.5
   minBigNumPerNewTrack: 1
-  fullBandBonusBigNum: 3
+  fullBandBonusBigNum: 4
   comboPairBonusBigNum: 2
   layersMultiplierStep: 1.75
   flowActionVibeBonusPerStack: 1

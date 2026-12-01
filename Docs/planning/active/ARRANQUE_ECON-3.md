@@ -10,39 +10,103 @@ Sesiones 2 a 4 del replan del 30-nov (`DEMO-1211_Plan_de_Sesiones.md`, plan A). 
 
 ## ECON-3a: pegar en la sesión de la mañana
 
-```
-Mode: GAME DESIGN + IMPLEMENTATION. ECON-3a: el interruptor de «la canción dura hasta el Finisher».
+Revisado el 1-dic con la simulación de Capas (`Tools/balance/capas_sim.py`) y D53 = B.
 
-Contexto: BALANCE-1 y BALANCE-1b cerradas y commiteadas el 30-nov. El loop paga lo que suena (D45 = B),
-tres manos con la regla de la pareja (D46) y la previsión «SIGUIENTE LOOP». Claudio ganó Ranas y Rayas en
-2 de 3 canciones y Tentáculos en 4 de 4, de fábrica, con previsto = real en todos los loops.
+```
+Mode: GAME DESIGN + IMPLEMENTATION. ECON-3a: Capas se rompe, el tope de 20 y el interruptor del Finisher.
+
+Contexto: BALANCE-1 y BALANCE-1b cerradas y subidas el 30-nov (a9304dd). El loop paga lo que suena
+(D45 = B), tres manos con la regla de la pareja (D46) y la previsión «SIGUIENTE LOOP». Claudio ganó
+Ranas y Rayas en 2 de 3 canciones y Tentáculos en 4 de 4, de fábrica, con previsto = real.
 Esta noche hay sesión con Matías por Discord (ECON-3b) y por la tarde sale la build 0.11.2-pre.
 
+Hallazgos del 1-dic (lectura de código + simulación en Python, sin probar en juego):
+- Capas no depende de las manos: cuenta loops donde entra al menos un músico. Hoy, una vez que la
+  cadena llega a 2, sigue multiplicando aunque no entre nadie.
+- El tope de 20 del Big Num aplana todo: con 3 o 4 loops casi cualquier orden de entrada llega a 20.
+- El delta del loop nunca es negativo con los umbrales actuales; solo da 0 con 0 o 1 pista.
+- Una segunda pista del mismo músico no alarga la cadena, aunque sea de otra carta.
+
 Decisiones cerradas: D45 = B, D46, D47 = A, D48, D49, D51 = A, D52 = A.
+D53 = B: Capas solo multiplica el loop donde entra alguien, y un loop sin entradas devuelve la cadena a cero.
 D40: interruptor de F5, apagado de fábrica: cada Solo añade un loop y el Finisher cierra la canción.
 D50: los ajustes de Matías se miden esta noche, antes de cambiar la fábrica.
+Abierta: D54, qué hacer con el tope de 20 (medir y proponer antes de tocar).
 
 Restricciones: logs con la etiqueta [ECON-3]; no escribir .meta; no editar MidiGenPlay; sin commit ni
 push sin pedirlo; pasos de editor uno a uno; mazo fijo (DEV-HAND-1) para los smokes con cartas concretas;
 leer Docs/reference/Herramientas_de_prueba.md antes de diseñar pruebas.
-Primero: leer Docs/planning/active/ARRANQUE_ECON-3.md y reference/ideas/2026-11-19_cancion_hasta_el_finisher.md,
-y proponer el diseño del interruptor antes de tocar nada.
+Primero: leer Docs/planning/active/ARRANQUE_ECON-3.md, Tools/balance/capas_sim.py y
+reference/ideas/2026-11-19_cancion_hasta_el_finisher.md, y proponer el diseño antes de tocar nada.
 ```
 
-### Qué hay que hacer en ECON-3a
+### Qué hay que hacer en ECON-3a, por orden
 
-1. **Interruptor de D40 en F5:** cada Solo añade un loop y el Finisher cierra; decidir qué paga una canción que acaba sin Finisher. Apagado de fábrica. Previsto = real tiene que seguir cumpliéndose.
-2. **Perfil «Matías» como botón de F5:** `jugadas.modo=2`, `mano.max=10`, `robo.inicial=6`, `robo.turno=4`, `robo.play=2`, `robo.loop=2`, `insp.inicio=1`.
-3. **Mazo fijo en la build:** hoy se pega en `GigDevSettings`, dentro del editor. Comprobar si la build lo deja cambiar; si no, un campo en F12.
-4. **Dos dudas del reporte de Matías:** qué cambió para tener «solos en cualquier momento» (no aparece en su cadena de ajustes) y por qué F5 se queda en 4 canciones.
-5. **Smokes heredados de BALANCE-1:** el 4 (Megáfono 1/3), el 5 (F5 ▸ Balance) y el SFX de «Colarse» de Rayas.
+Si la mañana no alcanza, se cae desde abajo: el punto 6 primero, luego el 5.
 
-## BUILD-PRE + guía: pegar en la sesión de la tarde
+1. **D53 = B, Capas se rompe.** En `GigManager.EvaluateCombos` (Capas) y en el fin de loop de `CompositionSession` (`_entryLoopsThisSong`): el multiplicador solo se aplica si en el loop entra un músico; si no entra nadie, la cadena vuelve a 0. Revisar la previsión «SIGUIENTE LOOP» (`BeginNextLoopPreview`, `_previewChainBonus`) y el texto de la tabla de combos, para que previsto = real siga cumpliéndose. Smoke con mazo fijo: una canción 3-0-1 (tres músicos, un loop sin entradas, el cuarto) tiene que cobrar el último loop sin CAPAS.
+2. **D54, el tope de 20.** Medir con el simulador y proponer. Opciones de partida: subir el tope (`maxVibeFromSongHype`, cambia cuánto Vibe paga una canción), bajar los bonus de mano y el paso de Capas, o dejar el tope y aceptar que las canciones largas saturan. Decidir antes del punto 3: el interruptor de D40 alarga las canciones y satura más.
+3. **Interruptor de D40 en F5:** cada Solo añade un loop y el Finisher cierra; decidir qué paga una canción que acaba sin Finisher. Apagado de fábrica. Previsto = real tiene que seguir cumpliéndose.
+4. **Perfil «Matías» como botón de F5:** `jugadas.modo=2`, `mano.max=10`, `robo.inicial=6`, `robo.turno=4`, `robo.play=2`, `robo.loop=2`, `insp.inicio=1`.
+5. **Mazo fijo en la build y dos dudas de Matías:** comprobar si la build deja cambiar el mazo fijo (si no, un campo en F12); qué cambió para tener «solos en cualquier momento»; por qué F5 se queda en 4 canciones.
+6. **Smokes heredados de BALANCE-1:** el 4 (Megáfono 1/3), el 5 (F5 ▸ Balance) y el SFX de «Colarse» de Rayas.
+
+### Simulación de Capas (1-dic)
+
+Big Num al final de cada loop, parte en 5, tope 20. «Entradas» = músicos que entran en cada loop. Modelo: cuatro músicos con una pista de rol distinto, sin Overload, Finisher ni cartas de efecto.
+
+| Loops | Entradas | Hoy | D53 = B |
+| --- | --- | --- | --- |
+| 2 | 3-1 | 10 · 19 | igual |
+| 2 | 1-3 | 6 · 16 | igual |
+| 2 | 4-0 | 12 · 14 | igual |
+| 3 | 1-1-2 | 6 · 11 · 20 | igual |
+| 3 | 3-0-1 | 10 · 11 · 20 | 10 · 11 · 16 |
+| 3 | 2-0-2 | 9 · 10 · 19 | 9 · 10 · 15 |
+| 4 | 1-1-1-1 | 6 · 11 · 14 · 20 | igual |
+| 4 | 3-0-0-1 | 10 · 11 · 12 · 20 | 10 · 11 · 12 · 17 |
+| 4 | 1-0-3-0 | 6 · 6 · 16 · 20 | 6 · 6 · 12 · 14 |
+| 4 | 4-0-0-0 | 12 · 14 · 17 · 19 | igual |
+
+Los 34 casos: `python Tools/balance/capas_sim.py` (columna «rompe»).
+
+## Resultado de ECON-3a (1-dic, cerrada)
+
+La sesión cambió de rumbo a media mañana: Claudio dio prioridad al sistema de combos (D57) y a los Solos. Todo jugado por él
+con mazo fijo, previsto = real en todos los loops. Regla completa en `SSoT_Scoring_and_Meters` §3.5.
+
+| Decisión | Resultado |
+| --- | --- |
+| D53 = B | Capas se rompe: un loop sin entradas devuelve la cadena a 0 |
+| D54 = B | El tope del Big Num es un ajuste de F5 (20 de fábrica); la fábrica se decide en ECON-3b |
+| D55 | El solo de un músico que ya sonaba mantiene la cadena, sin alargarla |
+| D56 = A | Esta noche todos los Finisher son Solos; ninguno cierra la canción |
+| D57, D58 = A | Combos como manos: la combinación exacta de quién suena, una por loop, cobrada al entrar alguien; con nivel |
+| D59 | Banda completa +4 (antes +3). Escalera: pareja +2, trío +3, banda +4 |
+| D60 = A | El solista que no sonaba cuenta como entrada |
+| D61 = A | El candado de composición se abre cuando un Solo añade un loop |
+| D62 = A | Fila temporal del solista en la tira; el solo de batería suena con una pista temporal |
+| D40 | Interruptor de F5 «Cada Solo añade un loop», apagado de fábrica, límite de 4 loops extra |
+
+**Lo medido.**
+- El tope de 20 recorta casi todos los Gran Cierre y deja en cero los loops extra de D40 y los niveles altos.
+- Escalonar las entradas paga más que soltar la banda de golpe (20 en dos loops frente a 18 en tres).
+- Ranas y Rayas se gana en 1 o 2 canciones de 3 con buena mano; Tentáculos, en 3 de 4.
+- Con el candado abierto y solos encadenados, la mano llega a cero (robo de fábrica: 1 por loop).
+
+**No se hizo:** mazo fijo cambiable en la build, las dos dudas de Matías, smokes heredados de BALANCE-1.
+
+**Pendiente apuntado:** nombres definitivos de las manos (✦ provisionales: El motor, A grito pelado, El colchón, Línea directa,
+Power trío, Sin red); glosario y tutorial; cómo se ganan los niveles en la run; texto del rechazo del Finisher con el interruptor
+apagado; avisos `LABEL MISS` con dos solistas en un loop; `GigDevSettings` quedó con el mazo fijo `econ3-solos` encendido (sin
+commitear): apagarlo antes de la build.
+
+## BUILD-PRE + guía: pegar después de la reunión con Matías
 
 ```
 Mode: TESTING / VALIDATION. BUILD-PRE: build de testers 0.11.2-pre para la sesión de esta noche con Matías.
 
-Contexto: ECON-3a cerrada esta mañana. Receta de la build en Docs/planning/active/ARRANQUE_BUILD_ITCH.md
+Contexto: ECON-3a y ECON-3b cerradas. Antes de compilar: apagar Use Fixed Deck en GigDevSettings. Receta de la build en Docs/planning/active/ARRANQUE_BUILD_ITCH.md
 (IL2CPP, con F5 y F12). Matías tiene la 0.11.1.
 Tareas: (1) build de testers y subida a itch.io; (2) guía de trabajo a distancia para Matías, como página;
 (3) guion de la sesión de la noche. Borrador de la guía en ARRANQUE_ECON-3.md, «Guía para Matías».
@@ -65,27 +129,45 @@ Restricciones: sin commit ni push sin pedirlo; pasos de editor uno a uno.
 ```
 Mode: GAME DESIGN + TESTING. ECON-3b: fijar la fábrica con Matías, en vivo por Discord.
 
-Contexto: build 0.11.2-pre en itch.io desde esta tarde; Matías y Claudio la tienen. ECON-3a dejó el
-interruptor de D40 y el perfil «Matías» en F5. Línea base de fábrica en ARRANQUE_ECON-3.md.
+Contexto: ECON-3a cerrada y subida el 1-dic. Claudio enseña el juego a Matías en el editor, por videollamada;
+la build 0.11.2-pre se hace después de la reunión. Leer primero «Resultado de ECON-3a» en
+Docs/planning/active/ARRANQUE_ECON-3.md y SSoT_Scoring_and_Meters §3.5.
+Ya cerrado: D53 = B, D54 = B, D55, D56 = A, D57, D58 = A, D59, D60 = A, D61 = A, D62 = A; D40 es un interruptor de F5.
+Abierto, a decidir con Matías:
+- D63: tope del Big Num de fábrica (20 hoy; probar 30). Con 20 el Gran Cierre casi nunca suma.
+- D64: si «cada Solo añade un loop» (D40) queda encendido de fábrica.
+- D65: la fábrica de jugadas, robos e Inspiración (D50: medir el perfil «Matías» contra la fábrica).
+- D66: nombres de las diez manos y cómo se ganan sus niveles en la run.
+- D67: dificultad del gig 1 (se gana en 1 o 2 canciones de 3 con buena mano).
 Objetivo de la fábrica: el gig 1 se gana con una canción de margen, Tentáculos en la última o penúltima,
 y El jefe y su banda se puede ganar.
+Herramientas: F5 ▸ Balance (tope), ▸ Combos y ▸ Niveles de combo, ▸ Solos, botón Perfil «Matías»; tabla de combos con C.
+Los ajustes de F5 se pierden al salir de Play si no se pulsa Guardar.
 Método: cada gig jugado se registra con
   python Tools/telemetria/registro.py --carpeta DevTelemetry --origen claudio --sesion ECON-3b
-y se compara con BALANCE-1b (--comparar BALANCE-1b ECON-3b). Proponer los números como decisión.
-Restricciones: logs [ECON-3]; sin commit ni push sin pedirlo; pasos uno a uno; respuestas muy cortas,
-Claudio está en llamada.
+y se compara con ECON-3 (--comparar ECON-3 ECON-3b). Proponer los números como decisión.
+Restricciones: logs [ECON-3]; no escribir .meta; no editar MidiGenPlay; sin commit ni push sin pedirlo; pasos uno a uno;
+respuestas muy cortas, Claudio está en llamada. El árbol tiene cambios sin commitear de ETEREA-2: no tocarlos.
+Cierre: aplicar la fábrica decidida a los assets, registrar la telemetría, actualizar §3.5 y este arranque, commit si se pide.
 ```
 
 ### Guion de la noche
 
-1. **Medir (D50):** Claudio juega Ranas y Rayas y El jefe con el perfil «Matías»; Matías juega lo mismo de fábrica. Se intercambian.
-2. **Probar D40** encendido, un gig cada uno.
-3. **Decidir juntos:**
-   - la fábrica nueva (jugadas por turno, robos, Inspiración inicial, vida del público);
+1. **Enseñar lo nuevo (10 min):** una canción con mazo fijo `econ3-smoke`: pareja, trío, banda y Gran Cierre; la tabla con C.
+2. **El tope:** la misma canción con F5 ▸ Balance ▸ tope 30. Comparar lo que suma el Gran Cierre.
+3. **D40:** mazo `econ3-solos`, interruptor encendido y tope 30: dos solos encadenados.
+4. **Medir (D50):** Ranas y Rayas y El jefe con el perfil «Matías» y de fábrica, sin mazo fijo.
+5. **Decidir juntos:**
+   - la fábrica nueva (tope, jugadas por turno, robos, Inspiración inicial, vida del público);
    - si D40 queda encendido de fábrica;
+   - los nombres de las manos y cómo se ganan los niveles;
    - colores y estilos: si el verde es Funk y el azul Jazz, y si los estilos sustituyen a los moods;
    - el pedido de marcos de color como PNG sueltos, antes del 7-dic.
-4. **Cerrar:** aplicar la fábrica, registrar la telemetría, commit.
+6. **Cerrar:** aplicar la fábrica, registrar la telemetría, commit.
+
+Mazos fijos (`GigDevSettings` ▸ Fixed Deck Json):
+- `{ "name": "econ3-smoke", "cards": ["starter_default_mode", "conito_root_line", "starter_wormus_major", "starter_rise_up", "c2_redoble_final", "starter_showtime"] }`
+- `{ "name": "econ3-solos", "cards": ["starter_default_mode", "conito_root_line", "starter_wormus_major", "starter_rise_up", "c2_redoble_final", "zig_gran_final"] }`
 
 ## Línea base: telemetría de Claudio del 30-nov (de fábrica, después de BALANCE-1b)
 

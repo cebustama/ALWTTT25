@@ -630,6 +630,12 @@ namespace ALWTTT.UI
             _comboTableGo.transform.SetAsLastSibling();
             _comboTableGo.SetActive(true);
             _comboTableText.text = richText;
+
+            // [ECON-3 / D57] El panel mide lo que mide el texto: con 11 combos el fondo fijo
+            // de 420 se quedaba corto y las últimas filas caían fuera.
+            _comboTableText.ForceMeshUpdate();
+            var panel = (RectTransform)_comboTableGo.transform;
+            panel.sizeDelta = new Vector2(1240f, _comboTableText.preferredHeight + 56f);
         }
 
         /// <summary>

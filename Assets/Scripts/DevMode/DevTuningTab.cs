@@ -32,7 +32,30 @@ namespace ALWTTT.DevMode
         }
 
         // ─── El registro: una línea por ajuste ───────────────────────────
-        private static readonly Setting[] Registry =
+        private static Setting[] _registry;
+        private static Setting[] Registry => _registry ??= BuildRegistry();
+
+        // [ECON-3 / D57] Las filas fijas más un nivel por cada mano de ComboHands.
+        private static Setting[] BuildRegistry()
+        {
+            var list = new System.Collections.Generic.List<Setting>(BaseRegistry);
+            int at = list.FindIndex(s => s.Key == K.ComboLayers) + 1;
+            var extra = new System.Collections.Generic.List<Setting>
+            {
+                Int(K.ComboTrio,     "Combos", "Trío (+Big Num)", 0, 8, () => 3, "siguiente previsión"),
+                Int(K.ComboFullBand, "Combos", "Banda completa (+Big Num)", 0, 10,
+                    () => Gm?.Meters != null ? Gm.Meters.FullBandBonusBigNum : 3, "siguiente previsión"),
+                Int(K.ComboPerLevel, "Combos", "Cada nivel de un combo suma (+Big Num)", 0, 5, () => 1, "siguiente previsión"),
+            };
+            foreach (var h in ComboHands.All)
+                extra.Add(Int(ComboHands.LevelKey(h.Id), "Niveles de combo", h.Title, 1, 10, () => 1, "siguiente previsión"));
+            extra.Add(Int(ComboHands.LevelKey(ComboHands.FullBandId), "Niveles de combo", ComboHands.FullBandTitle, 1, 10,
+                () => 1, "siguiente previsión"));
+            list.InsertRange(at, extra);
+            return list.ToArray();
+        }
+
+        private static readonly Setting[] BaseRegistry =
         {
             Opt(K.PlaysMode,     "Jugadas", "Cartas por turno y músico", new[] { "Una de cada tipo", "Una en total", "Sin límite" },
                 () => DevTuning.PlaysModeAsset, "desde el siguiente periodo"),
@@ -44,10 +67,14 @@ namespace ALWTTT.DevMode
             Int(K.InspStart,     "Inspiración", "★ al empezar el gig",  0, 10, () => Pd?.InitialGigInspiration ?? 0, "siguiente gig"),
             Flt(K.CollapseStress, "Colapso", "Vida tras el colapso (fracción de la barra)", 0f, 1f, 0.05f,
                 () => Gm?.Meters != null ? Gm.Meters.BreakdownStressResetFraction : 0.5f, "siguiente colapso"),
-            Int(K.ComboPair,     "Combos",  "Pareja que entra a la vez (+Big Num)", 0, 6,
+            Int(K.ComboPair,     "Combos",  "Pareja (+Big Num)", 0, 6,
                 () => Gm?.Meters != null ? Gm.Meters.ComboPairBonusBigNum : 2, "siguiente previsión"),
             Flt(K.ComboLayers,   "Combos",  "Capas: multiplicador por loop con entrada", 1f, 3f, 0.25f,
                 () => Gm?.Meters != null ? Gm.Meters.LayersMultiplierStep : 1.5f, "siguiente previsión"),
+            // [ECON-3 / D40] Apagado de fábrica: todos los Finisher comparten el loop final.
+            Opt(K.SoloExtends,   "Solos",   "Cada Solo añade un loop", new[] { "Apagado", "Encendido" },
+                () => 0, "siguiente Solo"),
+            Int(K.SoloMaxLoops,  "Solos",   "Máximo de loops extra por canción (con lo anterior)", 1, 8, () => 4, "siguiente Solo"),
             Int(K.LoopMeasures,  "Música",  "Compases por loop",        2, 16, () => 8, "siguiente canción"),
             // [BAL-1] Balance: dificultad del gig sin recompilar.
             Int(K.AudienceLifePct, "Balance", "Vida del público (% del asset)", 25, 200, () => 100, "siguiente gig"),
@@ -55,7 +82,29 @@ namespace ALWTTT.DevMode
                 () => Gm?.Meters != null ? Gm.Meters.StartingSongHype : 25f, "siguiente canción"),
             Flt(K.FinisherVibe,  "Balance", "Vibe de los Finishers (multiplicador)", 0.5f, 4f, 0.25f,
                 () => 1f, "siguiente Finisher"),
+            // [ECON-3 / D54=B] Tope del Big Num. El Hype máximo escala con él (1 Big Num = mismo Hype).
+            Int(K.BigNumCap,     "Balance", "Tope del Big Num (Vibe máxima por canción)", 10, 60,
+                () => Gm?.Meters != null ? Gm.Meters.AssetMaxVibeFromSongHype : 20, "siguiente canción"),
         };
+
+        // [ECON-3] Perfil «Matías»: sus ajustes del 30-nov, de un golpe (D50: se miden antes de
+        // cambiar la fábrica). Solo toca estas claves; el resto queda como esté.
+        private static readonly (string key, int value)[] MatiasProfile =
+        {
+            (K.PlaysMode, DevTuning.PlaysModeUnlimited), (K.HandMax, 10), (K.DrawOpening, 6),
+            (K.DrawTurn, 4), (K.DrawOnPlay, 2), (K.DrawLoop, 2), (K.InspStart, 1),
+        };
+
+        private static void ApplyProfile(string name, (string key, int value)[] profile)
+        {
+            foreach (var (key, value) in profile)
+            {
+                var s = Array.Find(Registry, r => r.Key == key);
+                if (s == null) { Debug.LogWarning($"[ECON-3] Perfil «{name}»: clave desconocida {key}"); continue; }
+                DevTuning.Set(key, Str(value), Str(Mathf.RoundToInt(s.Asset())), s.Label);
+            }
+            Debug.Log($"[ECON-3] Perfil «{name}» aplicado (sin guardar): {DevTuning.Describe()}");
+        }
 
         private static Setting Int(string key, string group, string label, int min, int max, Func<float> asset, string when) =>
             new Setting { Key = key, Group = group, Label = label, Kind = Kind.Int, Min = min, Max = max, Step = 1, Asset = asset, When = when };
@@ -81,6 +130,12 @@ namespace ALWTTT.DevMode
                 : "Valores de los assets (de fábrica).", _hint);
             if (DevTuning.IsDirty)
                 GUILayout.Label("● Hay cambios sin guardar: valen ya en esta partida, pero se pierden al cerrar el juego.", _bold);
+
+            // [ECON-3] Perfiles: varios ajustes de un golpe.
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Perfil «Matías»", GUILayout.Width(140))) ApplyProfile("Matías", MatiasProfile);
+            GUILayout.Label("Sin límite de jugadas, mano 10, robo 6 / 4 / 2 / 2, ★1 al empezar. Vale desde el siguiente gig.", _hint);
+            GUILayout.EndHorizontal();
 
             string group = null;
             foreach (var s in Registry)

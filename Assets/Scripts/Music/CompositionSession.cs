@@ -311,7 +311,7 @@ namespace ALWTTT.Music
             { reason = "Not a composition card"; return false; }
             var comp = def.CompositionPayload;
 
-            if (IsFinalLoopRunning)
+            if (IsCompositionLocked)
             { reason = "Final loop running — enable Infinite loop to audition"; return false; }
 
             MusicianBase target = !string.IsNullOrEmpty(targetMusicianId)
@@ -471,6 +471,57 @@ namespace ALWTTT.Music
             (_state == CompositionState.BuildingNextPart ||
              _state == CompositionState.PlayingCurrentPart) &&
             _loopsRemainingForPart - _bonusLoopsPendingForPart == 1;
+
+        // ─── [ECON-3] El loop del solo es un loop más de la canción ─────────────
+        /// <summary>[ECON-3 / D40] Interruptor de F5 (apagado de fábrica): cada Solo añade su
+        /// propio loop y se puede encadenar otro mientras suena uno. Apagado, todos los
+        /// Finisher comparten un único loop final (ECON-2).</summary>
+        public static bool SoloExtendsSong =>
+            ALWTTT.Data.DevTuning.Int(ALWTTT.Data.DevTuning.Keys.SoloExtends, 0) == 1;
+
+        /// <summary>[ECON-3 / D61] El candado de composición: solo cuando de verdad no hay
+        /// loop siguiente donde sonar. Antes (D-R5-23) el candado duraba todo el último loop
+        /// y la cola de loops extra; ahora, si un Solo ya añadió un loop, se puede componer
+        /// y lo jugado entra en ese loop.</summary>
+        public bool IsCompositionLocked => IsFinalLoopRunning && _loopsRemainingForPart <= 1;
+
+        /// <summary>[ECON-3] ¿El loop que viene después del que suena es un loop extra?</summary>
+        private bool NextLoopIsBonus =>
+            _bonusLoopsPendingForPart > 0 && _loopsRemainingForPart > 1 &&
+            _loopsRemainingForPart - 1 <= _bonusLoopsPendingForPart;
+
+        /// <summary>[ECON-3] El loop que se está puntuando (el que suena, o el siguiente dentro
+        /// del marco de previsión) es un loop extra. Previsión y pago leen lo mismo.</summary>
+        public bool EvaluatedLoopIsBonus => _previewNextLoop ? NextLoopIsBonus : _currentLoopIsBonus;
+
+        /// <summary>[ECON-3 / D40] Los Finisher que suenan en el próximo loop extra: todos
+        /// (ECON-2), o solo el primero de la cola si cada Solo tiene su loop.</summary>
+        private List<PendingFinisher> FinishersForBonusLoop()
+        {
+            if (SoloExtendsSong && _pendingFinishers.Count > 1)
+                return new List<PendingFinisher> { _pendingFinishers[0] };
+            return new List<PendingFinisher>(_pendingFinishers);
+        }
+
+        /// <summary>[ECON-3 / D60] El solista que no tenía pista SUENA en el loop del solo:
+        /// se añade a lo que suena con el rol principal de su músico, así cuenta como entrada
+        /// (combo, Capas, suelo). No toca el modelo: vale solo para puntuar ese loop.</summary>
+        private void AppendSoloTracks(List<LoopTrackSnapshot> tracks)
+        {
+            if (tracks == null) return;
+            foreach (var f in FinishersForBonusLoop())
+            {
+                string id = f.Musician != null && f.Musician.MusicianCharacterData != null
+                    ? f.Musician.MusicianCharacterData.CharacterId : null;
+                if (string.IsNullOrEmpty(id) || f.Def == null) continue;
+                if (tracks.Exists(t => t.MusicianId == id)) continue;
+                var gm = ALWTTT.Managers.GigManager.Instance;
+                var role = gm != null ? gm.MainRoleOf(f.Musician) : TrackRole.Melody;
+                tracks.Add(new LoopTrackSnapshot(
+                    musicianId: id, role: role, synergyType: f.Def.CardType,
+                    inspirationGenerated: 0, info: f.Def.DisplayName));
+            }
+        }
 
         private void ResetBonusLoopState()
         {
@@ -858,7 +909,7 @@ namespace ALWTTT.Music
         private static readonly HashSet<(string, TrackRole)> _noTrackKeys = new();
         private List<LoopTrackSnapshot> _audibleTracks = new();
         private bool _previewNextLoop;
-        private int _previewChainBonus;
+        private int _previewChainBase;   // [ECON-3] cadena de Capas que deja el loop que suena
 
         // Contra qué se compara para saber quién entra: antes de Play, contra nada; en la
         // previsión del loop siguiente, contra lo que suena ahora; si no, contra el loop anterior.
@@ -874,14 +925,16 @@ namespace ALWTTT.Music
         /// Cerrar siempre con <see cref="EndNextLoopPreview"/>.</summary>
         public void BeginNextLoopPreview()
         {
-            _previewChainBonus = CountMusiciansEnteringThisLoop(_audibleTracks) > 0 ? 1 : 0;
+            // [ECON-3 / D53=B] La cadena que dejará el loop que suena. Se calcula ANTES de
+            // abrir el marco (mide contra el loop anterior).
+            _previewChainBase = LayerChainForLoop(_audibleTracks);
             _previewNextLoop = true;
         }
 
         public void EndNextLoopPreview()
         {
             _previewNextLoop = false;
-            _previewChainBonus = 0;
+            _previewChainBase = 0;
         }
 
         private void CaptureLoopStartTracks()
@@ -960,8 +1013,24 @@ namespace ALWTTT.Music
         public int ComboHandCount(string hand) =>
             hand != null && _comboHandCounts.TryGetValue(hand, out int c) ? c : 0;
 
-        /// <summary>[COMBOS-1] Loops de esta canción (ya cobrados) en los que entró al menos un músico.</summary>
-        public int EntryLoopsThisSong => _entryLoopsThisSong + (_previewNextLoop ? _previewChainBonus : 0);
+        /// <summary>[COMBOS-1] Cadena de Capas: loops SEGUIDOS (ya cobrados) que la alimentaron.
+        /// [ECON-3 / D53=B] Un loop que no la alimenta la devuelve a 0. En la previsión del loop
+        /// siguiente, la cadena que dejará el loop que suena.</summary>
+        public int EntryLoopsThisSong => _previewNextLoop ? _previewChainBase : _entryLoopsThisSong;
+
+        /// <summary>[ECON-3 / D53=B, D55=A] La cadena de Capas con la que cobra este loop.
+        /// Entra al menos un músico: un eslabón más. No entra nadie: 0 (la cadena se rompe),
+        /// salvo en el loop final, donde el solo del Finisher la MANTIENE sin alargarla (el
+        /// Gran Cierre vale lo mismo que antes de ECON-3, y nada si el loop anterior fue vacío).
+        /// Una sola fuente para el pago, la previsión y el contador (previsto = real).
+        /// Hueco declarado: en la previsión del loop siguiente no se sabe si será el final; no
+        /// afecta hoy porque en el último loop no hay previsión de carta.</summary>
+        public int LayerChainForLoop(IReadOnlyList<LoopTrackSnapshot> tracks)
+        {
+            int before = EntryLoopsThisSong;
+            if (CountMusiciansEnteringThisLoop(tracks) > 0) return before + 1;
+            return EvaluatedLoopIsBonus ? before : 0;
+        }
 
         private bool MusicianWasPlayingAtLoopStart(string id)
         {
@@ -1133,7 +1202,8 @@ namespace ALWTTT.Music
             bool loopIsRunning = _isPlaying &&
                 (_state == CompositionState.BuildingNextPart
                  || _state == CompositionState.PlayingCurrentPart);
-            if (!(loopIsRunning || IsBuildingBeforePlay) || IsFinalLoopRunning) return false;   // [COMBOS-1]
+            if (!(loopIsRunning || IsBuildingBeforePlay) || IsCompositionLocked) return false;   // [COMBOS-1]
+            if (def.IsFinisher) return false;   // [ECON-3] un Solo no abre pista: sin previsión de carta
             int pIdx = PreviewPartIndex;
             if (pIdx < 0 || pIdx >= model.parts.Count) return false;
 
@@ -1193,6 +1263,12 @@ namespace ALWTTT.Music
 
             // [BAL-1 / D45=B] Con un loop sonando, la carta suena (y paga) en el siguiente.
             int off = CardPreviewIsNextLoop ? 1 : 0;
+            // [ECON-3 / D60] Si el loop siguiente es el del solo, el solista también suena en él.
+            if (loopIsRunning && NextLoopIsBonus)
+            {
+                AppendSoloTracks(baseTracks);
+                AppendSoloTracks(withTracks);
+            }
             withoutCard = MakePreviewContext(ui, part, baseTracks, off);
             withCard = MakePreviewContext(ui, part, withTracks, off);
             return true;
@@ -1286,7 +1362,7 @@ namespace ALWTTT.Music
             // neither inspiration (step 1/8) nor the ECON budget burns (budget
             // burns only on played==true, upstream in GigManager).
             // [ECON-2] El Finisher invierte este bloqueo: se juega justo aquí.
-            if (def.IsComposition && !def.IsFinisher && IsFinalLoopRunning)
+            if (def.IsComposition && !def.IsFinisher && IsCompositionLocked)
                 return Fail("Final-loop lock: no next loop would render this change", ALWTTT.Sensory.PlayDenyReason.FinalLoopLock);
 
             // [ECON-2] Finisher: no toca pistas. Comprueba, paga su ★, concede (o
@@ -1310,7 +1386,8 @@ namespace ALWTTT.Music
                 if (performer == null)
                     return Fail("Finisher sin músico en la banda", ALWTTT.Sensory.PlayDenyReason.NoTarget);
 
-                bool first = !_finisherGrantedBonusThisPart;
+                // [ECON-3 / D40] Con el interruptor, cada Solo concede su propio loop.
+                bool first = !_finisherGrantedBonusThisPart || SoloExtendsSong;
                 if (first)
                 {
                     var gmF = ALWTTT.Managers.GigManager.Instance;
@@ -1525,7 +1602,8 @@ namespace ALWTTT.Music
             if (!loopRunning)
             { text = "El Finisher se juega mientras suena la canción."; return false; }
 
-            if (_currentLoopIsBonus)
+            // [ECON-3 / D40] Con el interruptor, se puede encadenar otro Solo mientras suena uno.
+            if (_currentLoopIsBonus && !SoloExtendsSong)
             { text = "El loop final ya empezó."; return false; }
 
             // [S10] The tutorial's hold (beat 8) keeps IsFinalLoopRunning false on purpose
@@ -1543,7 +1621,7 @@ namespace ALWTTT.Music
                 return false;
             }
 
-            if (!_finisherGrantedBonusThisPart)
+            if (!_finisherGrantedBonusThisPart || SoloExtendsSong)
             {
                 var gm = ALWTTT.Managers.GigManager.Instance;
                 if (gm == null || !gm.CanGrantBonusLoop())
@@ -1563,8 +1641,8 @@ namespace ALWTTT.Music
         /// </summary>
         public List<PendingFinisher> TakeFinishersForFinalLoop()
         {
-            var list = new List<PendingFinisher>(_pendingFinishers);
-            _pendingFinishers.Clear();
+            var list = FinishersForBonusLoop();   // [ECON-3 / D40] uno por loop con el interruptor
+            _pendingFinishers.RemoveRange(0, Mathf.Min(list.Count, _pendingFinishers.Count));
             return list;
         }
 
@@ -1674,15 +1752,16 @@ namespace ALWTTT.Music
             var spotlightKeys = new List<MusicianTrackKey>();
             // [BATERIA-SOLO-1] Pistas de ritmo que este render toca en modo solo.
             var drumSoloKeys = new List<MusicianTrackKey>();
+            var loopFinishers = _currentLoopIsBonus ? FinishersForBonusLoop() : null;   // [ECON-3 / D40]
             if (_currentLoopIsBonus)
             {
-                if (_pendingFinishers.Count > 0)
+                if (loopFinishers.Count > 0)
                 {
                     var rules = ALWTTT.Data.InspirationRules.Active;
                     if (rules.finisherSolo)
                     {
                         var seen = new HashSet<MusicianBase>();
-                        foreach (var f in _pendingFinishers)
+                        foreach (var f in loopFinishers)
                         {
                             if (f.Musician == null || !seen.Add(f.Musician)) continue;
                             // [BATERIA-SOLO-1] A drummer never gets a melodic solo. C2's profile
@@ -1713,6 +1792,12 @@ namespace ALWTTT.Music
                                 // [BATERIA-SOLO-1] Si es batería, su pista de ritmo se
                                 // re-renderiza como solo en ESTE render (cfg se reconstruye
                                 // cada loop: no toca el modelo). El duck del break se queda.
+                                // [ECON-3 / D62] Un baterista sin pista no tenía nada que tocar
+                                // en modo solo: se le da una pista de ritmo SOLO en este render,
+                                // con el estilo de una de sus cartas. Así suena lo que D60 cobra.
+                                if (rules.drumSolo && drummer && own.Count == 0
+                                    && TryInjectDrumTrackForSolo(cfg, partIndex, f.Musician, out var drumKey))
+                                    spotlightKeys.Add(drumKey);
                                 if (rules.drumSolo)
                                     TryRequestDrumSolo(cfg, partIndex, mid, rules, drumSoloKeys);
                                 Debug.Log($"{ALWTTT.Data.InspirationRules.Tag} {mid} no puede solear: " +
@@ -1743,17 +1828,35 @@ namespace ALWTTT.Music
             var stripUi = _ctx?.CompositionUI;
             if (stripUi != null)
             {
-                if (soloThisLoop)
+                var rows = new List<ALWTTT.UI.SongCompositionUI.RenderOnlyTrack>();
+                for (int i = 0; i < soloKeys.Count; i++)
                 {
-                    var rows = new List<ALWTTT.UI.SongCompositionUI.RenderOnlyTrack>();
-                    for (int i = 0; i < soloKeys.Count; i++)
-                    {
-                        var card = i < soloCards.Count ? soloCards[i] : null;
-                        rows.Add(new ALWTTT.UI.SongCompositionUI.RenderOnlyTrack(soloKeys[i].MusicianId, soloKeys[i].Role,
-                            card != null ? $"Solo · {card.DisplayName}" : "Solo", card));
-                    }
-                    stripUi.ShowRenderOnlyTracks(partIndex, rows);
+                    var card = i < soloCards.Count ? soloCards[i] : null;
+                    rows.Add(new ALWTTT.UI.SongCompositionUI.RenderOnlyTrack(soloKeys[i].MusicianId, soloKeys[i].Role,
+                        card != null ? $"Solo · {card.DisplayName}" : "Solo", card));
                 }
+                // [ECON-3 / D62=A] El solista sin pista y sin solo inyectado (el baterista) también
+                // sale en la tira durante su loop: cuenta como entrada (D60), así que se tiene que ver.
+                if (loopFinishers != null)
+                    foreach (var f in loopFinishers)
+                    {
+                        string sid = f.Musician != null && f.Musician.MusicianCharacterData != null
+                            ? f.Musician.MusicianCharacterData.CharacterId : null;
+                        if (string.IsNullOrEmpty(sid) || f.Def == null) continue;
+                        if (rows.Exists(r => r.musicianId == sid)) continue;
+                        // Contra el MODELO (lo que la tira ya dibuja), no contra el cfg: el
+                        // baterista puede llevar una pista temporal en este render (D62).
+                        var modelParts = stripUi.Model != null ? stripUi.Model.parts : null;
+                        var modelTracks = modelParts != null && partIndex < modelParts.Count
+                            ? modelParts[partIndex].tracks : null;
+                        if (modelTracks != null && modelTracks.Exists(t => t != null && t.musicianId == sid)) continue;
+                        var gmRow = ALWTTT.Managers.GigManager.Instance;
+                        rows.Add(new ALWTTT.UI.SongCompositionUI.RenderOnlyTrack(sid,
+                            gmRow != null ? gmRow.MainRoleOf(f.Musician) : TrackRole.Melody,
+                            $"Solo · {f.Def.DisplayName}", f.Def));
+                        Debug.Log($"[ECON-3] Tira: fila temporal «Solo · {f.Def.DisplayName}» para {sid} (sin pista).");
+                    }
+                if (rows.Count > 0) stripUi.ShowRenderOnlyTracks(partIndex, rows);
                 else stripUi.ClearRenderOnlyTracks();
             }
 
@@ -2260,6 +2363,78 @@ namespace ALWTTT.Music
         // package (DrumFillPlanner) plays it as fills + a closing cadence,
         // deterministic by the track seed. Grid patterns only: a procedural
         // rhythm logs a [BATERIA-SOLO] warning in the package and sounds as before.
+        /// <summary>
+        /// [ECON-3 / D62] Pista de ritmo temporal para el solo de un baterista que no tenía
+        /// pista. Vive en este cfg (se reconstruye cada loop), no en el modelo: al acabar el
+        /// loop del solo, el baterista vuelve a callar. Estilo: la primera carta de ritmo
+        /// suya en el mazo. Kit: el primero permitido por nombre (estable entre renders).
+        /// </summary>
+        private bool TryInjectDrumTrackForSolo(
+            SongConfig cfg, int partIndex, MusicianBase drummer, out MusicianTrackKey key)
+        {
+            key = default;
+            var mcd = drummer != null ? drummer.MusicianCharacterData : null;
+            var part = cfg?.Parts != null && partIndex >= 0 && partIndex < cfg.Parts.Count
+                ? cfg.Parts[partIndex] : null;
+            if (mcd == null || string.IsNullOrEmpty(mcd.CharacterId) || part?.Tracks == null) return false;
+
+            var deck = GameManager.Instance != null
+                ? GameManager.Instance.PersistentGameplayData?.CurrentCompositionCards : null;
+            CardDefinition source = null;
+            if (deck != null)
+                foreach (var card in deck)
+                {
+                    if (card == null || card.IsFinisher || !card.RequiresFixedPerformer) continue;
+                    if (card.FixedPerformerType != mcd.CharacterType) continue;
+                    var ta = card.CompositionPayload?.TrackAction;
+                    if (ta == null || ta.role != TrackRole.Rhythm || ta.styleBundle == null) continue;
+                    source = card;
+                    break;
+                }
+            if (source == null)
+            {
+                Debug.Log($"[ECON-3] Solo de batería: {mcd.CharacterId} no tiene carta de ritmo en el mazo; no suena.");
+                return false;
+            }
+
+            var instruments = new InstrumentRepositoryResources(_settings);
+            instruments.Refresh();
+            var kit = InstrumentRules.GetPermittedPercussion(drummer, instruments)
+                .Where(i => i != null)
+                .OrderBy(i => i.InstrumentName, StringComparer.Ordinal)
+                .FirstOrDefault();
+            if (kit == null)
+            {
+                Debug.Log($"[ECON-3] Solo de batería: {mcd.CharacterId} no tiene kit de percusión permitido; no suena.");
+                return false;
+            }
+
+            part.Tracks.Add(new SongConfig.PartConfig.TrackConfig
+            {
+                Role = TrackRole.Rhythm,
+                MusicianId = mcd.CharacterId,
+                PercussionInstrument = kit,
+                Parameters = new TrackParameters
+                {
+                    RhythmRecipe = new RhythmRecipe
+                    {
+                        HatDensity = RhythmRecipe.HiHatDensity.From_Style,
+                        HatMode = RhythmRecipe.HatDensityMode.Fixed
+                    },
+                    Style = source.CompositionPayload.TrackAction.styleBundle,
+                }
+            });
+            cfg.ChannelRoles ??= new List<TrackRole>();
+            cfg.ChannelMusicianOrder ??= new List<string>();
+            cfg.ChannelRoles.Add(TrackRole.Rhythm);
+            cfg.ChannelMusicianOrder.Add(mcd.CharacterId);
+
+            key = new MusicianTrackKey(mcd.CharacterId, TrackRole.Rhythm);
+            Debug.Log($"[ECON-3] Solo de batería: pista temporal para {mcd.CharacterId} con el estilo de " +
+                      $"«{source.DisplayName}» y el kit '{kit.InstrumentName}' (solo este loop).");
+            return true;
+        }
+
         private void TryRequestDrumSolo(
             SongConfig cfg, int partIndex, string musicianId,
             ALWTTT.Data.InspirationRules rules, List<MusicianTrackKey> drumSoloKeys)
@@ -2347,7 +2522,7 @@ namespace ALWTTT.Music
             total = _loopsTotalForPart;
             current = Mathf.Clamp(
                 _loopsTotalForPart - _loopsRemainingForPart + 1, 1, _loopsTotalForPart);
-            finalLoopLocks = IsFinalLoopRunning;
+            finalLoopLocks = IsCompositionLocked;
             return true;
         }
 
@@ -2614,11 +2789,15 @@ namespace ALWTTT.Music
 
             // [COMBOS-1] Los suscriptores de arriba cobraron este loop con la cadena de
             // antes (y + 1 si en él entró alguien, igual que la previsión). Ahora cuenta.
-            if (CountMusiciansEnteringThisLoop(ctx.Tracks) > 0)
-            {
-                _entryLoopsThisSong++;
-                Debug.Log($"[COMBOS-1] Capas: loop con entrada nueva, cadena = {_entryLoopsThisSong}");
-            }
+            // [ECON-3 / D53=B] Un loop que no alimenta la cadena la devuelve a 0.
+            int chainAfter = LayerChainForLoop(ctx.Tracks);
+            if (chainAfter > _entryLoopsThisSong)
+                Debug.Log($"[ECON-3] Capas: loop con entrada nueva, cadena = {chainAfter}");
+            else if (chainAfter < _entryLoopsThisSong)
+                Debug.Log($"[ECON-3] Capas: loop sin entradas, la cadena se rompe ({_entryLoopsThisSong} -> 0)");
+            else if (_currentLoopIsBonus)
+                Debug.Log($"[ECON-3] Capas: loop final, el solo mantiene la cadena = {chainAfter}");
+            _entryLoopsThisSong = chainAfter;
 
             // [BAL-1 / D45=B] Lo que sonó en este loop pasa a ser «el loop anterior».
             _prevLoopTrackKeys.Clear();
@@ -2666,6 +2845,13 @@ namespace ALWTTT.Music
                     // (tutorial tut_bonus_loop). Before the render call on purpose.
                     ALWTTT.Sensory.SensoryEventBus.Instance?.Publish(
                         new ALWTTT.Sensory.BonusLoopStartedEvent(_currentPartIndex));
+
+                    // [ECON-3 / D60] El solista sin pista entra en este loop.
+                    int audibleBefore = _audibleTracks.Count;
+                    AppendSoloTracks(_audibleTracks);
+                    Debug.Log($"[ECON-3] Loop del solo: {FinishersForBonusLoop().Count} Solo(s) en este loop, " +
+                              $"{_audibleTracks.Count - audibleBefore} solista(s) que no sonaban cuentan como entrada, " +
+                              $"quedan {_loopsRemainingForPart - 1} loop(s) después.");
                 }
                 else if (_lastFinishedLoopWasBonus) _ctx?.Music?.ClearSoloDuck();
 

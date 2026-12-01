@@ -135,6 +135,14 @@ with intra-song stability, not per-build reproducibility.
 
 ## 2. Active work
 
+- **ECON-3a (2026-12-01) — cerrada en código y smokes.** Combos como manos con nivel (diez por rol más la banda), Capas que se
+  rompe, el loop del solo como un loop más (el solista entra, el candado se abre) y el interruptor «cada Solo añade un loop».
+  - **Mostrable hoy:** una canción donde cada entrada cambia el combo (pareja, trío, banda), la tabla de combos con C, y con F5
+    encendido, dos solos encadenados que alargan la canción.
+  - **Aristas aceptables:** nombres provisionales de las manos; el tutorial y el glosario siguen hablando de dos parejas.
+  - **Antes de enseñarlo fuera del equipo:** decidir el tope del Big Num (con 20 el Gran Cierre casi nunca suma). Va en ECON-3b.
+  - Detalle: `SSoT_Scoring_and_Meters` §3.5 y `planning/active/ARRANQUE_ECON-3.md`.
+
 - **INV-PROG-1 + 1b + 1c (2026-09-28) — cerrado en código y smokes; documentación aplicada en
   INV-PROG-1-DOC (2026-10-01).**
   - **Mostrable hoy:** al jugador, nada; es una herramienta de editor que no se compila sin

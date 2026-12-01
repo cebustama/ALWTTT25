@@ -14,6 +14,21 @@ doc updates). Cosmetic / grammar / formatting-only edits are not logged here.
 
 ---
 
+## 2026-12-01 — ECON-3a: combos como manos con nivel, Capas se rompe, el loop del solo
+
+**Qué cambió (código + un valor de asset; smokes jugados por Claudio, previsto = real en todos los loops).**
+- **Combos (D57, D58 = A, D59):** el combo del loop es la combinación exacta de roles que suenan; uno por loop, cobrado solo cuando entra
+  alguien. Diez manos por rol más la banda (`Data/Gig/ComboHands.cs`), con nivel. Fábrica: pareja +2, trío +3, banda +4 (antes +3),
+  +1 por nivel. Revierte D46. Tabla (C) rehecha: caras de los músicos, secciones y panel que se ajusta al texto.
+- **Capas (D53 = B, D55):** un loop sin entradas rompe la cadena; el solo de un músico que ya sonaba la mantiene.
+- **El loop del solo (D60 = A, D61 = A, D62 = A):** el solista que no sonaba cuenta como entrada; el candado de composición se abre cuando
+  un Solo añade un loop (revierte D-R5-23); fila temporal en la tira y pista de ritmo temporal para el solo de batería.
+- **F5:** tope del Big Num (D54 = B), bases y niveles de combo, interruptor «Cada Solo añade un loop» (D40, apagado) con su límite, y el
+  botón Perfil «Matías».
+- **Docs:** `SSoT_Scoring_and_Meters` §3.5, `Herramientas_de_prueba.md`, `ARRANQUE_ECON-3.md` (resultado y arranque de ECON-3b).
+- **Pendiente:** fábrica del tope y de D40 (ECON-3b), nombres de las manos, glosario y tutorial, texto del rechazo del Finisher,
+  avisos `LABEL MISS` con dos solistas en un loop.
+
 ## 2026-12-01 — ETEREA-1: Ethereal (se desvanece al acabar la canción) y efectos al desvanecerse
 
 **Qué cambió (código + datos + herramientas; smokes jugados por Claudio).**

@@ -2455,7 +2455,7 @@ namespace ALWTTT.Managers
             // animation from playing on a denied play (same pattern as ECON-1 T5).
             bool isFinisherPlay = card != null && card.CardDefinition != null
                 && card.CardDefinition.IsFinisher;                       // [ECON-2]
-            if (_session != null && _session.IsFinalLoopRunning && !isFinisherPlay)
+            if (_session != null && _session.IsCompositionLocked && !isFinisherPlay)
             {
                 ReportPlayDenied(PlayDenyReason.FinalLoopLock,
                     "Final loop — this change wouldn't be heard.",
@@ -2632,7 +2632,8 @@ namespace ALWTTT.Managers
             // below still fire for this loop. Seam A refills at the next
             // PlayerTurn anyway, so nothing is lost permanently; what the
             // player does NOT get is an extra play window bought with Voltage.
-            if (_session == null || !_session.LastFinishedLoopWasBonus)
+            // [ECON-3 / D40] Con «cada Solo añade un loop» la canción sigue: sí hay jugadas nuevas.
+            if (_session == null || !_session.LastFinishedLoopWasBonus || CompositionSession.SoloExtendsSong)
             {
                 ResetAllTurnPlayBudgets("loop-boundary");
             }
@@ -3023,12 +3024,42 @@ namespace ALWTTT.Managers
             return false;
         }
 
+        /// <summary>[ECON-3 / D40] Loops extra por canción: el del asset, o el límite de
+        /// seguridad de F5 cuando cada Solo añade el suyo.</summary>
+        private int BonusLoopCap => CompositionSession.SoloExtendsSong
+            ? Mathf.Max(1, DevTuning.Int(DevTuning.Keys.SoloMaxLoops, 4))
+            : (flow != null ? flow.MaxBonusLoopsPerPart : 1);
+
+        /// <summary>[ECON-3 / D60] El rol principal de un músico: el más repetido entre sus
+        /// cartas de composición del mazo (los Finisher no cuentan). Sin cartas: Rhythm si
+        /// es percusionista, Melody si no.</summary>
+        public TrackRole MainRoleOf(MusicianBase m)
+        {
+            var data = m != null ? m.MusicianCharacterData : null;
+            var counts = new Dictionary<TrackRole, int>();
+            var deck = GameManager != null ? GameManager.PersistentGameplayData?.CurrentCompositionCards : null;
+            if (data != null && deck != null)
+                foreach (var card in deck)
+                {
+                    if (card == null || card.IsFinisher || !card.RequiresFixedPerformer) continue;
+                    if (card.FixedPerformerType != data.CharacterType) continue;
+                    var role = card.CompositionPayload?.TrackAction?.role;
+                    if (role == null) continue;
+                    counts.TryGetValue(role.Value, out int c);
+                    counts[role.Value] = c + 1;
+                }
+            TrackRole best = data != null && data.Profile != null && data.Profile.IsPercussionist()
+                ? TrackRole.Rhythm : TrackRole.Melody;
+            int bestN = 0;
+            foreach (var kv in counts) if (kv.Value > bestN) { best = kv.Key; bestN = kv.Value; }
+            return best;
+        }
+
         /// <summary>[R5-d] Is there a running part that can still take one?</summary>
         public bool CanGrantBonusLoop()
         {
             if (_session == null) return false;
-            int cap = flow != null ? flow.MaxBonusLoopsPerPart : 1;
-            return _session.CanGrantBonusLoop(cap);
+            return _session.CanGrantBonusLoop(BonusLoopCap);
         }
 
         /// <summary>[R5-d] Host bridge: reads the gig rules and hands the session
@@ -3041,7 +3072,7 @@ namespace ALWTTT.Managers
                 return false;
             }
 
-            int cap = flow != null ? flow.MaxBonusLoopsPerPart : 1;
+            int cap = BonusLoopCap;
             bool solo = withSolo && (flow == null || flow.BonusSoloEnabled);
             float duck = flow != null ? flow.BonusSoloDuck01 : 1f;
 
@@ -3171,7 +3202,7 @@ namespace ALWTTT.Managers
                 if (_session == null || !_session.CanAcceptFinisher(def, out _, out _))
                     return UnplayableReason.FinisherTiming;
             }
-            else if (def.IsComposition && _session != null && _session.IsFinalLoopRunning)
+            else if (def.IsComposition && _session != null && _session.IsCompositionLocked)
                 return UnplayableReason.FinalLoopLock; // [D2=A]
 
             // 2b) [R5-d] A bonus-loop card needs a part actually looping. This is
@@ -5098,12 +5129,12 @@ namespace ALWTTT.Managers
         // D2: Capas. Cada loop de la canción con al menos una entrada multiplica lo que
         //     suma el loop por f (1.º ×1, 2.º ×f, 3.º ×f²…), acumulado toda la canción;
         //     el loop final del Finisher lo cobra («GRAN CIERRE»).
+        //     [ECON-3 / D53=B, D55=A] La cadena es de loops SEGUIDOS: un loop sin entradas
+        //     cobra ×1 y la devuelve a 0. El loop final (el solo) la mantiene sin alargarla.
         // Todo se calcula dentro de ComputeLoopHypeDelta: la previsión y el pago son la
         // misma función (LEGIB-1a, previsto = real).
         public const string ComboTag = "[COMBOS-1]";
-        private const string ComboFullBand = "¡TODA LA BANDA!";
-        private const string ComboRhythmSection = "SECCIÓN RÍTMICA";
-        private const string ComboIntimate = "A MEDIA LUZ";
+        private const string ComboFullBand = ComboHands.FullBandName;
         private static readonly Color ComboOutlineColor = new Color(1f, 0.62f, 0.15f, 1f);
 
         private sealed class ComboEval
@@ -5138,9 +5169,15 @@ namespace ALWTTT.Managers
         private readonly HashSet<string> _comboOutlined = new HashSet<string>();
         private readonly HashSet<string> _comboOutlineWanted = new HashSet<string>();
         private bool _comboTableOpen;
+        private int _comboIconsAsset;   // [ECON-3] 0 sin mirar · 1 hay caras de músicos · -1 no
 
         private int ComboPairBonus =>
             meters == null ? 0 : DevTuning.Int(DevTuning.Keys.ComboPair, meters.ComboPairBonusBigNum);
+        // [ECON-3 / D57] Bases por tamaño de la mano; el nivel de cada mano suma encima.
+        private int ComboTrioBase => meters == null ? 0 : DevTuning.Int(DevTuning.Keys.ComboTrio, 3);
+        private int ComboFullBandBase =>
+            meters == null ? 0 : DevTuning.Int(DevTuning.Keys.ComboFullBand, meters.FullBandBonusBigNum);
+        private readonly List<TrackRole> _comboSounding = new List<TrackRole>();
         private float ComboLayersStep =>
             meters == null ? 1f : Mathf.Max(1f, DevTuning.Float(DevTuning.Keys.ComboLayers, meters.LayersMultiplierStep));
 
@@ -5152,54 +5189,45 @@ namespace ALWTTT.Managers
             ev.Clear();
             if (_session == null || meters == null) return;
 
-            _session.GetLoopEntries(ctx.Tracks, _comboIds, _comboRoles, out bool wholeBandTogether, out _);
+            _session.GetLoopEntries(ctx.Tracks, _comboIds, _comboRoles, out _, out _);
             ev.Entering.AddRange(_comboIds);   // [S10] the track list marks these rows
 
-            // La banda completa por primera vez (el bonus de LEGIB-1a, sin cambios).
-            if (meters.FullBandBonusBigNum > 0 && _session.FullBandEnteredThisLoop(ctx.Tracks, out _))
+            // [ECON-3 / D57] Una mano por loop: la combinación EXACTA de quién suena, y solo
+            // si en el loop entra alguien. Antes (COMBOS-1 / D46) las parejas se sumaban entre
+            // sí y bastaba con que sonaran dentro de un grupo mayor; ahora batería + bajo +
+            // acordes es «Instrumental», no «Sección rítmica». Cada mano vale según su nivel,
+            // así que una mano mayor puede pagar menos que una menor bien subida: es la
+            // decisión que se busca (revierte «jugar más nunca paga menos» de D46).
+            if (_comboIds.Count > 0 && ctx.Tracks != null)
             {
                 var ids = new List<string>();
-                if (ctx.Tracks != null)
-                    foreach (var t in ctx.Tracks)
-                        if (!string.IsNullOrEmpty(t.MusicianId) && !ids.Contains(t.MusicianId)) ids.Add(t.MusicianId);
-                AddHand(ev, ComboFullBand, meters.FullBandBonusBigNum, ids);
-            }
+                _comboSounding.Clear();
+                foreach (var t in ctx.Tracks)
+                {
+                    if (string.IsNullOrEmpty(t.MusicianId)) continue;
+                    if (!ids.Contains(t.MusicianId)) ids.Add(t.MusicianId);
+                    if (!_comboSounding.Contains(t.Role)) _comboSounding.Add(t.Role);
+                }
 
-            // Parejas que entran a la vez. Si entra la banda entera de golpe, la mano es
-            // «Toda la banda» y las parejas no cuentan (D1: la mejor mano).
-            int pair = ComboPairBonus;
-            // [S10] Si se completa la banda, solo «¡Toda la banda!» (playtest 26-nov), entre de golpe o no.
-            if (!wholeBandTogether && !ev.HasHand(ComboFullBand) && pair > 0)
-            {
-                TryPair(ctx, ev, TrackRole.Rhythm, TrackRole.Bassline, ComboRhythmSection, pair);
-                TryPair(ctx, ev, TrackRole.Backing, TrackRole.Melody, ComboIntimate, pair);
+                // La banda completa manda, tenga el tamaño que tenga (LEGIB-1a).
+                if (ComboFullBandBase > 0 && _session.FullBandEnteredThisLoop(ctx.Tracks, out _))
+                    AddHand(ev, ComboFullBand, ComboHands.Bonus(ComboHands.FullBandId, ComboFullBandBase), ids);
+                else
+                {
+                    var hand = ComboHands.Find(_comboSounding);
+                    int baseBonus = hand == null ? 0 : (hand.Roles.Length >= 3 ? ComboTrioBase : ComboPairBonus);
+                    if (hand != null && baseBonus > 0)
+                        AddHand(ev, hand.Name, ComboHands.Bonus(hand.Id, baseBonus), ids);
+                }
             }
 
             // Capas.
+            // [ECON-3 / D53=B, D55=A] Solo multiplica el loop donde entra alguien; sin entradas,
+            // cadena 0 y ×1. El loop final mantiene la cadena que traía (el solo del Finisher).
             ev.ExtendsChain = _comboIds.Count > 0;
-            ev.ChainLoops = _session.EntryLoopsThisSong + (ev.ExtendsChain ? 1 : 0);
+            ev.ChainLoops = _session.LayerChainForLoop(ctx.Tracks);
             ev.Multiplier = ev.ChainLoops <= 1 ? 1f : Mathf.Pow(ComboLayersStep, ev.ChainLoops - 1);
-            ev.FinalLoop = _session.CurrentLoopIsBonus;
-        }
-
-        private void TryPair(in LoopFeedbackContext ctx, ComboEval ev, TrackRole a, TrackRole b, string name, int bonus)
-        {
-            if (ctx.Tracks == null) return;
-            string ida = null, idb = null;
-            foreach (var t in ctx.Tracks)
-            {
-                if (string.IsNullOrEmpty(t.MusicianId)) continue;   // [S10] suena al final del loop
-                if (t.Role == a && ida == null) ida = t.MusicianId;
-                if (t.Role == b && idb == null) idb = t.MusicianId;
-            }
-            if (ida == null || idb == null) return;
-            // [BAL-1 / D46] Regla de la pareja: en el loop suenan los dos y entró al menos uno
-            // de ellos. Que entre alguien más ya no la quita (antes sí, S10): jugar más nunca
-            // paga menos. Si con eso se completa la banda, manda «¡Toda la banda!» (arriba).
-            if (!_comboIds.Contains(ida) && !_comboIds.Contains(idb)) return;
-            var ids = new List<string> { ida };
-            if (idb != ida) ids.Add(idb);
-            AddHand(ev, name, bonus, ids);
+            ev.FinalLoop = _session.EvaluatedLoopIsBonus;   // [ECON-3] también en la previsión del loop siguiente
         }
 
         private static void AddHand(ComboEval ev, string name, int bonus, List<string> ids)
@@ -5285,6 +5313,8 @@ namespace ALWTTT.Managers
 
             for (int i = 0; i < ev.HandNames.Count; i++)
             {
+                Debug.Log($"[ECON-3] Combo cobrado: {ev.HandNames[i]} +{ev.HandBonus[i]} " +
+                          $"({ev.HandMusicians[i].Count} músico(s) sonando)");
                 _session?.RecordComboHand(ev.HandNames[i]);
                 var m = ev.HandMusicians[i].Count > 0 ? FindMusician(ev.HandMusicians[i][0]) : null;
                 if (m != null && m.TextSpawnRoot != null && FxManager.Instance != null)
@@ -5335,6 +5365,11 @@ namespace ALWTTT.Managers
             // Los Finisher no cuentan: no abren pista y su rol de payload es el de por
             // defecto (Overload de Conito salía como «ritmo»). Si dos músicos tienen
             // cartas del mismo rol (bajo de Conito y de Sibi), salen los dos con «/».
+            // [ECON-3 / D57] Se muestran con su cara (sprite asset «musicos», S10); sin él, el nombre.
+            if (_comboIconsAsset == 0)
+                _comboIconsAsset = Resources.Load<TMPro.TMP_SpriteAsset>(
+                    (TMPro.TMP_Settings.defaultSpriteAssetPath ?? "Sprite Assets/") + "musicos") != null ? 1 : -1;
+            bool icons = _comboIconsAsset == 1;
             var whoByRoleList = new Dictionary<TrackRole, List<string>>();
             var deck = GameManager.PersistentGameplayData?.CurrentCompositionCards;
             var band = CurrentMusicianCharacterList;
@@ -5350,7 +5385,9 @@ namespace ALWTTT.Managers
                         {
                             if (!whoByRoleList.TryGetValue(role.Value, out var names))
                                 whoByRoleList[role.Value] = names = new List<string>();
-                            string nm = m.MusicianCharacterData.CharacterName;
+                            string nm = icons
+                                ? $"<sprite=\"musicos\" name=\"mus_{m.MusicianCharacterData.CharacterId}\">"
+                                : m.MusicianCharacterData.CharacterName;
                             if (!names.Contains(nm)) names.Add(nm);
                             break;
                         }
@@ -5358,46 +5395,69 @@ namespace ALWTTT.Managers
             var whoByRole = new Dictionary<TrackRole, string>();
             foreach (var kv in whoByRoleList) whoByRole[kv.Key] = string.Join("/", kv.Value);
 
-            int pair = ComboPairBonus;
-            int full = meters != null ? meters.FullBandBonusBigNum : 0;
             float step = ComboLayersStep;
             int chain = _session != null && _session.IsActive ? _session.EntryLoopsThisSong : 0;
             float multNow = chain <= 1 ? 1f : Mathf.Pow(step, chain - 1);
 
-            var sb = new System.Text.StringBuilder();
-            sb.Append("<size=120%><b>COMBOS</b></size>   <size=80%><alpha=#99>(C para cerrar)</size><alpha=#FF>\n");
-            sb.Append("<alpha=#99><size=80%>Pareja: suenan los dos, entra al menos uno en el loop y nadie más.</size><alpha=#FF>\n\n");
-            sb.Append("<b>Combo<pos=26%>Quién<pos=62%>Vale<pos=74%>Esta canción</b>\n");
-
-            void Row(string name, string who, string value, string song, bool possible)
-            {
-                if (!possible) sb.Append("<alpha=#55>");
-                sb.Append(name).Append("<pos=26%>").Append(who).Append("<pos=62%>").Append(value)
-                  .Append("<pos=74%>").Append(song).Append('\n');
-                if (!possible) sb.Append("<alpha=#FF>");
-            }
             string Count(string hand)
             {
                 int c = _session != null ? _session.ComboHandCount(hand) : 0;
                 return c == 0 ? "—" : (c == 1 ? "1 vez" : $"{c} veces");
             }
-            string Pair(TrackRole a, TrackRole b, out bool ok)
+            string Value(string id, int baseBonus)
             {
-                ok = whoByRole.TryGetValue(a, out var wa) & whoByRole.TryGetValue(b, out var wb);
-                return ok ? $"{wa} + {wb}" : "(no en esta banda)";
+                int lv = ComboHands.Level(id);
+                return $"+{ComboHands.Bonus(id, baseBonus)}" + (lv > 1 ? $" <size=70%>nv {lv}</size>" : "");
             }
+            // [ECON-3 / D57] Dos columnas: parejas a la izquierda; tríos y banda a la derecha.
+            // Cada celda: quién (caras), nombre, lo que vale y las veces cobrado en la canción.
+            string Cell(int x, string who, string name, string value, string song, bool possible) =>
+                (possible ? "" : "<alpha=#55>") +
+                $"<pos={x}%>{(icons && who.Length > 0 ? $"<size=55%>{who}</size>" : who)}<pos={x + (x == 0 ? 10 : 13)}%>{name}<pos={x + 32}%>{value}<pos={x + 40}%>{song}" +
+                (possible ? "" : "<alpha=#FF>");
+            string HandCell(int x, ComboHands.Def hand)
+            {
+                bool ok = true;
+                var who = new List<string>();
+                foreach (var r in hand.Roles)
+                {
+                    if (whoByRole.TryGetValue(r, out var w)) who.Add(w); else ok = false;
+                }
+                int baseBonus = hand.Roles.Length >= 3 ? ComboTrioBase : ComboPairBonus;
+                return Cell(x, ok ? string.Join(icons ? "" : "+", who) : "—", hand.Title,
+                    Value(hand.Id, baseBonus), Count(hand.Name), ok && baseBonus > 0);
+            }
+            const int RightX = 51;
+            const string Dim = "<alpha=#99><size=80%>", Undim = "</size><alpha=#FF>";
 
-            string w1 = Pair(TrackRole.Rhythm, TrackRole.Bassline, out bool ok1);
-            Row("Sección rítmica", w1, $"+{pair}", Count(ComboRhythmSection), ok1 && pair > 0);
-            string w2 = Pair(TrackRole.Backing, TrackRole.Melody, out bool ok2);
-            Row("A media luz", w2, $"+{pair}", Count(ComboIntimate), ok2 && pair > 0);
-            Row("¡Toda la banda!", "la banda completa", $"+{full}", Count(ComboFullBand), full > 0);
-            Row("Capas", "cada loop con alguien nuevo", FormatMult(step),
-                chain == 0 ? "—" : $"cadena {chain} · {FormatMult(multNow)}", step > 1f);
-            Row("Gran cierre", "el Finisher", "Capas",
-                _session != null && _session.CurrentLoopIsBonus ? FormatMult(multNow) : "—", step > 1f);
-            sb.Append("\n<alpha=#99><size=80%>¡Toda la banda!: los cuatro suenan a la vez por primera vez en la canción.\n" +
-                      $"Capas se acumula: {FormatMult(step)} en el 2.º loop con entrada nueva, {FormatMult(step * step)} en el 3.º… y dura toda la canción.</size>");
+            var pairs = new List<ComboHands.Def>();
+            var trios = new List<ComboHands.Def>();
+            foreach (var hand in ComboHands.All) (hand.Roles.Length >= 3 ? trios : pairs).Add(hand);
+
+            var sb = new System.Text.StringBuilder();
+            sb.Append("<size=120%><b>COMBOS</b></size>   ").Append(Dim).Append("(C para cerrar)   " +
+                      "El combo del loop es quién suena, exactamente. Se cobra cuando entra alguien.").Append(Undim).Append("\n\n");
+            sb.Append($"<b>PAREJAS<pos={RightX}%>TRÍOS</b>\n");
+            int full = ComboFullBandBase;
+            int rows = Mathf.Max(pairs.Count, trios.Count + 2);
+            for (int i = 0; i < rows; i++)
+            {
+                if (i < pairs.Count) sb.Append(HandCell(0, pairs[i]));
+                if (i < trios.Count) sb.Append(HandCell(RightX, trios[i]));
+                else if (i == trios.Count) sb.Append($"<pos={RightX}%><b>BANDA COMPLETA</b>");
+                else if (i == trios.Count + 1)
+                    sb.Append(Cell(RightX, "", ComboHands.FullBandTitle, Value(ComboHands.FullBandId, full),
+                        Count(ComboFullBand), full > 0));
+                sb.Append('\n');
+            }
+            sb.Append("\n<b>MULTIPLICADORES</b>\n");
+            sb.Append(Cell(0, "", "Capas", FormatMult(step),
+                chain == 0 ? "—" : $"cadena {chain} · {FormatMult(multNow)}", step > 1f));
+            sb.Append(Cell(RightX, "", "Gran cierre", "Capas",
+                _session != null && _session.CurrentLoopIsBonus ? FormatMult(multNow) : "—", step > 1f)).Append('\n');
+            sb.Append(Dim).Append(
+                $"Capas: {FormatMult(step)} en el 2.º loop seguido con alguien nuevo, {FormatMult(step * step)} en el 3.º… " +
+                "Un loop sin entradas la corta. El solo del Finisher la mantiene.").Append(Undim);
 
             canvas.SetComboTable(true, sb.ToString());
         }

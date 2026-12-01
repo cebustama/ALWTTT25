@@ -26,7 +26,11 @@ namespace ALWTTT.Data
         [SerializeField, Tooltip("Raw starting SongHype points for each new song.")]
         private float startingSongHype = 10f;
 
-        public float MaxSongHype => maxSongHype;
+        // [ECON-3 / D54=B] El tope del Big Num es un ajuste de F5 (bignum.tope). El Hype máximo
+        // escala con él para que 1 Big Num siga valiendo el mismo Hype (5 con 100/20): subir el
+        // tope da más recorrido, no cambia lo que suma cada loop. Sin ajuste, los valores del asset.
+        public float MaxSongHype =>
+            maxVibeFromSongHype > 0 ? maxSongHype * MaxVibeFromSongHype / maxVibeFromSongHype : maxSongHype;
         public float StartingSongHype => startingSongHype;
 
         // --- Vibe / Hype balancing ---
@@ -35,7 +39,11 @@ namespace ALWTTT.Data
         [SerializeField] private int maxVibeFromSongHype = 20;
         [SerializeField] private float songHypeDeltaMultiplier = 1f;
 
-        public int MaxVibeFromSongHype => maxVibeFromSongHype;
+        public int MaxVibeFromSongHype => maxVibeFromSongHype <= 0
+            ? maxVibeFromSongHype
+            : Mathf.Max(1, DevTuning.Int(DevTuning.Keys.BigNumCap, maxVibeFromSongHype));
+        /// <summary>[ECON-3] El tope del asset, sin el ajuste de F5 (para mostrarlo en la pestaña).</summary>
+        public int AssetMaxVibeFromSongHype => maxVibeFromSongHype;
         public float SongHypeDeltaMultiplier => songHypeDeltaMultiplier;
 
         // --- Loop bonuses in Big Num units (LEGIB-1a, D4=A / D5=A) ---

@@ -35,10 +35,17 @@ namespace ALWTTT.Data
             public const string CollapseStress = "colapso.stress";
             public const string ComboPair = "combo.pareja";      // [COMBOS-1]
             public const string ComboLayers = "combo.capas";     // [COMBOS-1]
+            public const string ComboTrio = "combo.trio";              // [ECON-3 / D57] base del trío (3)
+            public const string ComboFullBand = "combo.banda";         // [ECON-3 / D57] base de la banda completa (asset)
+            public const string ComboPerLevel = "combo.porNivel";      // [ECON-3 / D57] Big Num que suma cada nivel (1)
+            public const string ComboLevelPrefix = "combo.nivel.";     // [ECON-3 / D57] + id de la mano (ComboHands)
+            public const string SoloExtends = "solo.alarga";           // [ECON-3 / D40] 1 = cada Solo añade un loop
+            public const string SoloMaxLoops = "solo.maxLoops";        // [ECON-3 / D40] límite de loops extra por canción
             public const string LoopMeasures = "musica.compases"; // [MUSICA-1] compases por loop
             public const string AudienceLifePct = "publico.vida";   // [BAL-1] % de la vida del público (100 = asset)
             public const string HypeStart = "hype.inicio";          // [BAL-1] Hype con que empieza cada canción
             public const string FinisherVibe = "finisher.vibe";     // [BAL-1] multiplicador de la Vibe de los Finishers
+            public const string BigNumCap = "bignum.tope";          // [ECON-3 / D54=B] tope del Big Num (asset: 20)
         }
 
         public const string BalanceTag = "[BAL-1]";
